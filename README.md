@@ -12,8 +12,20 @@ On Windows, set the keyboard layout to **Polski (programisty)**. Polish letters 
 
 ## What's inside
 
+### 🗺️ Lesson path (start here)
+22 lessons, each adding 1–2 new keys: middle row (F J + space → D K → S L → A → G H), top row, bottom row, Polish letters (ą ę → ł ó → ś ć ń → ż ź), digits, then **short sentences** and **sentences with a capital letter (Shift) and a full stop**.
+- Each lesson opens with an intro card showing the new keys, which finger to use, and a tip from the turtle.
+- The exercises are made up on the spot: finger drills (`fff jjj`, `fgf fgf`) and then real words that use **only keys learned so far**.
+- On the on-screen keyboard, keys not learned yet are faded and the new keys sparkle.
+- Each lesson unlocks the next. A lesson finished with no mistakes gets a 🌟. A parent can unlock all lessons.
+
+### 👧🧒 Several players
+Siblings or friends each get their own stars, album, lesson progress and settings. Click the name in the top-right corner to switch players or add one (with an animal avatar). "Własne słowa" (custom words) are shared. Progress from the first version moves over automatically.
+
+### 🎮 Free play
+
 - **One word at a time**, in a large friendly font, with a picture (emoji) of what it means.
-- **Categories:** Rozgrzewka (home-row drills), Zwierzęta, Cyfry, Liczby słowami, Jedzenie, Świat wokół, Kolory, plus **Moje słowa** (your own list, added in the parent panel).
+- **Categories:** Rozgrzewka (home-row drills), Zwierzęta, Cyfry, Liczby słowami, Jedzenie, Świat wokół, Kolory, **Zdania** (short sentences), plus **Moje słowa** (your own list, added in the parent panel).
 - **Levels** are worked out automatically: short → medium → long words, then a separate level with Polish letters (ą ć ę ł ń ó ś ź ż), then "everything".
 - **PL / EN switch:** the same pictures work for English vocabulary. "Guess mode" hides the word so the child has to recall it from the picture.
 - **Mistakes are gentle.** Nothing gets deleted and nothing is lost. The letter wiggles, the on-screen keyboard highlights the right key, a hand diagram shows which finger to use, and the turtle explains it in words. For Polish letters it explains AltGr.
@@ -40,4 +52,5 @@ dziadek;grandpa;👴
 - `index.html` – screens
 - `style.css` – look and animations
 - `app.js` – game logic, keyboard model, hands, sounds and speech
-- `words.js` – word lists
+- `words.js` – word and sentence lists
+- `lessons.js` – the lesson path (order of keys, tips, extra words for early lessons)

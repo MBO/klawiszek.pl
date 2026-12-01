@@ -16,6 +16,7 @@
   <header class="topbar">
     <div class="brand"><span class="mascot-big">🐢</span><div><h1>Żółwik Klawiszek</h1><p class="tagline">Piszemy powoli i spokojnie</p></div></div>
     <div class="top-actions">
+      <button class="btn soft player" id="btn-player" title="Zmień gracza"></button>
       <span class="star-count" title="Twoje gwiazdki">⭐ <b id="menu-stars">0</b></span>
       <button class="btn soft" id="btn-album">📒 Album</button>
       <button class="btn soft" id="btn-parent">🔧 Dla rodzica</button>
@@ -24,6 +25,20 @@
 
   <div class="menu-body">
     <div class="hello" id="hello"></div>
+
+    <div class="panel path-banner">
+      <div class="pb-left">
+        <span class="pb-icon">🗺️</span>
+        <div>
+          <h2>Ścieżka nauki <small>– klawisz po klawiszu</small></h2>
+          <p id="path-next"></p>
+          <div class="pbar" id="path-bar"><span></span></div>
+        </div>
+      </div>
+      <button class="btn big go" id="btn-path">Ruszamy ▶</button>
+    </div>
+
+    <h2 class="section-title">🎮 Swobodna gra</h2>
 
     <div class="panel">
       <h2>1. Po jakiemu piszemy?</h2>
@@ -61,6 +76,7 @@
     <button class="btn soft small" id="btn-quit" title="Wróć do menu (Esc)">← Menu</button>
     <div class="progress" id="progress"></div>
     <div class="game-top-right">
+      <span class="game-player" id="game-player"></span>
       <span class="star-count">⭐ <b id="game-stars">0</b></span>
       <button class="btn soft small" id="btn-say" title="Przeczytaj słowo">🔊</button>
     </div>
@@ -108,7 +124,7 @@
 <!-- ================= END OF ROUND ================= -->
 <section id="screen-end" class="screen">
   <div class="end-wrap">
-    <div class="big-emoji bounce">🏆</div>
+    <div class="big-emoji bounce" id="end-trophy">🏆</div>
     <h1 id="end-title">Brawo!</h1>
     <p id="end-sub"></p>
     <div class="end-words" id="end-words"></div>
@@ -117,7 +133,20 @@
       <button class="btn big go" id="btn-again">Jeszcze raz ▶</button>
       <button class="btn big soft" id="btn-menu">Menu</button>
     </div>
-    <p class="hint-small">Enter – jeszcze raz · Esc – menu</p>
+    <p class="hint-small" id="end-keys-hint">Enter – jeszcze raz · Esc – menu</p>
+  </div>
+</section>
+
+<!-- ================= LESSON PATH ================= -->
+<section id="screen-path" class="screen">
+  <header class="topbar">
+    <div class="brand"><span class="mascot-big">🗺️</span><div><h1>Ścieżka nauki</h1><p class="tagline">Każda lekcja to jeden lub dwa nowe klawisze. Bez pośpiechu!</p></div></div>
+    <div class="top-actions"><button class="btn soft" data-back>← Menu</button></div>
+  </header>
+  <div class="path-body">
+    <p class="path-progress" id="path-progress"></p>
+    <div id="path"></div>
+    <p class="hint-small center">Lekcja otwiera się po ukończeniu poprzedniej. ⭐ – ukończona, 🌟 – ukończona bez ani jednej pomyłki. Enter – następna lekcja.</p>
   </div>
 </section>
 
@@ -140,15 +169,20 @@
   </header>
   <div class="parent-body">
     <div class="panel">
-      <h2>Ustawienia</h2>
+      <h2>Gracze</h2>
+      <div id="players"></div>
+      <p class="hint-small">Nowego gracza dodaje się w menu: kliknij imię w prawym górnym rogu → „Nowy gracz”. Każdy ma własne gwiazdki, album, lekcje i ustawienia; „Własne słowa” są wspólne.</p>
+    </div>
+    <div class="panel">
+      <h2>Ustawienia: <span id="settings-for"></span></h2>
       <div class="settings" id="settings"></div>
     </div>
     <div class="panel">
-      <h2>Postępy</h2>
+      <h2>Postępy: <span id="stats-for"></span></h2>
       <div id="stats"></div>
     </div>
     <div class="panel">
-      <h2>Własne słowa</h2>
+      <h2>Własne słowa <small>(wspólne dla wszystkich graczy)</small></h2>
       <p class="hint-small">Jedno słowo w linii: <code>polskie;angielskie;emoji</code> – np. <code>babcia;grandma;👵</code>. Angielskie i emoji są opcjonalne.
         Słowa pojawią się w kategorii „Moje słowa”. Świetne do słówek ze szkoły!</p>
       <textarea id="custom-words" rows="8" spellcheck="false"></textarea>
@@ -161,6 +195,8 @@
         <li>Na początku liczy się <b>dokładność, nie szybkość</b>. Gra celowo nie mierzy czasu w widoku dziecka.</li>
         <li>10–15 minut dziennie daje więcej niż godzina raz w tygodniu.</li>
         <li>Gdy dziecko zna już klawisze, zmień „Klawiatura na ekranie” na <i>tylko po błędzie</i> – to uczy patrzenia na ekran, a nie na palce.</li>
+        <li><b>Ścieżka nauki</b> to najlepszy start: każda lekcja dodaje 1–2 klawisze, a ćwiczenia używają tylko poznanych liter. Klawisze, których dziecko jeszcze nie zna, są na ekranie przygaszone.</li>
+        <li>Rodzeństwo i koledzy: każdy gracz ma własne postępy. Przełączanie – kliknij imię w prawym górnym rogu menu.</li>
         <li>„Tryb zgadywania” + angielski = nauka słówek: dziecko widzi tylko obrazek i musi przypomnieć sobie słowo.</li>
       </ul>
       <button class="btn danger" id="btn-reset">Wyzeruj postępy</button>
@@ -178,20 +214,26 @@
   </div>
 </div>
 
-<!-- name prompt -->
-<div class="overlay" id="ov-name">
-  <div class="card">
-    <div class="big-emoji">🐢👋</div>
-    <h2>Cześć! Jestem Żółwik.</h2>
-    <p>Będziemy razem uczyć się pisać na klawiaturze – <b>powoli i bez pośpiechu</b>.<br>Jak masz na imię?</p>
-    <input id="name-input" maxlength="20" autocomplete="off">
-    <div class="end-actions"><button class="btn go" id="name-ok">Gotowe ▶</button></div>
+<!-- players -->
+<div class="overlay" id="ov-profiles">
+  <div class="card wide-card">
+    <h2 id="prof-title">Kto dziś pisze?</h2>
+    <p id="prof-intro"></p>
+    <div class="prof-list" id="prof-list"></div>
+    <button class="btn soft" id="btn-prof-add">➕ Nowy gracz</button>
+    <div class="prof-form" id="prof-form">
+      <input id="new-name" maxlength="20" autocomplete="off" placeholder="Imię">
+      <div class="avatar-pick" id="avatar-pick"></div>
+      <button class="btn go big" id="new-ok">Gotowe ▶</button>
+    </div>
+    <div class="end-actions"><button class="btn soft small" id="prof-close">Zamknij</button></div>
   </div>
 </div>
 
 <div id="confetti"></div>
 
 <script src="words.js"></script>
+<script src="lessons.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

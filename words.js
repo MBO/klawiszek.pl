@@ -132,6 +132,29 @@ window.CATEGORIES = [
       { pl: 'srebrny', en: 'silver', color: 'linear-gradient(135deg,#ffffff,#a8a8a8 55%,#f0f0f0)' },
     ],
   },
+  {
+    // Short sentences: 'e' can hold two emoji – they are shown side by side.
+    id: 'sentences', name: 'Zdania', icon: '💬', tiers: [12, 18], kind: 'sentence',
+    items: [
+      ['Ala ma kota.', 'Ala has a cat.', '👧🐱'], ['Kot pije mleko.', 'The cat drinks milk.', '🐱🥛'],
+      ['Pada deszcz.', 'It is raining.', '🌧️☂️'], ['Lis jest rudy.', 'The fox is red.', '🦊🧡'],
+      ['Mysz je ser.', 'The mouse eats cheese.', '🐭🧀'], ['Mam dwa koty.', 'I have two cats.', '🐱🐱'],
+      ['Mam nowy rower.', 'I have a new bike.', '🚲✨'], ['Tata jedzie autem.', 'Dad drives a car.', '👨🚗'],
+      ['To jest mój dom.', 'This is my house.', '🏠❤️'], ['Pies ma piłkę.', 'The dog has a ball.', '🐶⚽'],
+      ['Mama robi zupę.', 'Mum makes soup.', '👩🍲'], ['Ryba pływa w wodzie.', 'The fish swims in water.', '🐟💧'],
+      ['Ptak siedzi na drzewie.', 'A bird sits on a tree.', '🐦🌳'], ['Słońce świeci.', 'The sun is shining.', '☀️✨'],
+      ['Lubię lody.', 'I like ice cream.', '😋🍦'], ['Żaba skacze.', 'The frog jumps.', '🐸⬆️'],
+      ['Sowa śpi w dzień.', 'The owl sleeps in the day.', '🦉💤'], ['Idę do szkoły.', 'I go to school.', '🚶🏫'],
+      ['Jem jabłko.', 'I eat an apple.', '😋🍎'], ['Kura znosi jajka.', 'The hen lays eggs.', '🐔🥚'],
+      ['Koń biega po łące.', 'The horse runs in the meadow.', '🐴🌼'], ['Zima jest biała.', 'Winter is white.', '❄️⛄'],
+      ['Babcia piecze ciasto.', 'Grandma bakes a cake.', '👵🎂'], ['Gramy w piłkę.', 'We play football.', '⚽🙂'],
+      ['Motyl lata nad kwiatem.', 'A butterfly flies over a flower.', '🦋🌸'], ['Słoń jest duży.', 'The elephant is big.', '🐘⬆️'],
+      ['Mój kot jest mały.', 'My cat is small.', '🐱🤏'], ['Mama czyta książkę.', 'Mum reads a book.', '👩📖'],
+      ['Dziś jest ładna pogoda.', 'The weather is nice today.', '☀️🙂'], ['Kocham moją rodzinę.', 'I love my family.', '❤️🏠'],
+      ['To jest kot.', 'This is a cat.', '👉🐱'], ['Lato jest gorące.', 'Summer is hot.', '🏖️☀️'],
+      ['Wiewiórka ma orzechy.', 'The squirrel has nuts.', '🐿️🌰'], ['Pingwin lubi lód.', 'The penguin likes ice.', '🐧🧊'],
+    ],
+  },
 ];
 
 // Normalise ['pl','en','emoji'] arrays into objects.
