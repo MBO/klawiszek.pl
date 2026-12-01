@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Żółwik Klawiszek – spokojna nauka pisania</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ================= MENU ================= -->
+<section id="screen-menu" class="screen active">
+  <header class="topbar">
+    <div class="brand"><span class="mascot-big">🐢</span><div><h1>Żółwik Klawiszek</h1><p class="tagline">Piszemy powoli i spokojnie</p></div></div>
+    <div class="top-actions">
+      <span class="star-count" title="Twoje gwiazdki">⭐ <b id="menu-stars">0</b></span>
+      <button class="btn soft" id="btn-album">📒 Album</button>
+      <button class="btn soft" id="btn-parent">🔧 Dla rodzica</button>
+    </div>
+  </header>
+
+  <div class="menu-body">
+    <div class="hello" id="hello"></div>
+
+    <div class="panel">
+      <h2>1. Po jakiemu piszemy?</h2>
+      <div class="seg" id="lang-seg">
+        <button data-lang="pl"><span class="badge">PL</span> po polsku</button>
+        <button data-lang="en"><span class="badge en">EN</span> po angielsku</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>2. Co ćwiczymy?</h2>
+      <div class="cat-grid" id="cat-grid"></div>
+    </div>
+
+    <div class="panel">
+      <h2>3. Jakie słowa?</h2>
+      <div class="level-row" id="level-row"></div>
+    </div>
+
+    <div class="panel row-panel">
+      <div>
+        <h2>4. Ile słów?</h2>
+        <div class="seg" id="len-seg">
+          <button data-len="5">5</button><button data-len="10">10</button><button data-len="15">15</button><button data-len="20">20</button>
+        </div>
+      </div>
+      <button class="btn big go" id="btn-start">Zaczynamy! ▶</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GAME ================= -->
+<section id="screen-game" class="screen">
+  <div class="game-top">
+    <button class="btn soft small" id="btn-quit" title="Wróć do menu (Esc)">← Menu</button>
+    <div class="progress" id="progress"></div>
+    <div class="game-top-right">
+      <span class="star-count">⭐ <b id="game-stars">0</b></span>
+      <button class="btn soft small" id="btn-say" title="Przeczytaj słowo">🔊</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="picture" id="picture"></div>
+    <div class="translation" id="translation"></div>
+    <div class="word" id="word"></div>
+    <div class="bubble-row">
+      <span class="mascot" id="mascot">🐢</span>
+      <div class="bubble" id="bubble">Nie ma pośpiechu 🙂</div>
+    </div>
+  </div>
+
+  <div class="kb-area">
+    <div class="hand" id="hand-L"></div>
+    <div class="keyboard" id="keyboard"></div>
+    <div class="hand" id="hand-R"></div>
+  </div>
+
+  <!-- ready overlay -->
+  <div class="overlay" id="ov-ready">
+    <div class="card">
+      <div class="ready-hands"><span>👈</span><span class="kbd">F</span><span class="kbd">J</span><span>👉</span></div>
+      <h2>Połóż palce na swoich miejscach</h2>
+      <p>Palec wskazujący <b>lewej</b> ręki na <span class="kbd small">F</span>, palec wskazujący <b>prawej</b> ręki na <span class="kbd small">J</span>.<br>
+         Na tych klawiszach są małe <b>kreseczki</b> – poczujesz je bez patrzenia!<br>
+         Pozostałe palce połóż obok: <span class="kbd small">A</span><span class="kbd small">S</span><span class="kbd small">D</span> oraz <span class="kbd small">K</span><span class="kbd small">L</span><span class="kbd small">;</span></p>
+      <p class="press">Gotowe? Naciśnij <span class="kbd wide">SPACJĘ</span> kciukiem</p>
+    </div>
+  </div>
+
+  <!-- break overlay -->
+  <div class="overlay" id="ov-break">
+    <div class="card">
+      <div class="big-emoji">🙆</div>
+      <h2>Czas na małą przerwę!</h2>
+      <p>Rozprostuj palce, pokręć nadgarstkami, popatrz przez okno w dal. 🌳<br>Żółwik też odpoczywa. 🐢💤</p>
+      <button class="btn big go" id="btn-break-done">Wracam! ▶</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= END OF ROUND ================= -->
+<section id="screen-end" class="screen">
+  <div class="end-wrap">
+    <div class="big-emoji bounce">🏆</div>
+    <h1 id="end-title">Brawo!</h1>
+    <p id="end-sub"></p>
+    <div class="end-words" id="end-words"></div>
+    <div id="end-new"></div>
+    <div class="end-actions">
+      <button class="btn big go" id="btn-again">Jeszcze raz ▶</button>
+      <button class="btn big soft" id="btn-menu">Menu</button>
+    </div>
+    <p class="hint-small">Enter – jeszcze raz · Esc – menu</p>
+  </div>
+</section>
+
+<!-- ================= ALBUM ================= -->
+<section id="screen-album" class="screen">
+  <header class="topbar">
+    <div class="brand"><span class="mascot-big">📒</span><div><h1>Mój album</h1><p class="tagline">Każde napisane słowo to nowa naklejka</p></div></div>
+    <div class="top-actions"><button class="btn soft" data-back>← Menu</button></div>
+  </header>
+  <div class="album-tabs" id="album-tabs"></div>
+  <div class="album-grid" id="album-grid"></div>
+  <p class="hint-small center">Kliknij naklejkę, żeby usłyszeć słowo po polsku i po angielsku.</p>
+</section>
+
+<!-- ================= PARENT ================= -->
+<section id="screen-parent" class="screen">
+  <header class="topbar">
+    <div class="brand"><span class="mascot-big">🔧</span><div><h1>Dla rodzica</h1><p class="tagline">Ustawienia, postępy i własne słowa</p></div></div>
+    <div class="top-actions"><button class="btn soft" data-back>← Menu</button></div>
+  </header>
+  <div class="parent-body">
+    <div class="panel">
+      <h2>Ustawienia</h2>
+      <div class="settings" id="settings"></div>
+    </div>
+    <div class="panel">
+      <h2>Postępy</h2>
+      <div id="stats"></div>
+    </div>
+    <div class="panel">
+      <h2>Własne słowa</h2>
+      <p class="hint-small">Jedno słowo w linii: <code>polskie;angielskie;emoji</code> – np. <code>babcia;grandma;👵</code>. Angielskie i emoji są opcjonalne.
+        Słowa pojawią się w kategorii „Moje słowa”. Świetne do słówek ze szkoły!</p>
+      <textarea id="custom-words" rows="8" spellcheck="false"></textarea>
+      <button class="btn go" id="btn-save-custom">Zapisz słowa</button> <span id="custom-msg" class="hint-small"></span>
+    </div>
+    <div class="panel">
+      <h2>Wskazówki</h2>
+      <ul class="tips">
+        <li>W Windows ustaw układ klawiatury <b>„Polski (programisty)”</b> – polskie litery pisze się wtedy z prawym Altem (AltGr), tak jak pokazuje gra.</li>
+        <li>Na początku liczy się <b>dokładność, nie szybkość</b>. Gra celowo nie mierzy czasu w widoku dziecka.</li>
+        <li>10–15 minut dziennie daje więcej niż godzina raz w tygodniu.</li>
+        <li>Gdy dziecko zna już klawisze, zmień „Klawiatura na ekranie” na <i>tylko po błędzie</i> – to uczy patrzenia na ekran, a nie na palce.</li>
+        <li>„Tryb zgadywania” + angielski = nauka słówek: dziecko widzi tylko obrazek i musi przypomnieć sobie słowo.</li>
+      </ul>
+      <button class="btn danger" id="btn-reset">Wyzeruj postępy</button>
+    </div>
+  </div>
+</section>
+
+<!-- parent gate -->
+<div class="overlay" id="ov-gate">
+  <div class="card">
+    <h2>Tylko dla dorosłych 🙂</h2>
+    <p>Ile to <b id="gate-q"></b>?</p>
+    <input id="gate-a" inputmode="numeric" autocomplete="off">
+    <div class="end-actions"><button class="btn go" id="gate-ok">OK</button><button class="btn soft" id="gate-cancel">Anuluj</button></div>
+  </div>
+</div>
+
+<!-- name prompt -->
+<div class="overlay" id="ov-name">
+  <div class="card">
+    <div class="big-emoji">🐢👋</div>
+    <h2>Cześć! Jestem Żółwik.</h2>
+    <p>Będziemy razem uczyć się pisać na klawiaturze – <b>powoli i bez pośpiechu</b>.<br>Jak masz na imię?</p>
+    <input id="name-input" maxlength="20" autocomplete="off">
+    <div class="end-actions"><button class="btn go" id="name-ok">Gotowe ▶</button></div>
+  </div>
+</div>
+
+<div id="confetti"></div>
+
+<script src="words.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

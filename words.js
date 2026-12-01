@@ -1,0 +1,140 @@
+/*
+ * Word lists for "Żółwik Klawiszek".
+ *
+ * Each item:  { pl: 'kot', en: 'cat', e: '🐱' }
+ *   pl / en  – text to type in that language (omit one to use the item in only one language)
+ *   e        – emoji used as the picture
+ *   color    – (colors) CSS colour shown as the picture instead of an emoji
+ *   n        – (numbers) how many objects to draw
+ *   wpl/wen  – (numbers > 10) the number written as words, shown as the picture
+ *
+ * Difficulty is worked out automatically from the length of the word and from
+ * Polish letters (ą ć ę ł ń ó ś ź ż), so you can add words anywhere without
+ * worrying about levels.
+ */
+window.CATEGORIES = [
+  {
+    id: 'warmup', name: 'Rozgrzewka', icon: '🖐️',
+    desc: 'Środkowy rząd: A S D F – J K L',
+    tiers: [2, 4],
+    items: [
+      { pl: 'f', en: 'f', e: '👈', drill: true }, { pl: 'j', en: 'j', e: '👉', drill: true },
+      { pl: 'fj', en: 'fj', e: '🤲', drill: true }, { pl: 'jf', en: 'jf', e: '🤲', drill: true },
+      { pl: 'd', en: 'd', e: '👈', drill: true }, { pl: 'k', en: 'k', e: '👉', drill: true },
+      { pl: 'dk', en: 'dk', e: '🤲', drill: true }, { pl: 's', en: 's', e: '👈', drill: true },
+      { pl: 'l', en: 'l', e: '👉', drill: true }, { pl: 'sl', en: 'sl', e: '🤲', drill: true },
+      { pl: 'a', en: 'a', e: '👈', drill: true }, { pl: 'fff', en: 'fff', e: '👈', drill: true },
+      { pl: 'jjj', en: 'jjj', e: '👉', drill: true }, { pl: 'fjfj', en: 'fjfj', e: '🤲', drill: true },
+      { pl: 'dkdk', en: 'dkdk', e: '🤲', drill: true }, { pl: 'asdf', en: 'asdf', e: '👈', drill: true },
+      { pl: 'jkl', en: 'jkl', e: '👉', drill: true }, { pl: 'asdf jkl', en: 'asdf jkl', e: '🤲', drill: true },
+      { pl: 'gh', en: 'gh', e: '🤲', drill: true }, { pl: 'fgf jhj', en: 'fgf jhj', e: '🤲', drill: true },
+      // real words made only from the middle row
+      { pl: 'las', e: '🌲' }, { pl: 'sad', e: '🍏' }, { pl: 'fala', e: '🌊' },
+      { pl: 'kasa', e: '💰' }, { pl: 'jaja', e: '🥚' }, { pl: 'hala', e: '🏟️' },
+      { en: 'dad', e: '👨' }, { en: 'flag', e: '🚩' }, { en: 'glass', e: '🥛' },
+      { en: 'salad', e: '🥗' }, { en: 'jj', e: '🤲', drill: true },
+    ],
+  },
+  {
+    id: 'animals', name: 'Zwierzęta', icon: '🐾', tiers: [4, 6],
+    items: [
+      ['kot', 'cat', '🐱'], ['pies', 'dog', '🐶'], ['mysz', 'mouse', '🐭'], ['koń', 'horse', '🐴'],
+      ['krowa', 'cow', '🐮'], ['świnia', 'pig', '🐷'], ['owca', 'sheep', '🐑'], ['koza', 'goat', '🐐'],
+      ['kura', 'hen', '🐔'], ['kogut', 'rooster', '🐓'], ['kaczka', 'duck', '🦆'], ['indyk', 'turkey', '🦃'],
+      ['lew', 'lion', '🦁'], ['tygrys', 'tiger', '🐯'], ['słoń', 'elephant', '🐘'], ['żyrafa', 'giraffe', '🦒'],
+      ['zebra', 'zebra', '🦓'], ['małpa', 'monkey', '🐵'], ['niedźwiedź', 'bear', '🐻'], ['lis', 'fox', '🦊'],
+      ['wilk', 'wolf', '🐺'], ['królik', 'rabbit', '🐰'], ['jeż', 'hedgehog', '🦔'], ['sowa', 'owl', '🦉'],
+      ['żaba', 'frog', '🐸'], ['ryba', 'fish', '🐟'], ['wąż', 'snake', '🐍'], ['żółw', 'turtle', '🐢'],
+      ['pszczoła', 'bee', '🐝'], ['motyl', 'butterfly', '🦋'], ['mrówka', 'ant', '🐜'], ['ślimak', 'snail', '🐌'],
+      ['biedronka', 'ladybird', '🐞'], ['wieloryb', 'whale', '🐳'], ['delfin', 'dolphin', '🐬'], ['rekin', 'shark', '🦈'],
+      ['foka', 'seal', '🦭'], ['pingwin', 'penguin', '🐧'], ['orzeł', 'eagle', '🦅'], ['papuga', 'parrot', '🦜'],
+      ['kangur', 'kangaroo', '🦘'], ['panda', 'panda', '🐼'], ['koala', 'koala', '🐨'], ['wiewiórka', 'squirrel', '🐿️'],
+      ['jeleń', 'deer', '🦌'], ['dzik', 'boar', '🐗'], ['wielbłąd', 'camel', '🐫'], ['krokodyl', 'crocodile', '🐊'],
+      ['hipopotam', 'hippo', '🦛'], ['nosorożec', 'rhino', '🦏'], ['chomik', 'hamster', '🐹'], ['ośmiornica', 'octopus', '🐙'],
+      ['krab', 'crab', '🦀'], ['łabędź', 'swan', '🦢'], ['jednorożec', 'unicorn', '🦄'], ['smok', 'dragon', '🐉'],
+      ['flaming', 'flamingo', '🦩'], ['leniwiec', 'sloth', '🦥'], ['dinozaur', 'dinosaur', '🦕'], ['gąsienica', 'caterpillar', '🐛'],
+      ['bóbr', 'beaver', '🦫'], ['nietoperz', 'bat', '🦇'], ['paw', 'peacock', '🦚'], ['ptak', 'bird', '🐦'],
+      ['pisklę', 'chick', '🐤'], ['zając', 'hare', '🐇'],
+    ],
+  },
+  {
+    id: 'numbers', name: 'Cyfry', icon: '🔢', tiers: [1, 2], kind: 'digits',
+    items: [
+      { pl: '1', en: '1', n: 1 }, { pl: '2', en: '2', n: 2 }, { pl: '3', en: '3', n: 3 }, { pl: '4', en: '4', n: 4 },
+      { pl: '5', en: '5', n: 5 }, { pl: '6', en: '6', n: 6 }, { pl: '7', en: '7', n: 7 }, { pl: '8', en: '8', n: 8 },
+      { pl: '9', en: '9', n: 9 }, { pl: '0', en: '0', n: 0 },
+      { pl: '10', en: '10', n: 10 },
+      { pl: '12', en: '12', wpl: 'dwanaście', wen: 'twelve' }, { pl: '15', en: '15', wpl: 'piętnaście', wen: 'fifteen' },
+      { pl: '20', en: '20', wpl: 'dwadzieścia', wen: 'twenty' }, { pl: '25', en: '25', wpl: 'dwadzieścia pięć', wen: 'twenty-five' },
+      { pl: '33', en: '33', wpl: 'trzydzieści trzy', wen: 'thirty-three' }, { pl: '47', en: '47', wpl: 'czterdzieści siedem', wen: 'forty-seven' },
+      { pl: '50', en: '50', wpl: 'pięćdziesiąt', wen: 'fifty' }, { pl: '68', en: '68', wpl: 'sześćdziesiąt osiem', wen: 'sixty-eight' },
+      { pl: '99', en: '99', wpl: 'dziewięćdziesiąt dziewięć', wen: 'ninety-nine' },
+      { pl: '100', en: '100', wpl: 'sto', wen: 'one hundred' }, { pl: '123', en: '123', wpl: 'sto dwadzieścia trzy', wen: 'one hundred twenty-three' },
+      { pl: '250', en: '250', wpl: 'dwieście pięćdziesiąt', wen: 'two hundred fifty' }, { pl: '500', en: '500', wpl: 'pięćset', wen: 'five hundred' },
+      { pl: '1000', en: '1000', wpl: 'tysiąc', wen: 'one thousand' },
+    ],
+  },
+  {
+    id: 'numwords', name: 'Liczby słowami', icon: '🧮', tiers: [4, 6], kind: 'numwords',
+    items: [
+      { pl: 'zero', en: 'zero', n: 0 }, { pl: 'jeden', en: 'one', n: 1 }, { pl: 'dwa', en: 'two', n: 2 },
+      { pl: 'trzy', en: 'three', n: 3 }, { pl: 'cztery', en: 'four', n: 4 }, { pl: 'pięć', en: 'five', n: 5 },
+      { pl: 'sześć', en: 'six', n: 6 }, { pl: 'siedem', en: 'seven', n: 7 }, { pl: 'osiem', en: 'eight', n: 8 },
+      { pl: 'dziewięć', en: 'nine', n: 9 }, { pl: 'dziesięć', en: 'ten', n: 10 },
+      { pl: 'jedenaście', en: 'eleven', n: 11 }, { pl: 'dwanaście', en: 'twelve', n: 12 },
+      { pl: 'dwadzieścia', en: 'twenty', n: 20 }, { pl: 'sto', en: 'hundred', n: 100 },
+    ],
+  },
+  {
+    id: 'food', name: 'Jedzenie', icon: '🍎', tiers: [4, 6],
+    items: [
+      ['jabłko', 'apple', '🍎'], ['gruszka', 'pear', '🍐'], ['banan', 'banana', '🍌'], ['cytryna', 'lemon', '🍋'],
+      ['arbuz', 'watermelon', '🍉'], ['wiśnia', 'cherry', '🍒'], ['truskawka', 'strawberry', '🍓'], ['winogrono', 'grapes', '🍇'],
+      ['ananas', 'pineapple', '🍍'], ['kiwi', 'kiwi', '🥝'], ['pomarańcza', 'orange', '🍊'], ['marchewka', 'carrot', '🥕'],
+      ['pomidor', 'tomato', '🍅'], ['ogórek', 'cucumber', '🥒'], ['ziemniak', 'potato', '🥔'], ['cebula', 'onion', '🧅'],
+      ['kukurydza', 'corn', '🌽'], ['grzyb', 'mushroom', '🍄'], ['chleb', 'bread', '🍞'], ['ser', 'cheese', '🧀'],
+      ['jajko', 'egg', '🥚'], ['mleko', 'milk', '🥛'], ['pizza', 'pizza', '🍕'], ['lody', 'ice cream', '🍦'],
+      ['tort', 'cake', '🎂'], ['ciastko', 'cookie', '🍪'], ['cukierek', 'sweet', '🍬'], ['miód', 'honey', '🍯'],
+      ['zupa', 'soup', '🍲'], ['ryż', 'rice', '🍚'], ['sok', 'juice', '🧃'], ['woda', 'water', '💧'],
+      ['herbata', 'tea', '🍵'], ['masło', 'butter', '🧈'], ['kokos', 'coconut', '🥥'], ['awokado', 'avocado', '🥑'],
+      ['czekolada', 'chocolate', '🍫'], ['naleśnik', 'pancake', '🥞'], ['frytki', 'chips', '🍟'], ['rogal', 'croissant', '🥐'],
+      ['makaron', 'pasta', '🍝'], ['kanapka', 'sandwich', '🥪'], ['popcorn', 'popcorn', '🍿'], ['brokuł', 'broccoli', '🥦'],
+    ],
+  },
+  {
+    id: 'world', name: 'Świat wokół', icon: '🌈', tiers: [4, 6],
+    items: [
+      ['dom', 'house', '🏠'], ['auto', 'car', '🚗'], ['rower', 'bike', '🚲'], ['piłka', 'ball', '⚽'],
+      ['miś', 'teddy', '🧸'], ['książka', 'book', '📕'], ['kredka', 'crayon', '🖍️'], ['zegar', 'clock', '⏰'],
+      ['słońce', 'sun', '☀️'], ['księżyc', 'moon', '🌙'], ['gwiazda', 'star', '⭐'], ['chmura', 'cloud', '☁️'],
+      ['deszcz', 'rain', '🌧️'], ['śnieg', 'snow', '❄️'], ['tęcza', 'rainbow', '🌈'], ['drzewo', 'tree', '🌳'],
+      ['kwiat', 'flower', '🌸'], ['liść', 'leaf', '🍁'], ['góra', 'mountain', '⛰️'], ['morze', 'sea', '🌊'],
+      ['ogień', 'fire', '🔥'], ['statek', 'ship', '🚢'], ['samolot', 'plane', '✈️'], ['rakieta', 'rocket', '🚀'],
+      ['pociąg', 'train', '🚂'], ['autobus', 'bus', '🚌'], ['łódka', 'boat', '⛵'], ['balon', 'balloon', '🎈'],
+      ['prezent', 'present', '🎁'], ['klucz', 'key', '🔑'], ['but', 'shoe', '👟'], ['czapka', 'cap', '🧢'],
+      ['parasol', 'umbrella', '☂️'], ['okulary', 'glasses', '👓'], ['telefon', 'phone', '📱'], ['gitara', 'guitar', '🎸'],
+      ['bęben', 'drum', '🥁'], ['kostka', 'dice', '🎲'], ['latawiec', 'kite', '🪁'], ['zamek', 'castle', '🏰'],
+      ['namiot', 'tent', '⛺'], ['serce', 'heart', '❤️'], ['nos', 'nose', '👃'], ['oko', 'eye', '👁️'],
+      ['ucho', 'ear', '👂'], ['ręka', 'hand', '✋'], ['noga', 'leg', '🦵'], ['ząb', 'tooth', '🦷'],
+      ['szkoła', 'school', '🏫'], ['list', 'letter', '✉️'], ['koło', 'wheel', '🛞'], ['robot', 'robot', '🤖'],
+      ['choinka', 'christmas tree', '🎄'], ['bałwan', 'snowman', '⛄'], ['sanki', 'sledge', '🛷'], ['dzwonek', 'bell', '🔔'],
+    ],
+  },
+  {
+    id: 'colors', name: 'Kolory', icon: '🎨', tiers: [4, 6],
+    items: [
+      { pl: 'czerwony', en: 'red', color: '#e53935' }, { pl: 'zielony', en: 'green', color: '#43a047' },
+      { pl: 'niebieski', en: 'blue', color: '#1e88e5' }, { pl: 'żółty', en: 'yellow', color: '#fdd835' },
+      { pl: 'czarny', en: 'black', color: '#212121' }, { pl: 'biały', en: 'white', color: '#ffffff' },
+      { pl: 'różowy', en: 'pink', color: '#f48fb1' }, { pl: 'fioletowy', en: 'purple', color: '#8e24aa' },
+      { pl: 'pomarańczowy', en: 'orange', color: '#fb8c00' }, { pl: 'brązowy', en: 'brown', color: '#795548' },
+      { pl: 'szary', en: 'grey', color: '#9e9e9e' }, { pl: 'złoty', en: 'gold', color: 'linear-gradient(135deg,#fff3a0,#d4a017 55%,#fff3a0)' },
+      { pl: 'srebrny', en: 'silver', color: 'linear-gradient(135deg,#ffffff,#a8a8a8 55%,#f0f0f0)' },
+    ],
+  },
+];
+
+// Normalise ['pl','en','emoji'] arrays into objects.
+window.CATEGORIES.forEach(cat => {
+  cat.items = cat.items.map(it => Array.isArray(it) ? { pl: it[0], en: it[1], e: it[2] } : it);
+});
