@@ -26,20 +26,6 @@
   <div class="menu-body">
     <div class="hello" id="hello"></div>
 
-    <div class="panel path-banner">
-      <div class="pb-left">
-        <span class="pb-icon">🗺️</span>
-        <div>
-          <h2>Ścieżka nauki <small>– klawisz po klawiszu</small></h2>
-          <p id="path-next"></p>
-          <div class="pbar" id="path-bar"><span></span></div>
-        </div>
-      </div>
-      <button class="btn big go" id="btn-path">Ruszamy ▶</button>
-    </div>
-
-    <h2 class="section-title">🎮 Swobodna gra</h2>
-
     <div class="panel">
       <h2>1. Po jakiemu piszemy?</h2>
       <div class="seg" id="lang-seg">
@@ -101,12 +87,9 @@
   <!-- ready overlay -->
   <div class="overlay" id="ov-ready">
     <div class="card">
-      <div class="ready-hands"><span>👈</span><span class="kbd">F</span><span class="kbd">J</span><span>👉</span></div>
-      <h2>Połóż palce na swoich miejscach</h2>
-      <p>Palec wskazujący <b>lewej</b> ręki na <span class="kbd small">F</span>, palec wskazujący <b>prawej</b> ręki na <span class="kbd small">J</span>.<br>
-         Na tych klawiszach są małe <b>kreseczki</b> – poczujesz je bez patrzenia!<br>
-         Pozostałe palce połóż obok: <span class="kbd small">A</span><span class="kbd small">S</span><span class="kbd small">D</span> oraz <span class="kbd small">K</span><span class="kbd small">L</span><span class="kbd small">;</span></p>
-      <p class="press">Gotowe? Naciśnij <span class="kbd wide">SPACJĘ</span> kciukiem</p>
+      <div class="big-emoji">🐢</div>
+      <h2 id="ready-cat"></h2>
+      <p class="press">Gotowe? Naciśnij <span class="kbd wide">SPACJĘ</span></p>
     </div>
   </div>
 
@@ -137,19 +120,6 @@
   </div>
 </section>
 
-<!-- ================= LESSON PATH ================= -->
-<section id="screen-path" class="screen">
-  <header class="topbar">
-    <div class="brand"><span class="mascot-big">🗺️</span><div><h1>Ścieżka nauki</h1><p class="tagline">Każda lekcja to jeden lub dwa nowe klawisze. Bez pośpiechu!</p></div></div>
-    <div class="top-actions"><button class="btn soft" data-back>← Menu</button></div>
-  </header>
-  <div class="path-body">
-    <p class="path-progress" id="path-progress"></p>
-    <div id="path"></div>
-    <p class="hint-small center">Lekcja otwiera się po ukończeniu poprzedniej. ⭐ – ukończona, 🌟 – ukończona bez ani jednej pomyłki. Enter – następna lekcja.</p>
-  </div>
-</section>
-
 <!-- ================= ALBUM ================= -->
 <section id="screen-album" class="screen">
   <header class="topbar">
@@ -171,7 +141,7 @@
     <div class="panel">
       <h2>Gracze</h2>
       <div id="players"></div>
-      <p class="hint-small">Nowego gracza dodaje się w menu: kliknij imię w prawym górnym rogu → „Nowy gracz”. Każdy ma własne gwiazdki, album, lekcje i ustawienia; „Własne słowa” są wspólne.</p>
+      <p class="hint-small">Nowego gracza dodaje się w menu: kliknij imię w prawym górnym rogu → „Nowy gracz”. Każdy ma własne gwiazdki, album i ustawienia; „Własne słowa” są wspólne.</p>
     </div>
     <div class="panel">
       <h2>Ustawienia: <span id="settings-for"></span></h2>
@@ -194,8 +164,7 @@
         <li>W Windows ustaw układ klawiatury <b>„Polski (programisty)”</b> – polskie litery pisze się wtedy z prawym Altem (AltGr), tak jak pokazuje gra.</li>
         <li>Na początku liczy się <b>dokładność, nie szybkość</b>. Gra celowo nie mierzy czasu w widoku dziecka.</li>
         <li>10–15 minut dziennie daje więcej niż godzina raz w tygodniu.</li>
-        <li>Gdy dziecko zna już klawisze, zmień „Klawiatura na ekranie” na <i>tylko po błędzie</i> – to uczy patrzenia na ekran, a nie na palce.</li>
-        <li><b>Ścieżka nauki</b> to najlepszy start: każda lekcja dodaje 1–2 klawisze, a ćwiczenia używają tylko poznanych liter. Klawisze, których dziecko jeszcze nie zna, są na ekranie przygaszone.</li>
+        <li>Klawiatura na ekranie i kolorowe strefy palców to tylko pomoc – dziecko może pisać, jak mu wygodnie. Gdy już dobrze zna klawiaturę, zmień „Klawiatura na ekranie” na <i>tylko po błędzie</i>.</li>
         <li>Rodzeństwo i koledzy: każdy gracz ma własne postępy. Przełączanie – kliknij imię w prawym górnym rogu menu.</li>
         <li>„Tryb zgadywania” + angielski = nauka słówek: dziecko widzi tylko obrazek i musi przypomnieć sobie słowo.</li>
       </ul>
@@ -233,7 +202,6 @@
 <div id="confetti"></div>
 
 <script src="words.js"></script>
-<script src="lessons.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

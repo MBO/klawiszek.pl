@@ -14,28 +14,6 @@
  */
 window.CATEGORIES = [
   {
-    id: 'warmup', name: 'Rozgrzewka', icon: '🖐️',
-    desc: 'Środkowy rząd: A S D F – J K L',
-    tiers: [2, 4],
-    items: [
-      { pl: 'f', en: 'f', e: '👈', drill: true }, { pl: 'j', en: 'j', e: '👉', drill: true },
-      { pl: 'fj', en: 'fj', e: '🤲', drill: true }, { pl: 'jf', en: 'jf', e: '🤲', drill: true },
-      { pl: 'd', en: 'd', e: '👈', drill: true }, { pl: 'k', en: 'k', e: '👉', drill: true },
-      { pl: 'dk', en: 'dk', e: '🤲', drill: true }, { pl: 's', en: 's', e: '👈', drill: true },
-      { pl: 'l', en: 'l', e: '👉', drill: true }, { pl: 'sl', en: 'sl', e: '🤲', drill: true },
-      { pl: 'a', en: 'a', e: '👈', drill: true }, { pl: 'fff', en: 'fff', e: '👈', drill: true },
-      { pl: 'jjj', en: 'jjj', e: '👉', drill: true }, { pl: 'fjfj', en: 'fjfj', e: '🤲', drill: true },
-      { pl: 'dkdk', en: 'dkdk', e: '🤲', drill: true }, { pl: 'asdf', en: 'asdf', e: '👈', drill: true },
-      { pl: 'jkl', en: 'jkl', e: '👉', drill: true }, { pl: 'asdf jkl', en: 'asdf jkl', e: '🤲', drill: true },
-      { pl: 'gh', en: 'gh', e: '🤲', drill: true }, { pl: 'fgf jhj', en: 'fgf jhj', e: '🤲', drill: true },
-      // prawdziwe słowa złożone tylko ze środkowego rzędu
-      { pl: 'las', e: '🌲' }, { pl: 'sad', e: '🍏' }, { pl: 'fala', e: '🌊' },
-      { pl: 'kasa', e: '💰' }, { pl: 'jaja', e: '🥚' }, { pl: 'hala', e: '🏟️' },
-      { en: 'dad', e: '👨' }, { en: 'flag', e: '🚩' }, { en: 'glass', e: '🥛' },
-      { en: 'salad', e: '🥗' }, { en: 'jj', e: '🤲', drill: true },
-    ],
-  },
-  {
     id: 'animals', name: 'Zwierzęta', icon: '🐾', tiers: [4, 6],
     items: [
       ['kot', 'cat', '🐱'], ['pies', 'dog', '🐶'], ['mysz', 'mouse', '🐭'], ['koń', 'horse', '🐴'],
@@ -99,6 +77,7 @@ window.CATEGORIES = [
       ['herbata', 'tea', '🍵'], ['masło', 'butter', '🧈'], ['kokos', 'coconut', '🥥'], ['awokado', 'avocado', '🥑'],
       ['czekolada', 'chocolate', '🍫'], ['naleśnik', 'pancake', '🥞'], ['frytki', 'chips', '🍟'], ['rogal', 'croissant', '🥐'],
       ['makaron', 'pasta', '🍝'], ['kanapka', 'sandwich', '🥪'], ['popcorn', 'popcorn', '🍿'], ['brokuł', 'broccoli', '🥦'],
+      ['sałatka', 'salad', '🥗'],
     ],
   },
   {
@@ -118,6 +97,7 @@ window.CATEGORIES = [
       ['ucho', 'ear', '👂'], ['ręka', 'hand', '✋'], ['noga', 'leg', '🦵'], ['ząb', 'tooth', '🦷'],
       ['szkoła', 'school', '🏫'], ['list', 'letter', '✉️'], ['koło', 'wheel', '🛞'], ['robot', 'robot', '🤖'],
       ['choinka', 'christmas tree', '🎄'], ['bałwan', 'snowman', '⛄'], ['sanki', 'sledge', '🛷'], ['dzwonek', 'bell', '🔔'],
+      ['las', 'forest', '🌲'], ['flaga', 'flag', '🚩'], ['tata', 'dad', '👨'], ['mama', 'mum', '👩'],
     ],
   },
   {

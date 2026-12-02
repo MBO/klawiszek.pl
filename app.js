@@ -8,18 +8,17 @@
   const OLD_STORE = 'zolwik-klawiszek-v1';
   const DIACRITICS = { 'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ó': 'o', 'ś': 's', 'ź': 'x', 'ż': 'z' };
   const HAS_DIACRITIC = /[ąćęłńóśźż]/i;
-  const LESSONS = window.LESSONS;
   const AVATARS = ['🐱', '🐶', '🦊', '🐼', '🐸', '🦄', '🐯', '🐰', '🐨', '🦁', '🐧', '🐙', '🐝', '🦖', '🐬', '🦉'];
 
   // ---------------------------------------------------------------- storage (one profile per child)
   const PROFILE_DEFAULTS = {
-    name: '', avatar: '🐱', stars: 0, collected: {}, lessons: {},
-    lang: 'pl', category: 'warmup', level: 1, roundLen: 10,
+    name: '', avatar: '🐱', stars: 0, collected: {},
+    lang: 'pl', category: 'animals', level: 1, roundLen: 10,
     settings: {
       keyboard: 'always',     // always | error | hidden
       fingerColors: true, hands: true, sound: true, speak: true,
       upper: false, translation: true, guess: false, breakMin: 20, showSpeed: false,
-      requireShift: false, unlockAll: false,
+      requireShift: false,
     },
     stats: { words: 0, keys: 0, errors: 0, perChar: {}, ms: 0, chars: 0, days: {} },
   };
@@ -27,11 +26,14 @@
   function fillProfile(d) {
     const base = clone(PROFILE_DEFAULTS);
     if (!d) return base;
-    return Object.assign(base, d, {
+    const p = Object.assign(base, d, {
       settings: Object.assign(base.settings, d.settings || {}),
       stats: Object.assign(base.stats, d.stats || {}),
-      lessons: d.lessons || {},
     });
+    // leftovers from the removed lesson path
+    delete p.lessons;
+    delete p.settings.unlockAll;
+    return p;
   }
   function loadStore() {
     let s = null;
@@ -74,7 +76,7 @@
     return c.items.length ? [...window.CATEGORIES, c] : window.CATEGORIES;
   }
   const catById = id => allCategories().find(c => c.id === id) || window.CATEGORIES[0];
-  const itemKey = (cat, it) => (it._cat || cat.id) + ':' + (it.pl || it.en);
+  const itemKey = (cat, it) => cat.id + ':' + (it.pl || it.en);
 
   const LEVELS = [
     { id: 1, name: 'Krótkie', icon: '🐣' },
@@ -124,18 +126,10 @@
     L5: 'mały palec lewej ręki', L4: 'palec serdeczny lewej ręki', L3: 'palec środkowy lewej ręki', L2: 'palec wskazujący lewej ręki', L1: 'kciuk lewej ręki',
     R5: 'mały palec prawej ręki', R4: 'palec serdeczny prawej ręki', R3: 'palec środkowy prawej ręki', R2: 'palec wskazujący prawej ręki', R1: 'kciuk prawej ręki',
   };
-  const HOME = { L5: 'a', L4: 's', L3: 'd', L2: 'f', R2: 'j', R3: 'k', R4: 'l', R5: ';' };
   const SYMBOL_CODES = { ' ': 'Space', '-': 'Minus', '=': 'Equal', ',': 'Comma', '.': 'Period', ';': 'Semicolon', "'": 'Quote', '/': 'Slash', '`': 'Backquote', '[': 'BracketLeft', ']': 'BracketRight' };
   const SHIFT_SYMBOLS = { '!': 'Digit1', '?': 'Slash', ':': 'Semicolon', '"': 'Quote', '_': 'Minus', '+': 'Equal', '(': 'Digit9', ')': 'Digit0' };
-  const codeToChar = code => {
-    if (/^Key[A-Z]$/.test(code)) return code[3].toLowerCase();
-    if (/^Digit\d$/.test(code)) return code[5];
-    if (code === 'Space') return ' ';
-    if (code === 'Period') return '.';
-    return null;
-  };
   const isLetter = c => c.toLowerCase() !== c.toUpperCase();
-  const caseMatters = () => G.forceShift || data.settings.requireShift;
+  const caseMatters = () => data.settings.requireShift;
 
   // What must be pressed to type character c?  -> { code, altgr, shift, base }
   function keyFor(c) {
@@ -150,13 +144,12 @@
   }
   const matches = (expected, key) => (isLetter(expected) && !caseMatters()) ? key.toLowerCase() === expected.toLowerCase() : key === expected;
 
-  // known: Set of characters the child has learned (lesson mode) or null (everything available)
-  // polish: show Polish letters on the AltGr keys (when known is null)
-  function buildKeyboard(known, fresh, polish) {
+  // polish: show Polish letters on the AltGr keys
+  function buildKeyboard(polish) {
     const kb = $('#keyboard');
     kb.innerHTML = '';
     const alt = {}; Object.entries(DIACRITICS).forEach(([d, b]) => { alt['Key' + b.toUpperCase()] = d; });
-    const showAlt = code => alt[code] && (known ? known.has(alt[code]) : polish);
+    const showAlt = code => alt[code] && polish;
     ROWS.forEach(row => {
       const r = document.createElement('div');
       r.className = 'kb-row';
@@ -165,9 +158,6 @@
         k.className = 'key f-' + (FINGER[code] || 'none');
         if (label.length > 1) k.classList.add('mod');
         if (code === 'KeyF' || code === 'KeyJ') k.classList.add('bump');
-        const ch = codeToChar(code);
-        if (known && ch !== null && !known.has(ch) && !(alt[code] && known.has(alt[code]))) k.classList.add('locked');
-        if (fresh && ((ch !== null && fresh.includes(ch)) || (alt[code] && fresh.includes(alt[code])))) k.classList.add('fresh');
         k.dataset.code = code;
         k.style.flexGrow = w || 1;
         k.innerHTML = `<span class="lbl">${label}</span>` + (showAlt(code) ? `<span class="alt">${alt[code]}</span>` : '');
@@ -259,113 +249,6 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const pick = a => a[Math.floor(Math.random() * a.length)];
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-  const keyLabel = c => c === ' ' ? 'spacja' : c === '.' ? '.' : c.toUpperCase();
-
-  // ---------------------------------------------------------------- lessons
-  const lessonDone = i => !!(data.lessons[LESSONS[i].id] && data.lessons[LESSONS[i].id].done);
-  const lessonUnlocked = i => data.settings.unlockAll || i === 0 || lessonDone(i - 1) || lessonDone(i);
-  function nextLessonIndex() {
-    const i = LESSONS.findIndex((l, k) => !lessonDone(k));
-    return i === -1 ? LESSONS.length - 1 : i;
-  }
-  function knownSet(li) {
-    const s = new Set(' ');
-    LESSONS.slice(0, li + 1).forEach(l => [...l.keys].forEach(c => s.add(c)));
-    return s;
-  }
-  function lessonCandidates() {
-    const out = [];
-    window.CATEGORIES.forEach(cat => {
-      if (cat.kind === 'sentence') return;
-      cat.items.forEach(it => { if (it.pl && !it.drill) out.push(Object.assign({}, it, { _cat: cat.id, _kind: cat.kind || null })); });
-    });
-    window.LESSON_WORDS.forEach(it => out.push(Object.assign({}, it, { _cat: 'lesson', _kind: null, noAlbum: true })));
-    const seen = new Set();
-    return out.filter(it => !seen.has(it.pl) && seen.add(it.pl));
-  }
-  function makeDrills(fresh, known, n) {
-    const letters = [...known].filter(c => c !== ' ' && c !== '.');
-    const out = [];
-    if (fresh.length) {
-      out.push(fresh.map(c => c.repeat(fresh.length > 3 ? 2 : 3)).join(' '));
-      if (fresh.length > 1) out.push(fresh.slice(0, 3).join('') + ' ' + fresh.slice(0, 3).reverse().join(''));
-      fresh.forEach(c => {
-        const k = keyFor(c);
-        const h = k && HOME[FINGER[k.code]];
-        if (h && h !== c && known.has(h)) out.push(`${h}${c}${h} ${h}${c}${h}`);
-      });
-    }
-    let guard = 0;
-    while (new Set(out).size < n && guard++ < 80) {
-      const groups = [];
-      const g = 2 + Math.floor(Math.random() * 2);
-      for (let i = 0; i < g; i++) {
-        const len = 2 + Math.floor(Math.random() * 2);
-        let w = fresh.length ? pick(fresh) : pick(letters);
-        while (w.length < len) w += pick(Math.random() < 0.5 && fresh.length ? fresh : letters);
-        groups.push(shuffle([...w]).join(''));
-      }
-      out.push(groups.join(' '));
-    }
-    const uniq = [...new Set(out)];
-    const icon = c => { const k = keyFor(c); return k && FINGER[k.code] && FINGER[k.code][0] === 'R' ? '👉' : '👈'; };
-    return uniq.slice(0, n).map(t => ({ pl: t, en: t, e: fresh.length === 1 ? icon(fresh[0]) : '🤲', drill: true }));
-  }
-  function lessonItems(li) {
-    const L = LESSONS[li];
-    if (L.sentences) {
-      const cat = window.CATEGORIES.find(c => c.id === 'sentences');
-      let p = cat.items.filter(it => it.pl).map(it => Object.assign({}, it, { _cat: 'sentences', _kind: 'sentence', noAlbum: true }));
-      if (!L.shift) p = p.filter(it => it.pl.length <= 16);
-      return shuffle(p).slice(0, 8);
-    }
-    const known = knownSet(li);
-    const fresh = [...L.keys].filter(c => c !== ' ');
-    const fits = lessonCandidates().filter(it => [...it.pl].every(c => known.has(c)));
-    const withNew = shuffle(fits.filter(it => fresh.some(c => it.pl.includes(c))));
-    const review = shuffle(fits.filter(it => !fresh.some(c => it.pl.includes(c))));
-    let words = withNew.slice(0, 6);
-    if (words.length < 6) words = words.concat(review.slice(0, 6 - words.length));
-    words.sort((a, b) => a.pl.length - b.pl.length);
-    const drills = makeDrills(fresh, known, Math.max(4, 10 - words.length));
-    return [...drills, ...words];
-  }
-
-  function renderPath() {
-    const box = $('#path');
-    box.innerHTML = '';
-    const cur = nextLessonIndex();
-    const done = LESSONS.filter((l, i) => lessonDone(i)).length;
-    $('#path-progress').innerHTML = `Ukończone lekcje: <b>${done}</b> z ${LESSONS.length}` + (done === LESSONS.length ? ' 🏆 Cała ścieżka przebyta!' : '');
-    let row = null;
-    LESSONS.forEach((L, i) => {
-      if (L.group) {
-        const section = document.createElement('div');
-        section.className = 'path-section';
-        section.innerHTML = `<h2>${L.group}</h2>`;
-        row = document.createElement('div');
-        row.className = 'path-row';
-        section.appendChild(row);
-        box.appendChild(section);
-      }
-      const b = document.createElement('button');
-      const unlocked = lessonUnlocked(i), isDone = lessonDone(i);
-      const rec = data.lessons[L.id];
-      const isCur = i === cur && !isDone;
-      b.className = 'stone' + (isDone ? ' done' : '') + (isCur ? ' current' : '') + (unlocked ? '' : ' locked');
-      const ks = [...L.keys].filter(c => c !== ' ');
-      const label = L.sentences ? (L.shift ? 'Abc.' : 'abc.') : ks.length > 3 ? ks[0] + '–' + ks[ks.length - 1] : ks.map(keyLabel).join(' ');
-      b.innerHTML = (isCur ? '<span class="stone-turtle">🐢</span>' : '') +
-        `<span class="stone-num">${i + 1}</span><span class="stone-keys">${esc(label)}</span>` +
-        `<span class="stone-state">${isDone ? (rec.perfect ? '🌟' : '⭐') : unlocked ? '▶' : '🔒'}</span>`;
-      b.title = L.tip;
-      b.onclick = () => {
-        if (!unlocked) { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); return; }
-        startLesson(i);
-      };
-      row.appendChild(b);
-    });
-  }
 
   // ---------------------------------------------------------------- menu
   function renderMenu() {
@@ -376,15 +259,8 @@
     $$('#lang-seg button').forEach(b => b.classList.toggle('on', b.dataset.lang === data.lang));
     $$('#len-seg button').forEach(b => b.classList.toggle('on', +b.dataset.len === data.roundLen));
 
-    const ni = nextLessonIndex();
-    const done = LESSONS.filter((l, i) => lessonDone(i)).length;
-    const L = LESSONS[ni];
-    $('#path-next').innerHTML = done === LESSONS.length
-      ? 'Cała ścieżka przebyta! 🏆 Możesz powtarzać dowolne lekcje.'
-      : `Następna: <b>lekcja ${ni + 1}</b> – ${L.sentences ? (L.shift ? 'zdania z wielką literą' : 'krótkie zdania') : 'nowe klawisze ' + [...L.keys].filter(c => c !== ' ').map(c => `<span class="kbd small">${keyLabel(c)}</span>`).join('')}`;
-    $('#path-bar span').style.width = Math.round(100 * done / LESSONS.length) + '%';
-
-    if (!catById(data.category).items.some(it => it[data.lang])) data.category = 'warmup';
+    // fall back to the first category when the saved one is gone (e.g. the removed "Rozgrzewka") or empty in this language
+    if (!allCategories().some(c => c.id === data.category && c.items.some(it => it[data.lang]))) data.category = window.CATEGORIES[0].id;
     const grid = $('#cat-grid');
     grid.innerHTML = '';
     allCategories().forEach(cat => {
@@ -393,7 +269,7 @@
       const got = items.filter(it => data.collected[itemKey(cat, it)]).length;
       const b = document.createElement('button');
       b.className = 'cat' + (cat.id === data.category ? ' on' : '');
-      const showProg = cat.id !== 'warmup' && cat.kind !== 'sentence';
+      const showProg = cat.kind !== 'sentence';
       b.innerHTML = `<span class="cat-icon">${cat.icon}</span><span class="cat-name">${cat.name}</span>` +
         (cat.desc ? `<span class="cat-desc">${cat.desc}</span>` : '') +
         (showProg ? `<span class="cat-prog"><span style="width:${Math.round(100 * got / items.length)}%"></span></span>` : '');
@@ -423,7 +299,6 @@
   $('#lang-seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; data.lang = b.dataset.lang; if (data.lang === 'en' && data.level === 4) data.level = 1; save(); renderMenu(); };
   $('#len-seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; data.roundLen = +b.dataset.len; save(); renderMenu(); };
   $('#btn-start').onclick = () => startRound();
-  $('#btn-path').onclick = () => { renderPath(); show('path'); };
   $('#btn-album').onclick = () => { renderAlbum(); show('album'); };
   $('#btn-parent').onclick = () => openGate();
   $('#btn-player').onclick = () => openProfiles();
@@ -431,13 +306,12 @@
 
   // ---------------------------------------------------------------- game state
   const G = {
-    mode: 'free', li: 0, cat: null, words: [], idx: 0, item: null, target: '', pos: 0,
-    errHere: 0, errWord: 0, locked: true, ready: false, wordStart: 0, forceShift: false,
+    cat: null, words: [], idx: 0, item: null, target: '', pos: 0,
+    errHere: 0, errWord: 0, locked: true, ready: false, wordStart: 0,
     results: [], newOnes: [], lastBreak: Date.now(), lastTyped: 0, breakOpen: false, nextTimer: 0,
   };
 
   function startRound() {
-    G.mode = 'free'; G.forceShift = false;
     G.cat = catById(data.category);
     const p = shuffle(pool(G.cat, data.level, data.lang).slice());
     // new (not yet collected) words first, so the album keeps growing
@@ -445,43 +319,13 @@
     const words = [];
     while (words.length < data.roundLen && p.length) words.push(...p.slice(0, data.roundLen - words.length));
     G.words = shuffle(words);
-    buildKeyboard(null, null, data.lang === 'pl');
-    beginGame(readyFreeHTML);
+    buildKeyboard(data.lang === 'pl');
+    beginGame();
   }
 
-  function startLesson(li) {
-    G.mode = 'lesson'; G.li = li;
-    const L = LESSONS[li];
-    G.forceShift = !!L.shift;
-    G.cat = { id: 'lesson', tiers: [4, 6], kind: null, items: [] };
-    G.words = lessonItems(li);
-    const fresh = L.shift ? [] : [...L.keys];
-    buildKeyboard(L.sentences ? null : knownSet(li), fresh, true); // lessons are always in Polish
-    if (L.shift) ['ShiftLeft', 'ShiftRight'].forEach(c => keyEl(c).classList.add('fresh'));
-    beginGame(lessonIntroHTML(li));
-  }
-
-  const readyFreeHTML = $('#ov-ready .card').innerHTML;
-  function lessonIntroHTML(li) {
-    const L = LESSONS[li];
-    let keys = [...L.keys].map(c => {
-      const k = keyFor(c);
-      const f = k ? FINGER[k.code] : 'R1';
-      const fname = c === ' ' ? 'kciuk' : FINGER_NAME[f];
-      return `<div class="intro-key"><span class="kbd big f-${f}">${keyLabel(c)}</span><small>${k && k.altgr ? 'AltGr + ' + k.base.toUpperCase() : fname}</small></div>`;
-    }).join('');
-    if (L.shift) keys = `<div class="intro-key"><span class="kbd big wide f-L5">Shift</span><small>mały palec drugiej ręki</small></div>`;
-    return `<div class="lesson-tag">Lekcja ${li + 1} z ${LESSONS.length}</div>
-      <h2>${L.sentences ? (L.shift ? 'Wielka litera na początku zdania' : 'Krótkie zdania') : 'Nowe klawisze'}</h2>
-      <div class="intro-keys">${keys}</div>
-      <p class="intro-tip"><span>🐢</span> ${L.tip}</p>
-      <p>Najpierw połóż palce na swoich miejscach: wskazujące na <span class="kbd small">F</span> i <span class="kbd small">J</span> (poczujesz kreseczki).</p>
-      <p class="press">Gotowe? Naciśnij <span class="kbd wide">SPACJĘ</span> kciukiem</p>`;
-  }
-
-  function beginGame(introHTML) {
+  function beginGame() {
     G.idx = 0; G.results = []; G.newOnes = [];
-    $('#ov-ready .card').innerHTML = introHTML;
+    $('#ready-cat').textContent = G.cat.icon + ' ' + G.cat.name;
     buildHands(); applyVisibility();
     show('game');
     renderProgress();
@@ -490,7 +334,6 @@
     showWord(true);
     G.ready = false; G.locked = true;
     $('#ov-ready').classList.add('show');
-    highlightHome();
   }
 
   function applyVisibility() {
@@ -506,7 +349,7 @@
   }
 
   function pictureHTML(item, lang) {
-    const kind = item._kind !== undefined ? item._kind : G.cat.kind;
+    const kind = G.cat.kind;
     if (item.color) return `<div class="swatch" style="background:${item.color}"></div>`;
     if (item.n !== undefined && kind === 'numwords') {
       return `<div class="num-big">${item.n}</div>` + (item.n > 0 && item.n <= 10 ? objects(item.n) : '');
@@ -521,38 +364,34 @@
     return `<div class="objects n${n}">${Array.from({ length: n }, () => `<span>${o}</span>`).join('')}</div>`;
   }
 
-  const textOf = item => G.mode === 'lesson' ? item.pl : item[data.lang];
-  const speakLang = () => G.mode === 'lesson' ? 'pl' : data.lang;
-
   function showWord(silent) {
+    const lang = data.lang;
     G.item = G.words[G.idx];
-    G.target = textOf(G.item);
+    G.target = G.item[lang];
     G.pos = 0; G.errHere = 0; G.errWord = 0; G.wordStart = 0;
     const pic = $('#picture');
-    pic.innerHTML = pictureHTML(G.item, speakLang());
+    pic.innerHTML = pictureHTML(G.item, lang);
     pic.classList.remove('pop'); void pic.offsetWidth; pic.classList.add('pop');
-    const lang = speakLang();
     const other = lang === 'en' ? G.item.pl : G.item.en;
-    const kind = G.item._kind !== undefined ? G.item._kind : G.cat.kind;
-    const showTr = data.settings.translation && other && other !== G.target && !G.item.drill && kind !== 'digits';
+    const kind = G.cat.kind;
+    const showTr = data.settings.translation && other && other !== G.target && kind !== 'digits';
     $('#translation').textContent = showTr ? (lang === 'en' ? 'po polsku: ' : 'po angielsku: ') + other : '';
     renderWord();
-    say(G.item.drill ? pick(['Ćwiczymy palce! 🖐️', 'Patrz na ekran, nie na palce 👀', 'Powoli i dokładnie 🐢', 'Po każdym klawiszu palce wracają do domku 🏠'])
-      : kind === 'sentence' ? pick(['Całe zdanie! Spokojnie, słowo po słowie 🐢', 'Pamiętaj o spacji między słowami 👍', 'Na końcu kropka – prawy palec serdeczny.'])
-        : pick(START_MSG));
+    say(kind === 'sentence' ? pick(['Całe zdanie! Spokojnie, słowo po słowie 🐢', 'Pamiętaj o spacji między słowami 👍', 'Na końcu zdania jest kropka.'])
+      : pick(START_MSG));
     updateKeyHints();
     if (!silent) speakCurrent();
   }
   const START_MSG = ['Nie ma pośpiechu 🙂', 'Powoli i dokładnie – tak piszą mistrzowie!', 'Patrz na ekran, palce same znajdą drogę 👀', 'Masz mnóstwo czasu 🐢', 'Spokojnie, krok po kroku.'];
   const OK_MSG = ['Brawo!', 'Super!', 'Pięknie!', 'Świetnie!', 'Ekstra!', 'Tak trzymaj!', 'Wspaniale!', 'Mistrzowsko!'];
   function speakCurrent() {
-    if (!G.item || G.item.drill) return;
-    speak(G.target, speakLang());
+    if (!G.item) return;
+    speak(G.target, data.lang);
   }
 
   function renderWord() {
-    const up = data.settings.upper && !caseMatters(); // when Shift is practised, show real capitals
-    const guess = data.settings.guess && !G.item.drill && G.mode === 'free';
+    const up = data.settings.upper && !caseMatters(); // when Shift is required, show real capitals
+    const guess = data.settings.guess;
     const w = $('#word');
     w.innerHTML = '';
     let group = document.createElement('span');
@@ -582,11 +421,6 @@
   function clearKeyHints() {
     $$('.key.target, .key.target2').forEach(k => k.classList.remove('target', 'target2'));
     $$('.finger.active').forEach(f => f.classList.remove('active'));
-  }
-  function highlightHome() {
-    clearKeyHints();
-    ['KeyF', 'KeyJ'].forEach(c => { const k = keyEl(c); if (k) k.classList.add('target'); });
-    ['fg-L2', 'fg-R2'].forEach(id => { const f = document.getElementById(id); if (f) f.classList.add('active'); });
   }
   const keyEl = code => document.querySelector(`.key[data-code="${code}"]`);
   function updateKeyHints() {
@@ -656,17 +490,12 @@
       return;
     }
     if (screen === 'end') {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); endPrimary(); }
-      else if (e.key === 'Escape') endBack();
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); startRound(); }
+      else if (e.key === 'Escape') toMenu();
       return;
     }
     if (screen === 'menu') {
       if (e.key === 'Enter') { e.preventDefault(); startRound(); }
-      return;
-    }
-    if (screen === 'path') {
-      if (e.key === 'Enter') { e.preventDefault(); startLesson(nextLessonIndex()); }
-      else if (e.key === 'Escape') toMenu();
       return;
     }
     if ((screen === 'album' || screen === 'parent') && e.key === 'Escape') { toMenu(); return; }
@@ -736,7 +565,7 @@
     G.locked = true;
     clearKeyHints();
     const key = itemKey(G.cat, G.item);
-    const albumItem = !G.item.drill && !G.item.noAlbum && (G.item._kind || G.cat.kind) !== 'sentence';
+    const albumItem = G.cat.kind !== 'sentence';
     const isNew = albumItem && !data.collected[key];
     if (albumItem) data.collected[key] = true;
     data.stars++;
@@ -754,7 +583,7 @@
     sndWord();
     confetti(G.errWord === 0);
     say((isNew ? '🎁 Nowa naklejka! ' : '') + pick(OK_MSG) + ' ⭐', 'yay');
-    if (!G.item.drill && data.settings.speak) setTimeout(() => speak(G.target, speakLang()), 150);
+    if (data.settings.speak) setTimeout(() => speak(G.target, data.lang), 150);
     G.nextTimer = setTimeout(() => {
       G.nextTimer = 0;
       $('#word').classList.remove('celebrate');
@@ -784,41 +613,19 @@
     $('#ov-ready').classList.remove('show');
     $('#ov-break').classList.remove('show');
     if (window.speechSynthesis) speechSynthesis.cancel();
-    if (G.mode === 'lesson') { renderPath(); show('path'); } else toMenu();
+    toMenu();
   }
   $('#btn-quit').onclick = quitGame;
   $('#btn-say').onclick = e => { e.currentTarget.blur(); speakCurrent(); };
 
-  // ---------------------------------------------------------------- end of round / lesson
+  // ---------------------------------------------------------------- end of round
   function endRound() {
     show('end');
     const n = G.results.length;
-    const perfectAll = G.results.every(r => r.perfect);
     const name = data.name ? ', ' + data.name : '';
-    if (G.mode === 'lesson') {
-      const L = LESSONS[G.li];
-      const prev = data.lessons[L.id];
-      data.lessons[L.id] = { done: true, perfect: perfectAll || !!(prev && prev.perfect) };
-      save();
-      const last = G.li >= LESSONS.length - 1;
-      $('#end-title').textContent = (last ? 'Cała ścieżka przebyta' : `Lekcja ${G.li + 1} ukończona`) + name + '!';
-      const fresh = [...L.keys].filter(c => c !== ' ');
-      $('#end-sub').innerHTML = L.sentences
-        ? (L.shift ? 'Umiesz już pisać zdania z wielką literą! ✍️' : 'Umiesz już pisać całe zdania! ✍️')
-        : `Nowe klawisze: ${fresh.map(c => `<span class="kbd small">${keyLabel(c)}</span>`).join(' ')} – już je znasz! Zdobyte ⭐: <b>${n}</b>`;
-      $('#btn-again').textContent = last ? 'Ścieżka 🗺️' : 'Następna lekcja ▶';
-      $('#btn-menu').textContent = 'Powtórz lekcję';
-      $('#end-keys-hint').textContent = 'Enter – dalej · Esc – ścieżka';
-      $('#end-trophy').textContent = last ? '🏆' : pick(['🏅', '🎖️', '🌟', '🏆']);
-    } else {
-      $('#end-title').textContent = pick(['Brawo', 'Super', 'Wspaniale', 'Świetna robota']) + name + '!';
-      const unit = G.cat.kind === 'sentence' ? plural(n, 'zdanie', 'zdania', 'zdań') : plural(n, 'słowo', 'słowa', 'słów');
-      $('#end-sub').innerHTML = `Napisałeś/aś <b>${n}</b> ${unit} i zdobyłeś/aś <b>${n}</b> ⭐`;
-      $('#btn-again').textContent = 'Jeszcze raz ▶';
-      $('#btn-menu').textContent = 'Menu';
-      $('#end-keys-hint').textContent = 'Enter – jeszcze raz · Esc – menu';
-      $('#end-trophy').textContent = '🏆';
-    }
+    $('#end-title').textContent = pick(['Brawo', 'Super', 'Wspaniale', 'Świetna robota']) + name + '!';
+    const unit = G.cat.kind === 'sentence' ? plural(n, 'zdanie', 'zdania', 'zdań') : plural(n, 'słowo', 'słowa', 'słów');
+    $('#end-sub').innerHTML = `Napisałeś/aś <b>${n}</b> ${unit} i zdobyłeś/aś <b>${n}</b> ⭐`;
     $('#end-words').innerHTML = G.results.map(r =>
       `<div class="end-word ${r.perfect ? 'perfect' : ''}" title="${r.perfect ? 'Bez ani jednej pomyłki!' : ''}">
         <span class="ew-pic">${r.item.color ? `<span class="mini-swatch" style="background:${r.item.color}"></span>` : (r.item.e || (r.item.n !== undefined ? r.item.n : '🔢'))}</span>
@@ -828,16 +635,8 @@
     sndWord();
     setTimeout(() => confetti(true), 200);
   }
-  function endPrimary() {
-    if (G.mode === 'lesson') {
-      if (G.li >= LESSONS.length - 1) { renderPath(); show('path'); } else startLesson(G.li + 1);
-    } else startRound();
-  }
-  function endBack() {
-    if (G.mode === 'lesson') { renderPath(); show('path'); } else toMenu();
-  }
-  $('#btn-again').onclick = endPrimary;
-  $('#btn-menu').onclick = () => { if (G.mode === 'lesson') startLesson(G.li); else toMenu(); };
+  $('#btn-again').onclick = startRound;
+  $('#btn-menu').onclick = toMenu;
 
   // ---------------------------------------------------------------- confetti
   function confetti(big) {
@@ -862,7 +661,7 @@
   let albumCat = 'animals';
   function renderAlbum() {
     const tabs = $('#album-tabs');
-    const cats = allCategories().filter(c => c.id !== 'warmup' && c.kind !== 'sentence');
+    const cats = allCategories().filter(c => c.kind !== 'sentence');
     if (!cats.find(c => c.id === albumCat)) albumCat = cats[0].id;
     tabs.innerHTML = '';
     cats.forEach(c => {
@@ -908,8 +707,7 @@
       const p = store.profiles[id];
       const b = document.createElement('button');
       b.className = 'prof' + (id === store.current ? ' on' : '');
-      const doneL = LESSONS.filter(l => p.lessons[l.id] && p.lessons[l.id].done).length;
-      b.innerHTML = `<span class="prof-av">${p.avatar}</span><b>${esc(p.name)}</b><small>⭐ ${p.stars} · 🗺️ ${doneL}/${LESSONS.length}</small>`;
+      b.innerHTML = `<span class="prof-av">${p.avatar}</span><b>${esc(p.name)}</b><small>⭐ ${p.stars}</small>`;
       b.onclick = () => switchProfile(id);
       list.appendChild(b);
     });
@@ -982,10 +780,9 @@
     { k: 'sound', label: 'Dźwięki', type: 'bool' },
     { k: 'speak', label: 'Czytaj słowa na głos (głos z przeglądarki)', type: 'bool' },
     { k: 'upper', label: 'Pokazuj słowa WIELKIMI LITERAMI', type: 'bool' },
-    { k: 'requireShift', label: 'Wymagaj Shift przy wielkich literach (swobodna gra)', type: 'bool' },
+    { k: 'requireShift', label: 'Wymagaj Shift przy wielkich literach', type: 'bool' },
     { k: 'translation', label: 'Pokazuj tłumaczenie (PL ↔ EN) pod obrazkiem', type: 'bool' },
-    { k: 'guess', label: 'Tryb zgadywania – ukryj słowo, zostaw obrazek (swobodna gra)', type: 'bool' },
-    { k: 'unlockAll', label: 'Odblokuj wszystkie lekcje na ścieżce', type: 'bool' },
+    { k: 'guess', label: 'Tryb zgadywania – ukryj słowo, zostaw obrazek', type: 'bool' },
     { k: 'breakMin', label: 'Przypomnienie o przerwie', type: 'select', num: true, opts: [[0, 'wyłączone'], [10, 'co 10 minut'], [15, 'co 15 minut'], [20, 'co 20 minut'], [30, 'co 30 minut']] },
     { k: 'showSpeed', label: 'Pokazuj tempo pisania w statystykach (tylko tutaj)', type: 'bool' },
   ];
@@ -1053,15 +850,13 @@
       .filter(([, v]) => v.err > 0)
       .map(([c, v]) => [c, v.err / (v.ok + v.err), v.err])
       .sort((a, b) => b[1] - a[1] || b[2] - a[2]).slice(0, 10);
-    const albumCats = allCategories().filter(c => c.id !== 'warmup' && c.kind !== 'sentence');
+    const albumCats = allCategories().filter(c => c.kind !== 'sentence');
     const allItems = albumCats.reduce((n, c) => n + c.items.length, 0);
     const got = albumCats.reduce((n, c) => n + c.items.filter(it => data.collected[itemKey(c, it)]).length, 0);
     const days = Object.keys(st.days).length;
     const cpm = st.ms ? Math.round(st.chars / (st.ms / 60000)) : 0;
-    const doneL = LESSONS.filter((l, i) => lessonDone(i)).length;
     $('#stats').innerHTML = `
       <div class="stat-grid">
-        <div><b>${doneL}/${LESSONS.length}</b><span>lekcji na ścieżce</span></div>
         <div><b>${st.words}</b><span>napisanych słów</span></div>
         <div><b>${acc}%</b><span>trafień za 1. razem</span></div>
         <div><b>${got}/${allItems}</b><span>naklejek w albumie</span></div>
@@ -1078,8 +873,8 @@
     renderStats();
   };
   $('#btn-reset').onclick = () => {
-    if (!confirm(`Na pewno wyzerować gwiazdki, album, lekcje i statystyki gracza ${data.name}? Ustawienia zostaną.`)) return;
-    data.stars = 0; data.collected = {}; data.lessons = {}; data.stats = clone(PROFILE_DEFAULTS.stats);
+    if (!confirm(`Na pewno wyzerować gwiazdki, album i statystyki gracza ${data.name}? Ustawienia zostaną.`)) return;
+    data.stars = 0; data.collected = {}; data.stats = clone(PROFILE_DEFAULTS.stats);
     save(); renderStats();
   };
 
