@@ -103,6 +103,11 @@ window.CATEGORIES = [
   {
     // Nazwy własne (planety, Słońce, Księżyc) piszemy wielką literą, jak w szkole.
     id: 'space', name: 'Planety i gwiazdy', icon: '🪐', tiers: [4, 6],
+    // Poziom „Po kolei”: te słowa (wg pola pl) w tej kolejności – Układ Słoneczny od Słońca.
+    order: ['Słońce', 'Merkury', 'Wenus', 'Ziemia', 'Mars', 'Jowisz', 'Saturn', 'Uran', 'Neptun'],
+    orderName: 'Po kolei od Słońca', orderIcon: '☀️',
+    // co mówi żółwik przy kolejnym słowie (i = numer w kolejności, od 0)
+    orderTip: i => i === 0 ? 'Najpierw Słońce – gwiazda w środku Układu Słonecznego ☀️' : `To ${i}. planeta od Słońca 🪐`,
     items: [
       ['Słońce', 'Sun', '☀️'], ['Merkury', 'Mercury', '🌑'], ['Wenus', 'Venus', '🟡'], ['Ziemia', 'Earth', '🌍'],
       ['Księżyc', 'Moon', '🌙'], ['Mars', 'Mars', '🔴'], ['Jowisz', 'Jupiter', '🟠'], ['Saturn', 'Saturn', '🪐'],

@@ -84,7 +84,9 @@
     { id: 3, name: 'Długie', icon: '🦅' },
     { id: 4, name: 'Z polskimi literami', icon: 'ą ż' },
     { id: 5, name: 'Wszystko', icon: '🎲' },
+    { id: 6, ordered: true }, // only for categories with `order` (name and icon come from the category)
   ];
+  const ORDERED = 6;
   function tierOf(cat, text) {
     const len = cat.kind === 'sentence' ? text.length : text.replace(/ /g, '').length;
     if (len <= cat.tiers[0]) return 1;
@@ -92,6 +94,10 @@
     return 3;
   }
   function pool(cat, level, lang) {
+    if (level === ORDERED) {
+      if (!cat.order) return [];
+      return cat.order.map(pl => cat.items.find(it => it.pl === pl)).filter(it => it && it[lang]);
+    }
     return cat.items.filter(it => {
       const t = it[lang];
       if (!t) return false;
@@ -283,13 +289,15 @@
     let firstAvail = null;
     LEVELS.forEach(l => {
       if (l.id === 4 && data.lang === 'en') return;
+      if (l.ordered && !cat.order) return;
       const n = pool(cat, l.id, data.lang).length;
       if (n && !firstAvail) firstAvail = l.id;
       const b = document.createElement('button');
       b.className = 'level' + (l.id === data.level ? ' on' : '');
       b.disabled = n === 0;
       const unit = cat.kind === 'sentence' ? plural(n, 'zdanie', 'zdania', 'zdań') : plural(n, 'słowo', 'słowa', 'słów');
-      b.innerHTML = `<span class="lv-icon">${l.icon}</span><span>${l.name}</span><small>${n} ${unit}</small>`;
+      const name = l.ordered ? cat.orderName || 'Po kolei' : l.name, icon = l.ordered ? cat.orderIcon || '🔢' : l.icon;
+      b.innerHTML = `<span class="lv-icon">${icon}</span><span>${name}</span><small>${n} ${unit}${l.ordered ? ', cała lista' : ''}</small>`;
       b.onclick = () => { data.level = l.id; save(); renderMenu(); };
       row.appendChild(b);
     });
@@ -308,11 +316,19 @@
   const G = {
     cat: null, words: [], idx: 0, item: null, target: '', pos: 0,
     errHere: 0, errWord: 0, locked: true, ready: false, wordStart: 0,
-    results: [], newOnes: [], lastBreak: Date.now(), lastTyped: 0, breakOpen: false, nextTimer: 0,
+    results: [], newOnes: [], lastBreak: Date.now(), lastTyped: 0, breakOpen: false, nextTimer: 0, ordered: false,
   };
 
   function startRound() {
     G.cat = catById(data.category);
+    G.ordered = data.level === ORDERED && !!G.cat.order;
+    if (G.ordered) {
+      // the whole list, in its order (round length is ignored)
+      G.words = pool(G.cat, ORDERED, data.lang);
+      buildKeyboard(data.lang === 'pl');
+      beginGame();
+      return;
+    }
     const p = shuffle(pool(G.cat, data.level, data.lang).slice());
     // new (not yet collected) words first, so the album keeps growing
     p.sort((a, b) => (!!data.collected[itemKey(G.cat, a)]) - (!!data.collected[itemKey(G.cat, b)]));
@@ -377,7 +393,8 @@
     const showTr = data.settings.translation && other && other !== G.target && kind !== 'digits';
     $('#translation').textContent = showTr ? (lang === 'en' ? 'po polsku: ' : 'po angielsku: ') + other : '';
     renderWord();
-    say(kind === 'sentence' ? pick(['Całe zdanie! Spokojnie, słowo po słowie 🐢', 'Pamiętaj o spacji między słowami 👍', 'Na końcu zdania jest kropka.'])
+    say(G.ordered && G.cat.orderTip ? G.cat.orderTip(G.idx)
+      : kind === 'sentence' ? pick(['Całe zdanie! Spokojnie, słowo po słowie 🐢', 'Pamiętaj o spacji między słowami 👍', 'Na końcu zdania jest kropka.'])
       : pick(START_MSG));
     updateKeyHints();
     if (!silent) speakCurrent();
