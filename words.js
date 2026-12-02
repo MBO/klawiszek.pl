@@ -1,16 +1,16 @@
 /*
- * Word lists for "Żółwik Klawiszek".
+ * Listy słów do gry „Żółwik Klawiszek”.
  *
- * Each item:  { pl: 'kot', en: 'cat', e: '🐱' }
- *   pl / en  – text to type in that language (omit one to use the item in only one language)
- *   e        – emoji used as the picture
- *   color    – (colors) CSS colour shown as the picture instead of an emoji
- *   n        – (numbers) how many objects to draw
- *   wpl/wen  – (numbers > 10) the number written as words, shown as the picture
+ * Każdy element:  { pl: 'kot', en: 'cat', e: '🐱' }
+ *   pl / en  – tekst do napisania w danym języku (pomiń jeden, aby słowo było tylko w jednym języku)
+ *   e        – emoji wyświetlane jako obrazek
+ *   color    – (kolory) kolor CSS pokazywany zamiast emoji
+ *   n        – (liczby) ile przedmiotów narysować
+ *   wpl/wen  – (liczby > 10) liczba zapisana słowami, pokazywana jako obrazek
  *
- * Difficulty is worked out automatically from the length of the word and from
- * Polish letters (ą ć ę ł ń ó ś ź ż), so you can add words anywhere without
- * worrying about levels.
+ * Poziom trudności wylicza się automatycznie z długości słowa i z polskich liter
+ * (ą ć ę ł ń ó ś ź ż), więc słowa można dopisywać w dowolnym miejscu, nie
+ * martwiąc się o poziomy.
  */
 window.CATEGORIES = [
   {
@@ -28,7 +28,7 @@ window.CATEGORIES = [
       { pl: 'dkdk', en: 'dkdk', e: '🤲', drill: true }, { pl: 'asdf', en: 'asdf', e: '👈', drill: true },
       { pl: 'jkl', en: 'jkl', e: '👉', drill: true }, { pl: 'asdf jkl', en: 'asdf jkl', e: '🤲', drill: true },
       { pl: 'gh', en: 'gh', e: '🤲', drill: true }, { pl: 'fgf jhj', en: 'fgf jhj', e: '🤲', drill: true },
-      // real words made only from the middle row
+      // prawdziwe słowa złożone tylko ze środkowego rzędu
       { pl: 'las', e: '🌲' }, { pl: 'sad', e: '🍏' }, { pl: 'fala', e: '🌊' },
       { pl: 'kasa', e: '💰' }, { pl: 'jaja', e: '🥚' }, { pl: 'hala', e: '🏟️' },
       { en: 'dad', e: '👨' }, { en: 'flag', e: '🚩' }, { en: 'glass', e: '🥛' },
@@ -133,7 +133,7 @@ window.CATEGORIES = [
     ],
   },
   {
-    // Short sentences: 'e' can hold two emoji – they are shown side by side.
+    // Krótkie zdania: 'e' może zawierać dwa emoji – wyświetlają się obok siebie.
     id: 'sentences', name: 'Zdania', icon: '💬', tiers: [12, 18], kind: 'sentence',
     items: [
       ['Ala ma kota.', 'Ala has a cat.', '👧🐱'], ['Kot pije mleko.', 'The cat drinks milk.', '🐱🥛'],
@@ -157,7 +157,7 @@ window.CATEGORIES = [
   },
 ];
 
-// Normalise ['pl','en','emoji'] arrays into objects.
+// Zamiana tablic ['pl','en','emoji'] na obiekty.
 window.CATEGORIES.forEach(cat => {
   cat.items = cat.items.map(it => Array.isArray(it) ? { pl: it[0], en: it[1], e: it[2] } : it);
 });

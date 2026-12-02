@@ -1,13 +1,13 @@
 /*
- * Lesson path: every lesson adds one or two new keys.
- * Exercises are generated automatically from the keys learned so far:
- * a few finger drills, then real words (from words.js + LESSON_WORDS below)
- * that use ONLY keys the child already knows.
+ * Ścieżka nauki: każda lekcja dodaje jeden lub dwa nowe klawisze.
+ * Ćwiczenia tworzą się automatycznie z poznanych dotąd klawiszy:
+ * kilka ćwiczeń palców, a potem prawdziwe słowa (z words.js + LESSON_WORDS poniżej),
+ * które używają WYŁĄCZNIE klawiszy znanych już dziecku.
  *
- *   keys   – new characters in this lesson (' ' = space)
- *   group  – section name on the path (starts a new section)
- *   tip    – what the turtle says on the intro screen
- *   sentences / shift – final lessons: short sentences (shift: capital letters need Shift)
+ *   keys   – nowe znaki w tej lekcji (' ' = spacja)
+ *   group  – nazwa działu na ścieżce (rozpoczyna nowy dział)
+ *   tip    – co mówi żółwik na ekranie powitalnym lekcji
+ *   sentences / shift – ostatnie lekcje: krótkie zdania (shift: wielkie litery wymagają Shift)
  */
 window.LESSONS = [
   { id: 'fj', group: 'Środkowy rząd', keys: 'fj ', tip: 'F i J to domki palców wskazujących. Poczuj kreseczki! Spację naciskasz kciukiem.' },
@@ -34,7 +34,7 @@ window.LESSONS = [
   { id: 's2', keys: '', sentences: true, shift: true, tip: 'Zdanie zaczyna się wielką literą. Przytrzymaj Shift małym palcem DRUGIEJ ręki i naciśnij literę.' },
 ];
 
-/* Extra words for early lessons (few letters known). Only words with a picture. */
+/* Dodatkowe słowa do pierwszych lekcji (gdy dziecko zna mało liter). Tylko słowa z obrazkiem. */
 window.LESSON_WORDS = [
   { pl: 'las', e: '🌲' }, { pl: 'sad', e: '🍏' }, { pl: 'kasa', e: '💰' }, { pl: 'fala', e: '🌊' },
   { pl: 'jaja', e: '🥚' }, { pl: 'hala', e: '🏟️' }, { pl: 'hej', e: '👋' }, { pl: 'elf', e: '🧝' },

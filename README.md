@@ -1,56 +1,56 @@
 # 🐢 Żółwik Klawiszek
 
-A calm touch-typing game for kids aged 7–10, made for Polish (and later English) words.
-It has **no timers, no countdowns and no falling letters**. The child types one word at a time, at their own pace.
+Spokojna gra do nauki pisania bezwzrokowego dla dzieci w wieku 7–10 lat, przygotowana z myślą o polskich (a w dalszej kolejności także angielskich) słowach.
+**Nie ma w niej zegarów, odliczania ani spadających liter.** Dziecko pisze jedno słowo naraz, we własnym tempie.
 
-## How to play
+## Jak grać
 
-Open `index.html` in Chrome or Edge, with no install or server needed.
-(To host it, enable GitHub Pages for this repo and it works as-is.)
+Otwórz `index.html` w Chrome lub Edge. Nie trzeba niczego instalować ani uruchamiać serwera.
+(Aby udostępnić grę w sieci, włącz GitHub Pages dla tego repozytorium – zadziała bez zmian).
 
-On Windows, set the keyboard layout to **Polski (programisty)**. Polish letters are then typed with right Alt (AltGr) + a letter, exactly as the game shows.
+W Windows ustaw układ klawiatury **Polski (programisty)**. Polskie litery pisze się wtedy prawym Altem (AltGr) + literą, dokładnie tak, jak pokazuje gra.
 
-## What's inside
+## Co jest w środku
 
-### 🗺️ Lesson path (start here)
-22 lessons, each adding 1–2 new keys: middle row (F J + space → D K → S L → A → G H), top row, bottom row, Polish letters (ą ę → ł ó → ś ć ń → ż ź), digits, then **short sentences** and **sentences with a capital letter (Shift) and a full stop**.
-- Each lesson opens with an intro card showing the new keys, which finger to use, and a tip from the turtle.
-- The exercises are made up on the spot: finger drills (`fff jjj`, `fgf fgf`) and then real words that use **only keys learned so far**.
-- On the on-screen keyboard, keys not learned yet are faded and the new keys sparkle.
-- Each lesson unlocks the next. A lesson finished with no mistakes gets a 🌟. A parent can unlock all lessons.
+### 🗺️ Ścieżka nauki (zacznij tutaj)
+22 lekcje, każda dodaje 1–2 nowe klawisze: środkowy rząd (F J + spacja → D K → S L → A → G H), górny rząd, dolny rząd, polskie litery (ą ę → ł ó → ś ć ń → ż ź), cyfry, a na koniec **krótkie zdania** oraz **zdania z wielką literą (Shift) i kropką**.
+- Każda lekcja zaczyna się od karty z nowymi klawiszami, informacją, którym palcem je naciskać, i wskazówką od żółwika.
+- Ćwiczenia powstają na bieżąco: najpierw rozgrzewka palców (`fff jjj`, `fgf fgf`), potem prawdziwe słowa złożone **wyłącznie z poznanych już klawiszy**.
+- Na klawiaturze ekranowej klawisze, których dziecko jeszcze nie zna, są przygaszone, a nowe – błyszczą.
+- Ukończenie lekcji odblokowuje następną. Lekcja ukończona bez żadnej pomyłki dostaje 🌟. Rodzic może odblokować wszystkie lekcje.
 
-### 👧🧒 Several players
-Siblings or friends each get their own stars, album, lesson progress and settings. Click the name in the top-right corner to switch players or add one (with an animal avatar). "Własne słowa" (custom words) are shared. Progress from the first version moves over automatically.
+### 👧🧒 Kilku graczy
+Rodzeństwo i koledzy mają własne gwiazdki, album, postępy na ścieżce i ustawienia. Kliknij imię w prawym górnym rogu, aby zmienić gracza lub dodać nowego (ze zwierzątkiem jako awatarem). „Własne słowa” są wspólne dla wszystkich. Postępy z pierwszej wersji gry przenoszą się automatycznie.
 
-### 🎮 Free play
+### 🎮 Swobodna gra
 
-- **One word at a time**, in a large friendly font, with a picture (emoji) of what it means.
-- **Categories:** Rozgrzewka (home-row drills), Zwierzęta, Cyfry, Liczby słowami, Jedzenie, Świat wokół, Kolory, **Zdania** (short sentences), plus **Moje słowa** (your own list, added in the parent panel).
-- **Levels** are worked out automatically: short → medium → long words, then a separate level with Polish letters (ą ć ę ł ń ó ś ź ż), then "everything".
-- **PL / EN switch:** the same pictures work for English vocabulary. "Guess mode" hides the word so the child has to recall it from the picture.
-- **Mistakes are gentle.** Nothing gets deleted and nothing is lost. The letter wiggles, the on-screen keyboard highlights the right key, a hand diagram shows which finger to use, and the turtle explains it in words. For Polish letters it explains AltGr.
-- **Finger colour zones** on the keyboard, and F/J bumps shown on the keys.
-- **"Fingers on F and J" ritual** before every round.
-- **Rewards without pressure:** a star for every word, confetti, a sticker album that fills up (tap a sticker to hear the word in PL and EN), and a ✨ for words typed with no mistakes.
-- **Read aloud:** uses the browser's own Polish and English voices.
-- **Break reminder** (every 10–30 min, configurable).
-- **Parent panel** (behind a simple multiplication question): settings, accuracy, which letters cause trouble, optional typing speed (shown only to the parent), custom words, reset.
+- **Jedno słowo naraz**, dużą, przyjazną czcionką, z obrazkiem (emoji) pokazującym jego znaczenie.
+- **Kategorie:** Rozgrzewka (ćwiczenia środkowego rzędu), Zwierzęta, Cyfry, Liczby słowami, Jedzenie, Świat wokół, Kolory, **Zdania** (krótkie zdania) oraz **Moje słowa** (własna lista, dodawana w panelu rodzica).
+- **Poziomy** wyliczają się same: krótkie → średnie → długie słowa, osobny poziom ze słowami z polskimi literami (ą ć ę ł ń ó ś ź ż) i „wszystko”.
+- **Przełącznik PL / EN:** te same obrazki służą do nauki angielskich słówek. „Tryb zgadywania” ukrywa słowo – dziecko musi przypomnieć je sobie z obrazka.
+- **Łagodne błędy.** Nic się nie kasuje i nic nie przepada. Litera się trzęsie, klawiatura ekranowa podświetla właściwy klawisz, rysunek dłoni pokazuje, którego palca użyć, a żółwik tłumaczy to słowami. Przy polskich literach wyjaśnia, jak użyć AltGr.
+- **Kolorowe strefy palców** na klawiaturze oraz kreseczki na klawiszach F i J.
+- **Rytuał „palce na F i J”** przed każdą rundą.
+- **Nagrody bez presji:** gwiazdka za każde słowo, konfetti, album z naklejkami, który się zapełnia (kliknij naklejkę, aby usłyszeć słowo po polsku i po angielsku), oraz ✨ za słowa napisane bez błędu.
+- **Czytanie na głos:** korzysta z polskich i angielskich głosów wbudowanych w przeglądarkę.
+- **Przypomnienie o przerwie** (co 10–30 minut, do ustawienia).
+- **Panel rodzica** (chroniony prostym pytaniem z tabliczki mnożenia): ustawienia, dokładność, litery sprawiające trudność, opcjonalne tempo pisania (widoczne tylko dla rodzica), własne słowa, zerowanie postępów.
 
-Progress is saved in the browser (localStorage), on this computer only.
+Postępy zapisują się w przeglądarce (localStorage), tylko na tym komputerze.
 
-## Adding words
+## Dodawanie słów
 
-Edit `words.js`, or use **Dla rodzica → Własne słowa** with one word per line:
+Edytuj `words.js` albo użyj **Dla rodzica → Własne słowa**, wpisując jedno słowo w linii:
 
 ```
 babcia;grandma;👵
 dziadek;grandpa;👴
 ```
 
-## Files
+## Pliki
 
-- `index.html` – screens
-- `style.css` – look and animations
-- `app.js` – game logic, keyboard model, hands, sounds and speech
-- `words.js` – word and sentence lists
-- `lessons.js` – the lesson path (order of keys, tips, extra words for early lessons)
+- `index.html` – ekrany gry
+- `style.css` – wygląd i animacje
+- `app.js` – logika gry, model klawiatury, dłonie, dźwięki i mowa
+- `words.js` – listy słów i zdań
+- `lessons.js` – ścieżka nauki (kolejność klawiszy, wskazówki, dodatkowe słowa do pierwszych lekcji)
