@@ -38,10 +38,11 @@ Na górze menu przełącznik trybu: **🔤 Litery** (pisanie słów) albo **🔢
 - **Wynik jest ukryty** (znaki „?”) – dziecko liczy i wpisuje go cyfra po cyfrze, na klawiaturze lub klawiaturze numerycznej.
 - **Łagodne błędy:** po pierwszej pomyłce zachęta, po drugiej podpowiedź (jabłka do policzenia, grupy truskawek albo rozpisanie, np. „8 + 2 = 10, a potem jeszcze + 3”), po trzeciej żółwik pokazuje właściwą cyfrę. Klawiatura nie zdradza wyniku wcześniej.
 - Żółwik czyta zadanie na głos („3 plus 4”), a po rozwiązaniu cały wynik. Za każde zadanie gwiazdka; w panelu rodzica widać, ile zadań z każdego działania udało się bez pomyłki.
+- **Tabliczki w albumie** (zakładki ➕ ➖ ✖️): tabela 10 × 10 dla każdego działania. Zadanie rozwiązane bez podpowiedzi wpisuje się do tabeli (⭐ bez pomyłki, ✓ z jedną pomyłką), a 💡 oznacza zadanie, które jeszcze wymagało podpowiedzi. Pod tabelą dla każdego poziomu: ile procent ostatnich 20 zadań dziecko rozwiązało bez podpowiedzi.
 
 ### Wspólne
 
-- **Czytanie na głos:** korzysta z polskich i angielskich głosów wbudowanych w przeglądarkę.
+- **Czytanie na głos:** korzysta z polskich i angielskich głosów wbudowanych w przeglądarkę – i tylko z głosu w danym języku. Jeśli przeglądarka nie ma np. angielskiego głosu, gra nie czyta po angielsku (zamiast czytać z polskim akcentem) i mówi o tym w menu. W panelu rodzica można wybrać głos dla każdego języka (jeśli przeglądarka ma ich kilka), jest przycisk „Test” i opis, jak dodać brakujący głos w Windows.
 - **Przypomnienie o przerwie** (co 10–30 minut, do ustawienia).
 - **Panel rodzica** (chroniony prostym pytaniem z tabliczki mnożenia): ustawienia, dokładność, litery sprawiające trudność, opcjonalne tempo pisania (widoczne tylko dla rodzica), własne słowa, zerowanie postępów.
 

@@ -37,6 +37,7 @@
         <button data-lang="pl"><span class="badge">PL</span> po polsku</button>
         <button data-lang="en"><span class="badge en">EN</span> po angielsku</button>
       </div>
+      <p class="voice-note" id="voice-note" hidden></p>
     </div>
 
     <div class="panel">
@@ -137,7 +138,7 @@
   </header>
   <div class="album-tabs" id="album-tabs"></div>
   <div class="album-grid" id="album-grid"></div>
-  <p class="hint-small center">Kliknij naklejkę, żeby usłyszeć słowo po polsku i po angielsku.</p>
+  <p class="hint-small center" id="album-hint">Kliknij naklejkę, żeby usłyszeć słowo po polsku i po angielsku.</p>
 </section>
 
 <!-- ================= PARENT ================= -->
@@ -159,6 +160,13 @@
     <div class="panel">
       <h2>Postępy: <span id="stats-for"></span></h2>
       <div id="stats"></div>
+    </div>
+    <div class="panel">
+      <h2>Czytanie na głos</h2>
+      <div id="voices"></div>
+      <p class="hint-small">Gra czyta tylko głosem w danym języku – jeśli przeglądarka nie ma np. angielskiego głosu, angielskie słowa nie są czytane (zamiast czytać je z polskim akcentem).
+        Jak dodać głos w Windows: <b>Ustawienia → Czas i język → Mowa → Dodaj głosy</b> → English (United Kingdom) lub English (United States), a potem uruchom ponownie przeglądarkę.
+        Edge i Chrome mają też głosy online (np. „Microsoft … Online”, „Google UK English”), które działają przy połączeniu z internetem.</p>
     </div>
     <div class="panel">
       <h2>Własne słowa <small>(wspólne dla wszystkich graczy)</small></h2>

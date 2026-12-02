@@ -15,13 +15,16 @@
     name: '', avatar: '🐱', stars: 0, collected: {},
     lang: 'pl', category: 'animals', level: 1, polish: false, roundLen: 10,
     mode: 'words', mathCategory: 'numbers', mathLevel: 1, // mode: words (letters) | math (numbers)
+    mathFacts: {}, // 'mul:3:4' -> mistakes on the last try (0, 1, or 2 = needed the hint): fills the number tables
     settings: {
       keyboard: 'always',     // always | error | hidden
       fingerColors: true, hands: true, sound: true, speak: true,
       upper: false, translation: true, guess: false, breakMin: 20, showSpeed: false,
       requireShift: false,
+      voice: { pl: '', en: '' }, // voice name chosen by the parent; '' = automatic
     },
-    stats: { words: 0, keys: 0, errors: 0, perChar: {}, ms: 0, chars: 0, days: {}, math: {} }, // math: { add: { ok, err }, ... }
+    stats: { words: 0, keys: 0, errors: 0, perChar: {}, ms: 0, chars: 0, days: {}, math: {}, mathRecent: {} },
+    // math: { add: { ok, err }, ... }; mathRecent: { 'add:1': [1, 0, 1, ...] } last 20 tasks of a level, 1 = solved without the hint
   };
   const clone = o => JSON.parse(JSON.stringify(o));
   function fillProfile(d) {
@@ -254,28 +257,63 @@
     return parts.filter(Boolean).join(' ');
   }
 
-  // Resolves when the voice has finished (or right away when it is off), so the game can wait for it.
+  // Voices: speak only with a voice of the right language. The browser's default voice reading
+  // English with Polish pronunciation (or the other way round) sounds wrong, so then we stay quiet.
+  const normLang = v => (v.lang || '').toLowerCase().replace('_', '-');
+  function voicesFor(lang, ignoreChoice) {
+    if (!window.speechSynthesis) return [];
+    const pre = lang === 'en' ? 'en' : 'pl', exact = lang === 'en' ? 'en-gb' : 'pl-pl';
+    const chosen = ignoreChoice ? '' : ((data && data.settings.voice) || {})[lang];
+    return speechSynthesis.getVoices().filter(v => normLang(v).startsWith(pre))
+      // the parent's choice first, then the exact locale, then voices that work offline
+      .sort((a, b) => (b.name === chosen) - (a.name === chosen) || (normLang(b) === exact) - (normLang(a) === exact) || b.localService - a.localService);
+  }
+  let voicesReady = false; // getVoices() is empty until the browser has loaded its voices
+  function voicesLoaded() {
+    if (!window.speechSynthesis || voicesReady || speechSynthesis.getVoices().length) { voicesReady = true; return Promise.resolve(); }
+    return new Promise(r => {
+      const t = setTimeout(r, 1500);
+      if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', () => { clearTimeout(t); r(); }, { once: true });
+    });
+  }
+  if (window.speechSynthesis) {
+    const onVoices = () => {
+      voicesReady = true;
+      if (screen === 'menu') renderMenu();
+      if (screen === 'parent') renderVoices();
+    };
+    if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', onVoices);
+    else speechSynthesis.onvoiceschanged = onVoices;
+  }
+
+  // Resolves when the voice has finished (or right away when it is off or missing), so the game can wait for it.
   function speak(text, lang, queue) {
     if (!data.settings.speak || !window.speechSynthesis || !text) return Promise.resolve();
     if (lang !== 'en') text = text.replace(/\d+/g, d => plNumber(+d));
-    return new Promise(resolve => {
-      // safety net: some browsers never fire onend
-      const cap = setTimeout(resolve, Math.min(12000, 2000 + text.length * 120));
-      const done = () => { clearTimeout(cap); resolve(); };
-      try {
-        if (!queue) speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = lang === 'en' ? 'en-GB' : 'pl-PL';
-        const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(lang === 'en' ? 'en' : 'pl'));
-        if (v) u.voice = v;
-        u.rate = 0.85;
-        u.onend = u.onerror = done;
-        speak.last = u; // keep a reference: Chrome can drop events of garbage-collected utterances
-        speechSynthesis.speak(u);
-      } catch (e) { done(); }
-    });
+    const sayWith = (list, i) => {
+      const v = list[i];
+      if (!v) return Promise.resolve(); // no (working) voice for this language
+      return new Promise(resolve => {
+        // safety net: some browsers never fire onend
+        const cap = setTimeout(resolve, Math.min(12000, 2000 + text.length * 120));
+        try {
+          if (!queue && i === 0) speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.voice = v; u.lang = v.lang; u.rate = 0.85;
+          u.onend = () => { clearTimeout(cap); resolve(); };
+          u.onerror = e => {
+            clearTimeout(cap);
+            // stopped on purpose -> done; a broken voice (e.g. an online one while offline) -> try the next one
+            if (e && (e.error === 'canceled' || e.error === 'interrupted')) resolve();
+            else resolve(sayWith(list, i + 1));
+          };
+          speak.last = u; // keep a reference: Chrome can drop events of garbage-collected utterances
+          speechSynthesis.speak(u);
+        } catch (e) { clearTimeout(cap); resolve(); }
+      });
+    };
+    return voicesLoaded().then(() => sayWith(voicesFor(lang), 0));
   }
-  if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
 
   // ---------------------------------------------------------------- screens
   let screen = 'menu';
@@ -308,6 +346,10 @@
     $('#h-level').textContent = math ? '3. Jak trudne?' : '3. Jakie słowa?';
     $('#h-len').textContent = math ? '4. Ile zadań?' : '4. Ile słów?';
     $$('#lang-seg button').forEach(b => b.classList.toggle('on', b.dataset.lang === data.lang));
+    // tell when words won't be read aloud because the browser has no voice for this language
+    const noVoice = data.settings.speak && window.speechSynthesis && voicesReady && !voicesFor(data.lang).length;
+    $('#voice-note').hidden = !noVoice;
+    if (noVoice) $('#voice-note').textContent = `🔇 Ta przeglądarka nie ma ${data.lang === 'en' ? 'angielskiego' : 'polskiego'} głosu, więc ${math ? 'zadania' : 'słowa'} nie będą czytane na głos. Jak dodać głos – w panelu „Dla rodzica”.`;
     $$('#len-seg button').forEach(b => b.classList.toggle('on', +b.dataset.len === data.roundLen));
 
     // categories of this mode that have something to type in this language
@@ -320,7 +362,10 @@
       const b = document.createElement('button');
       b.className = 'cat' + (cat.id === curCatId() ? ' on' : '');
       let prog = '';
-      if (!isMathCat(cat) && cat.kind !== 'sentence') {
+      if (isMathCat(cat)) {
+        const [got, all] = tableProgress(cat);
+        prog = `<span class="cat-prog" title="Tabliczka: ${got}/${all}"><span style="width:${Math.round(100 * got / all)}%"></span></span>`;
+      } else if (cat.kind !== 'sentence') {
         const items = cat.items.filter(it => it[data.lang]);
         const got = items.filter(it => data.collected[itemKey(cat, it)]).length;
         prog = `<span class="cat-prog"><span style="width:${Math.round(100 * got / items.length)}%"></span></span>`;
@@ -366,7 +411,7 @@
   $('#polish-seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; data.polish = b.dataset.polish === '1'; save(); renderMenu(); };
   $('#len-seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; data.roundLen = +b.dataset.len; save(); renderMenu(); };
   $('#btn-start').onclick = () => startRound();
-  $('#btn-album').onclick = () => { renderAlbum(); show('album'); };
+  $('#btn-album').onclick = openAlbum;
   $('#btn-parent').onclick = () => openGate();
   $('#btn-player').onclick = () => openProfiles();
   $$('[data-back]').forEach(b => { b.onclick = toMenu; });
@@ -475,6 +520,19 @@
     if (b <= 5) return `<p>${Array.from({ length: b }, () => a).join(' + ')}</p>`;
     return `<p>${a} × 5 = ${a * 5}, a potem dodaj jeszcze ${b - 5} × ${a}</p>`;
   }
+  // Number tables (the math "album"): every task with both numbers 1–10 is a cell that fills in once
+  // it is solved without the hint. Subtraction keeps only cells with a non-negative result.
+  const factKey = (catId, a, b) => `${catId}:${a}:${b}`;
+  const inTable = (cat, a, b) => a >= 1 && a <= 10 && b >= 1 && b <= 10 && (cat.op !== '−' || b <= a);
+  function tableFacts(cat) {
+    const out = [];
+    for (let a = 1; a <= 10; a++) for (let b = 1; b <= 10; b++) if (inTable(cat, a, b)) out.push([a, b]);
+    return out;
+  }
+  const factTries = (cat, a, b) => data.mathFacts[factKey(cat.id, a, b)]; // undefined = not tried yet
+  const mastered = (cat, a, b) => { const t = factTries(cat, a, b); return t !== undefined && t < MATH_HINT_AT; };
+  const tableProgress = cat => { const f = tableFacts(cat); return [f.filter(([a, b]) => mastered(cat, a, b)).length, f.length]; };
+
   const MATH_START = ['Ile to jest? 🤔', 'Policz spokojnie 🐢', 'Nie ma pośpiechu 🙂', 'Pomyśl i wpisz wynik ✏️'];
 
   function showWord(silent) {
@@ -700,7 +758,7 @@
     const math = !!G.item.math;
     const key = itemKey(G.cat, G.item);
     const albumItem = !math && G.cat.kind !== 'sentence';
-    const isNew = albumItem && !data.collected[key];
+    let isNew = albumItem && !data.collected[key];
     if (albumItem) data.collected[key] = true;
     data.stars++;
     const st = data.stats;
@@ -708,6 +766,16 @@
       // per operation: solved with no mistakes (ok) or with some (err); typing speed stays about words only
       const m = st.math[G.cat.id] = st.math[G.cat.id] || { ok: 0, err: 0 };
       if (G.errWord === 0) m.ok++; else m.err++;
+      // number table cell: remember how the last try went; a cell is new when it is first solved without the hint
+      const { a, b } = G.item, tries = Math.min(G.errWord, MATH_HINT_AT);
+      const was = mastered(G.cat, a, b);
+      data.mathFacts[factKey(G.cat.id, a, b)] = tries;
+      isNew = inTable(G.cat, a, b) && tries < MATH_HINT_AT && !was;
+      // the level's last 20 tasks, for "% solved without the hint"
+      const rk = G.cat.id + ':' + curLevel();
+      const recent = st.mathRecent[rk] = st.mathRecent[rk] || [];
+      recent.push(tries < MATH_HINT_AT ? 1 : 0);
+      if (recent.length > 20) recent.shift();
       $('#picture').innerHTML = mathPicture(G.item, true, G.errWord >= MATH_HINT_AT);
     } else {
       st.words++;
@@ -723,7 +791,7 @@
     $('#word').classList.add('celebrate');
     sndWord();
     confetti(G.errWord === 0);
-    say((isNew ? '🎁 Nowa naklejka! ' : '') + pick(OK_MSG) + ' ⭐', 'yay');
+    say((isNew ? (math ? '🎁 Nowe w tabliczce! ' : '🎁 Nowa naklejka! ') : '') + pick(OK_MSG) + ' ⭐', 'yay');
     // move on after the celebration AND after the voice has finished reading (so it isn't cut off)
     const step = ++G.step;
     const text = math ? mathSolved(G.item) : G.target;
@@ -778,8 +846,9 @@
       `<div class="end-word ${r.perfect ? 'perfect' : ''}" title="${r.perfect ? 'Bez ani jednej pomyłki!' : ''}">
         <span class="ew-pic">${r.item.color ? `<span class="mini-swatch" style="background:${r.item.color}"></span>` : (r.item.e || (r.item.n !== undefined ? r.item.n : '🔢'))}</span>
         <span>${esc(data.settings.upper && !caseMatters() ? r.text.toUpperCase() : r.text)}</span>${r.perfect ? '<span class="sparkle">✨</span>' : ''}</div>`).join('');
-    $('#end-new').innerHTML = G.newOnes.length
-      ? `<p class="new-stickers">🎁 Nowe naklejki w albumie: ${G.newOnes.map(i => i.e || (i.color ? '🎨' : '🔢')).join(' ')}</p>` : '';
+    $('#end-new').innerHTML = !G.newOnes.length ? ''
+      : isMathCat(G.cat) ? `<p class="new-stickers">🎁 Nowe w tabliczce: ${G.newOnes.map(i => esc(i.q)).join(', ')}</p>`
+      : `<p class="new-stickers">🎁 Nowe naklejki w albumie: ${G.newOnes.map(i => i.e || (i.color ? '🎨' : '🔢')).join(' ')}</p>`;
     sndWord();
     setTimeout(() => confetti(true), 200);
   }
@@ -807,22 +876,35 @@
 
   // ---------------------------------------------------------------- album
   let albumCat = 'animals';
+  function openAlbum() {
+    // in numbers mode, open on the number table of the current operation
+    if (isMath()) albumCat = currentCat().id;
+    renderAlbum();
+    show('album');
+  }
   function renderAlbum() {
     const tabs = $('#album-tabs');
-    const cats = allCategories().filter(c => c.kind !== 'sentence');
+    const wordCats = allCategories().filter(c => c.kind !== 'sentence');
+    const cats = isMath() ? [...window.MATH_CATEGORIES, ...wordCats] : [...wordCats, ...window.MATH_CATEGORIES];
     if (!cats.find(c => c.id === albumCat)) albumCat = cats[0].id;
     tabs.innerHTML = '';
     cats.forEach(c => {
-      const got = c.items.filter(it => data.collected[itemKey(c, it)]).length;
+      const [got, all] = isMathCat(c) ? tableProgress(c) : [c.items.filter(it => data.collected[itemKey(c, it)]).length, c.items.length];
       const b = document.createElement('button');
       b.className = 'tab' + (c.id === albumCat ? ' on' : '');
-      b.innerHTML = `${c.icon} ${c.name} <small>${got}/${c.items.length}</small>`;
+      b.innerHTML = `${c.icon} ${c.name} <small>${got}/${all}</small>`;
       b.onclick = () => { albumCat = c.id; renderAlbum(); };
       tabs.appendChild(b);
     });
-    const cat = catById(albumCat);
     const grid = $('#album-grid');
     grid.innerHTML = '';
+    const mathCat = window.MATH_CATEGORIES.find(c => c.id === albumCat);
+    grid.classList.toggle('math', !!mathCat);
+    $('#album-hint').textContent = mathCat
+      ? 'Każde zadanie rozwiązane bez podpowiedzi wpisuje się do tabliczki. Kliknij liczbę, żeby ją usłyszeć.'
+      : 'Kliknij naklejkę, żeby usłyszeć słowo po polsku i po angielsku.';
+    if (mathCat) { renderNumberTable(grid, mathCat); return; }
+    const cat = catById(albumCat);
     cat.items.forEach(it => {
       const got = !!data.collected[itemKey(cat, it)];
       const d = document.createElement('button');
@@ -838,6 +920,45 @@
       };
       grid.appendChild(d);
     });
+  }
+
+  // number table: rows = first number, columns = second; a cell shows the result once solved
+  function renderNumberTable(box, cat) {
+    const [got, all] = tableProgress(cat);
+    const RES = { '+': (a, b) => a + b, '−': (a, b) => a - b, '×': (a, b) => a * b };
+    let h = `<p class="mt-summary">${cat.icon} ${cat.tableName}: <b>${got}</b> z ${all} ${got === all ? '🏆' : ''}</p>`;
+    h += `<div class="mt-wrap"><table class="mtable"><tr><th class="mt-op">${cat.op}</th>`;
+    for (let b = 1; b <= 10; b++) h += `<th>${b}</th>`;
+    h += '</tr>';
+    for (let a = 1; a <= 10; a++) {
+      h += `<tr><th>${a}</th>`;
+      for (let b = 1; b <= 10; b++) {
+        if (!inTable(cat, a, b)) { h += '<td class="na"></td>'; continue; }
+        const t = factTries(cat, a, b);
+        const cls = t === undefined ? 'todo' : ['c0', 'c1', 'c2'][t];
+        const shown = t === undefined ? '·' : t >= MATH_HINT_AT ? '💡' : RES[cat.op](a, b);
+        h += `<td class="${cls}" data-a="${a}" data-b="${b}" title="${a} ${cat.op} ${b}">${shown}</td>`;
+      }
+      h += '</tr>';
+    }
+    h += '</table></div>';
+    h += `<p class="mt-legend"><span class="c0">⭐</span> bez pomyłki <span class="c1">✓</span> z jedną pomyłką <span class="c2">💡</span> z podpowiedzią – jeszcze raz! <span class="todo">·</span> jeszcze nie</p>`;
+    // how many tasks of each level the child solves without the hint (last 20)
+    h += '<div class="mt-levels">' + cat.levels.map(l => {
+      const r = data.stats.mathRecent[cat.id + ':' + l.id];
+      if (!r || !r.length) return `<div class="mt-level"><span>${l.icon} ${esc(l.name)}</span><small>jeszcze nie ćwiczone</small></div>`;
+      const pct = Math.round(100 * r.reduce((s, x) => s + x, 0) / r.length);
+      return `<div class="mt-level"><span>${l.icon} ${esc(l.name)}</span><span class="pbar-mini"><span style="width:${pct}%"></span></span>` +
+        `<b>${pct}%</b><small>bez podpowiedzi (ostatnie ${r.length} ${plural(r.length, 'zadanie', 'zadania', 'zadań')})</small></div>`;
+    }).join('') + '</div>';
+    box.innerHTML = h;
+    box.querySelector('.mtable').onclick = e => {
+      const td = e.target.closest('td[data-a]');
+      if (!td) return;
+      const a = +td.dataset.a, b = +td.dataset.b;
+      if (!mastered(cat, a, b)) { td.classList.remove('nope'); void td.offsetWidth; td.classList.add('nope'); return; }
+      speak(mathSolved({ a, b, op: cat.op, pl: String(RES[cat.op](a, b)) }), data.lang);
+    };
   }
 
   // ---------------------------------------------------------------- profiles (siblings & friends)
@@ -980,7 +1101,7 @@
         if (s.num) v = +v;
         if (top) { v = String(v).trim(); if (!v) return; data[s.k] = v; } else data.settings[s.k] = v;
         save();
-        if (top) renderParent(); else renderStats();
+        if (top) renderParent(); else { renderStats(); renderVoices(); }
       };
       row.innerHTML = `<span>${s.label}</span>`;
       row.appendChild(input);
@@ -989,6 +1110,59 @@
     $('#custom-words').value = store.custom || '';
     $('#custom-msg').textContent = '';
     renderStats();
+    renderVoices();
+  }
+  // which voices the browser offers, with a test button – helps tell a missing voice from a bug
+  function renderVoices() {
+    const box = $('#voices');
+    if (!window.speechSynthesis) { box.innerHTML = '<p>Ta przeglądarka nie umie czytać na głos.</p>'; return; }
+    const SAMPLE = { pl: 'Cześć! Tak brzmi polski głos.', en: 'Hello! This is the English voice.' };
+    box.innerHTML = '';
+    [['pl', '<span class="badge">PL</span> Polski'], ['en', '<span class="badge en">EN</span> Angielski']].forEach(([lang, label]) => {
+      const vs = voicesFor(lang);
+      const row = document.createElement('div');
+      row.className = 'voice-row';
+      row.innerHTML = `<b>${label}:</b> `;
+      const chosen = data.settings.voice[lang] || '';
+      const have = vs.some(v => v.name === chosen);
+      if (vs.length) {
+        // the chosen voice is tried first; the others stay as a backup if it fails
+        const sel = document.createElement('select');
+        sel.className = 'grow';
+        const auto = voicesFor(lang, true)[0];
+        const opts = [['', `automatycznie (${auto.name})`]]
+          .concat(vs.slice().sort((a, b) => a.name.localeCompare(b.name)).map(v => [v.name, v.name + (v.localService ? '' : ' 🌐')]));
+        opts.forEach(([v, t]) => {
+          const o = document.createElement('option');
+          o.value = v; o.textContent = t;
+          if (v === (have ? chosen : '')) o.selected = true;
+          sel.appendChild(o);
+        });
+        sel.onchange = () => {
+          data.settings.voice = Object.assign({}, data.settings.voice, { [lang]: sel.value });
+          save();
+          renderVoices();
+          speak(SAMPLE[lang], lang);
+        };
+        row.appendChild(sel);
+      } else {
+        row.insertAdjacentHTML('beforeend', `<span class="grow">${voicesReady ? '❌ brak głosu' : '⏳ sprawdzam…'}</span>`);
+      }
+      const test = document.createElement('button');
+      test.className = 'btn soft small';
+      test.textContent = '🔊 Test';
+      test.disabled = !vs.length || !data.settings.speak;
+      test.title = data.settings.speak ? '' : 'Czytanie na głos jest wyłączone w ustawieniach';
+      test.onclick = () => speak(SAMPLE[lang], lang);
+      row.appendChild(test);
+      box.appendChild(row);
+      if (chosen && voicesReady && !have) {
+        const warn = document.createElement('p');
+        warn.className = 'hint-small';
+        warn.textContent = `Wybrany głos „${chosen}” jest niedostępny w tej przeglądarce – gra używa innego.`;
+        box.appendChild(warn);
+      }
+    });
   }
   function renderStats() {
     const st = data.stats;
@@ -1027,11 +1201,13 @@
   };
   $('#btn-reset').onclick = () => {
     if (!confirm(`Na pewno wyzerować gwiazdki, album i statystyki gracza ${data.name}? Ustawienia zostaną.`)) return;
-    data.stars = 0; data.collected = {}; data.stats = clone(PROFILE_DEFAULTS.stats);
+    data.stars = 0; data.collected = {}; data.mathFacts = {}; data.stats = clone(PROFILE_DEFAULTS.stats);
     save(); renderStats();
   };
 
   // ---------------------------------------------------------------- init
   if (store.current) { save(); renderMenu(); }
   else openProfiles(true);
+  // once the browser has (or hasn't) loaded its voices, the menu can say if one is missing
+  voicesLoaded().then(() => { voicesReady = true; if (screen === 'menu' && store.current) renderMenu(); });
 })();

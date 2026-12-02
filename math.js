@@ -15,7 +15,7 @@
 
   window.MATH_CATEGORIES = [
     {
-      id: 'add', name: 'Dodawanie', icon: '➕', kind: 'math', op: '+',
+      id: 'add', name: 'Dodawanie', tableName: 'Tabliczka dodawania', icon: '➕', kind: 'math', op: '+',
       levels: [
         { id: 1, name: 'do 10', icon: '🐣', example: '3 + 4', gen: () => draw(() => [rnd(1, 9), rnd(1, 9)], ([a, b]) => a + b <= 10) },
         { id: 2, name: 'do 20', icon: '🐥', example: '8 + 5', gen: () => draw(() => [rnd(1, 19), rnd(1, 19)], ([a, b]) => a + b > 10 && a + b <= 20) },
@@ -23,7 +23,7 @@
       ],
     },
     {
-      id: 'sub', name: 'Odejmowanie', icon: '➖', kind: 'math', op: '−',
+      id: 'sub', name: 'Odejmowanie', tableName: 'Tabliczka odejmowania', icon: '➖', kind: 'math', op: '−',
       levels: [
         { id: 1, name: 'do 10', icon: '🐣', example: '9 − 4', gen: () => { const a = rnd(2, 10); return [a, rnd(1, a)]; } },
         { id: 2, name: 'do 20', icon: '🐥', example: '15 − 7', gen: () => { const a = rnd(11, 20); return [a, rnd(2, a)]; } },
@@ -31,7 +31,7 @@
       ],
     },
     {
-      id: 'mul', name: 'Mnożenie', icon: '✖️', kind: 'math', op: '×',
+      id: 'mul', name: 'Mnożenie', tableName: 'Tabliczka mnożenia', icon: '✖️', kind: 'math', op: '×',
       levels: [
         { id: 1, name: 'do 5 × 5', icon: '🐣', example: '3 × 4', gen: () => [rnd(1, 5), rnd(1, 5)] },
         { id: 2, name: 'do 10 × 10', icon: '🦅', example: '7 × 8', gen: () => draw(() => [rnd(2, 10), rnd(2, 10)], ([a, b]) => a > 5 || b > 5) },
