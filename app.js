@@ -150,12 +150,13 @@
   }
   const matches = (expected, key) => (isLetter(expected) && !caseMatters()) ? key.toLowerCase() === expected.toLowerCase() : key === expected;
 
-  // known: Set of characters the child has learned (lesson mode) or null (free play – everything available)
-  function buildKeyboard(known, fresh) {
+  // known: Set of characters the child has learned (lesson mode) or null (everything available)
+  // polish: show Polish letters on the AltGr keys (when known is null)
+  function buildKeyboard(known, fresh, polish) {
     const kb = $('#keyboard');
     kb.innerHTML = '';
     const alt = {}; Object.entries(DIACRITICS).forEach(([d, b]) => { alt['Key' + b.toUpperCase()] = d; });
-    const showAlt = code => alt[code] && (known ? known.has(alt[code]) : data.lang === 'pl');
+    const showAlt = code => alt[code] && (known ? known.has(alt[code]) : polish);
     ROWS.forEach(row => {
       const r = document.createElement('div');
       r.className = 'kb-row';
@@ -432,7 +433,7 @@
   const G = {
     mode: 'free', li: 0, cat: null, words: [], idx: 0, item: null, target: '', pos: 0,
     errHere: 0, errWord: 0, locked: true, ready: false, wordStart: 0, forceShift: false,
-    results: [], newOnes: [], lastBreak: Date.now(), breakOpen: false,
+    results: [], newOnes: [], lastBreak: Date.now(), lastTyped: 0, breakOpen: false, nextTimer: 0,
   };
 
   function startRound() {
@@ -444,7 +445,7 @@
     const words = [];
     while (words.length < data.roundLen && p.length) words.push(...p.slice(0, data.roundLen - words.length));
     G.words = shuffle(words);
-    buildKeyboard(null, null);
+    buildKeyboard(null, null, data.lang === 'pl');
     beginGame(readyFreeHTML);
   }
 
@@ -455,7 +456,7 @@
     G.cat = { id: 'lesson', tiers: [4, 6], kind: null, items: [] };
     G.words = lessonItems(li);
     const fresh = L.shift ? [] : [...L.keys];
-    buildKeyboard(L.sentences ? null : knownSet(li), fresh);
+    buildKeyboard(L.sentences ? null : knownSet(li), fresh, true); // lessons are always in Polish
     if (L.shift) ['ShiftLeft', 'ShiftRight'].forEach(c => keyEl(c).classList.add('fresh'));
     beginGame(lessonIntroHTML(li));
   }
@@ -674,7 +675,15 @@
     if (e.key === 'Escape') { quitGame(); return; }
     if (G.breakOpen) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); closeBreak(); } return; }
     if (!G.ready) {
-      if (e.key === ' ') { e.preventDefault(); G.ready = true; G.locked = false; $('#ov-ready').classList.remove('show'); showWord(false); }
+      if (e.key === ' ') {
+        e.preventDefault();
+        // the break clock counts typing time only: after 5+ minutes away from the game it starts afresh
+        if (Date.now() - G.lastTyped > 5 * 60000) G.lastBreak = Date.now();
+        G.lastTyped = Date.now();
+        G.ready = true; G.locked = false;
+        $('#ov-ready').classList.remove('show');
+        showWord(false);
+      }
       return;
     }
     if (IGNORE.has(e.key) || (e.ctrlKey && !e.altKey) || e.metaKey) return;
@@ -683,6 +692,7 @@
     if (G.locked || e.repeat) return;
 
     const expected = G.target[G.pos];
+    G.lastTyped = Date.now();
     if (!G.wordStart) G.wordStart = performance.now();
     if (matches(expected, e.key)) {
       stat(expected, true);
@@ -745,7 +755,8 @@
     confetti(G.errWord === 0);
     say((isNew ? '🎁 Nowa naklejka! ' : '') + pick(OK_MSG) + ' ⭐', 'yay');
     if (!G.item.drill && data.settings.speak) setTimeout(() => speak(G.target, speakLang()), 150);
-    setTimeout(() => {
+    G.nextTimer = setTimeout(() => {
+      G.nextTimer = 0;
       $('#word').classList.remove('celebrate');
       G.idx++;
       renderProgress();
@@ -766,7 +777,12 @@
 
   function quitGame() {
     G.locked = true; G.ready = false;
+    // cancel the pending "next word" step, otherwise it would still fire after leaving the game
+    if (G.nextTimer) { clearTimeout(G.nextTimer); G.nextTimer = 0; }
+    $('#word').classList.remove('celebrate');
+    G.breakOpen = false;
     $('#ov-ready').classList.remove('show');
+    $('#ov-break').classList.remove('show');
     if (window.speechSynthesis) speechSynthesis.cancel();
     if (G.mode === 'lesson') { renderPath(); show('path'); } else toMenu();
   }
