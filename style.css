@@ -179,6 +179,9 @@ code { background: #f2f4f8; padding: 1px 5px; border-radius: 5px; }
 .keyboard.hidden { visibility: hidden; }
 .kb-row { display: flex; gap: 5px; margin-bottom: 5px; }
 .kb-row:last-child { margin-bottom: 0; }
+.keyboard.digits-only { width: min(620px, 80vw); }
+.keyboard.digits-only .key { height: clamp(44px, 7vh, 64px); font-size: clamp(1.1rem, 3vh, 1.6rem); font-weight: 600; }
+.kb-area.digits-only .hand { display: none; }
 .key { flex: 1 1 0; height: clamp(30px, 5.2vh, 50px); background: #fff; border-radius: 9px; display: flex; align-items: center; justify-content: center; position: relative; font-size: clamp(.8rem, 2vh, 1.15rem); font-weight: 500; box-shadow: 0 3px 0 #b9c3d3; transition: transform .1s, background .15s; }
 .key.mod { font-size: clamp(.6rem, 1.5vh, .85rem); color: var(--muted); }
 .key .alt { position: absolute; right: 5px; bottom: 1px; font-size: .62em; color: #b07ad0; }

@@ -168,13 +168,15 @@
   }
   const matches = (expected, key) => (isLetter(expected) && !caseMatters()) ? key.toLowerCase() === expected.toLowerCase() : key === expected;
 
-  // polish: show Polish letters on the AltGr keys
-  function buildKeyboard(polish) {
+  // polish: show Polish letters on the AltGr keys; digitsOnly: just the number row 1–0 (numbers mode)
+  function buildKeyboard(polish, digitsOnly) {
     const kb = $('#keyboard');
     kb.innerHTML = '';
+    kb.classList.toggle('digits-only', !!digitsOnly);
     const alt = {}; Object.entries(DIACRITICS).forEach(([d, b]) => { alt['Key' + b.toUpperCase()] = d; });
     const showAlt = code => alt[code] && polish;
-    ROWS.forEach(row => {
+    const rows = digitsOnly ? [ROWS[0].filter(([code]) => code.startsWith('Digit'))] : ROWS;
+    rows.forEach(row => {
       const r = document.createElement('div');
       r.className = 'kb-row';
       row.forEach(([code, label, w]) => {
@@ -448,7 +450,7 @@
       G.words = shuffle(words);
     }
     if (!G.words.length) return; // nothing to play (the start button is disabled then, but Enter still lands here)
-    buildKeyboard(data.lang === 'pl' && !isMath());
+    buildKeyboard(data.lang === 'pl' && !isMath(), isMath());
     beginGame();
   }
 
@@ -470,7 +472,9 @@
     const s = data.settings;
     document.body.classList.toggle('no-colors', !s.fingerColors);
     $('#keyboard').classList.toggle('hidden', s.keyboard === 'hidden');
-    $$('.hand').forEach(h => h.classList.toggle('hidden', !s.hands));
+    // numbers mode: only the number row, no hands
+    $$('.hand').forEach(h => h.classList.toggle('hidden', !s.hands || isMath()));
+    $('.kb-area').classList.toggle('digits-only', isMath());
   }
 
   function renderProgress() {
