@@ -59,3 +59,4 @@ Nowe rzeczy z trybu „🔢 Liczby”. Zanim dobudujemy kolejne, warto popatrze�
 5. **Najmniejsza wersja najpierw** (np. „Wstaw literę” z 20 słowami z ó/u), tydzień używania, potem decyzja.
 
 **Na początek:** popatrzeć na nowe rzeczy z liczb (tabela „Do obserwacji”), dorobić kopię postępów do pliku (album, tabliczki i skarbonka są już cenne dla dziecka) i zrobić mały prototyp „Wstaw literę” jako pierwszy krok do dyktanda.
+
