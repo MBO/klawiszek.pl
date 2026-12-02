@@ -13,7 +13,7 @@
   // ---------------------------------------------------------------- storage (one profile per child)
   const PROFILE_DEFAULTS = {
     name: '', avatar: '🐱', stars: 0, collected: {},
-    lang: 'pl', category: 'animals', level: 1, roundLen: 10,
+    lang: 'pl', category: 'animals', level: 1, polish: false, roundLen: 10,
     settings: {
       keyboard: 'always',     // always | error | hidden
       fingerColors: true, hands: true, sound: true, speak: true,
@@ -33,6 +33,8 @@
     // leftovers from the removed lesson path
     delete p.lessons;
     delete p.settings.unlockAll;
+    // the old "Z polskimi literami" level (4) is now the Polish letters switch
+    if (p.level === 4) { p.level = 5; p.polish = true; }
     return p;
   }
   function loadStore() {
@@ -82,7 +84,6 @@
     { id: 1, name: 'Krótkie', icon: '🐣' },
     { id: 2, name: 'Średnie', icon: '🐥' },
     { id: 3, name: 'Długie', icon: '🦅' },
-    { id: 4, name: 'Z polskimi literami', icon: 'ą ż' },
     { id: 5, name: 'Wszystko', icon: '🎲' },
     { id: 6, ordered: true }, // only for categories with `order` (name and icon come from the category)
   ];
@@ -93,7 +94,8 @@
     if (len <= cat.tiers[1]) return 2;
     return 3;
   }
-  function pool(cat, level, lang) {
+  // polish: include words with Polish letters (ą ć ę ł ń ó ś ź ż); the ordered list ignores it
+  function pool(cat, level, lang, polish) {
     if (level === ORDERED) {
       if (!cat.order) return [];
       return cat.order.map(pl => cat.items.find(it => it.pl === pl)).filter(it => it && it[lang]);
@@ -102,9 +104,8 @@
       const t = it[lang];
       if (!t) return false;
       const d = HAS_DIACRITIC.test(t);
-      if (level === 5) return true;
-      if (level === 4) return d;
-      return !d && tierOf(cat, t) === level;
+      if (d && !polish) return false;
+      return level === 5 || tierOf(cat, t) === level;
     });
   }
 
@@ -288,9 +289,8 @@
     row.innerHTML = '';
     let firstAvail = null;
     LEVELS.forEach(l => {
-      if (l.id === 4 && data.lang === 'en') return;
       if (l.ordered && !cat.order) return;
-      const n = pool(cat, l.id, data.lang).length;
+      const n = pool(cat, l.id, data.lang, data.polish).length;
       if (n && !firstAvail) firstAvail = l.id;
       const b = document.createElement('button');
       b.className = 'level' + (l.id === data.level ? ' on' : '');
@@ -301,10 +301,16 @@
       b.onclick = () => { data.level = l.id; save(); renderMenu(); };
       row.appendChild(b);
     });
-    if (!pool(cat, data.level, data.lang).length && firstAvail) { data.level = firstAvail; save(); renderMenu(); }
+    // Polish letters switch: English words have none, so it is only shown in PL
+    $('#polish-seg').classList.toggle('hidden', data.lang !== 'pl');
+    $$('#polish-seg button').forEach(b => b.classList.toggle('on', (b.dataset.polish === '1') === !!data.polish));
+    const playable = pool(cat, data.level, data.lang, data.polish).length > 0;
+    $('#btn-start').disabled = !playable && !firstAvail;
+    if (!playable && firstAvail) { data.level = firstAvail; save(); renderMenu(); }
   }
 
-  $('#lang-seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; data.lang = b.dataset.lang; if (data.lang === 'en' && data.level === 4) data.level = 1; save(); renderMenu(); };
+  $('#lang-seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; data.lang = b.dataset.lang; save(); renderMenu(); };
+  $('#polish-seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; data.polish = b.dataset.polish === '1'; save(); renderMenu(); };
   $('#len-seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; data.roundLen = +b.dataset.len; save(); renderMenu(); };
   $('#btn-start').onclick = () => startRound();
   $('#btn-album').onclick = () => { renderAlbum(); show('album'); };
@@ -324,12 +330,12 @@
     G.ordered = data.level === ORDERED && !!G.cat.order;
     if (G.ordered) {
       // the whole list, in its order (round length is ignored)
-      G.words = pool(G.cat, ORDERED, data.lang);
+      G.words = pool(G.cat, ORDERED, data.lang, true);
       buildKeyboard(data.lang === 'pl');
       beginGame();
       return;
     }
-    const p = shuffle(pool(G.cat, data.level, data.lang).slice());
+    const p = shuffle(pool(G.cat, data.level, data.lang, data.polish).slice());
     // new (not yet collected) words first, so the album keeps growing
     p.sort((a, b) => (!!data.collected[itemKey(G.cat, a)]) - (!!data.collected[itemKey(G.cat, b)]));
     const words = [];

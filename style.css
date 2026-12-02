@@ -73,6 +73,10 @@ code { background: #f2f4f8; padding: 1px 5px; border-radius: 5px; }
 .level:disabled { opacity: .4; cursor: not-allowed; }
 .level small { color: var(--muted); }
 .lv-icon { font-size: 1.5rem; font-weight: 600; }
+.polish-seg { margin-top: .7rem; }
+.polish-seg button { font-size: 1.05rem; }
+.polish-seg.hidden { display: none; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
 
 /* ---------- game ---------- */
 .game-top { display: flex; justify-content: space-between; align-items: center; padding: .6rem 1rem; gap: 1rem; }
