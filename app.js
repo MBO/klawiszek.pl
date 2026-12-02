@@ -4,8 +4,11 @@
 
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
-  const STORE = 'zolwik-klawiszek-v2';
-  const OLD_STORE = 'zolwik-klawiszek-v1';
+  // Save format: { version, current, profiles: { id: profile }, custom }. A profile has the shape of PROFILE_DEFAULTS.
+  // New fields only need a default there. A change that alters what saved data means needs STORE_VERSION + 1
+  // and a migration in loadStore().
+  const STORE = 'zolwik-klawiszek';
+  const STORE_VERSION = 1;
   const DIACRITICS = { 'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ó': 'o', 'ś': 's', 'ź': 'x', 'ż': 'z' };
   const HAS_DIACRITIC = /[ąćęłńóśźż]/i;
   const AVATARS = ['🐱', '🐶', '🦊', '🐼', '🐸', '🦄', '🐯', '🐰', '🐨', '🦁', '🐧', '🐙', '🐝', '🦖', '🐬', '🦉'];
@@ -27,44 +30,28 @@
     // math: { add: { ok, err }, ... }; mathRecent: { 'add:1': [1, 0, 1, ...] } last 20 tasks of a level, 1 = solved without the hint
   };
   const clone = o => JSON.parse(JSON.stringify(o));
-  function fillProfile(d) {
-    const base = clone(PROFILE_DEFAULTS);
-    if (!d) return base;
-    const p = Object.assign(base, d, {
-      settings: Object.assign(base.settings, d.settings || {}),
-      stats: Object.assign(base.stats, d.stats || {}),
+  const newProfile = () => clone(PROFILE_DEFAULTS);
+  // a saved profile with defaults for any field it doesn't have yet
+  function withDefaults(p) {
+    const base = newProfile();
+    return Object.assign(base, p, {
+      settings: Object.assign(base.settings, p.settings),
+      stats: Object.assign(base.stats, p.stats),
     });
-    // leftovers from the removed lesson path
-    delete p.lessons;
-    delete p.settings.unlockAll;
-    // the old "Z polskimi literami" level (4) is now the Polish letters switch
-    if (p.level === 4) { p.level = 5; p.polish = true; }
-    return p;
   }
   function loadStore() {
+    const empty = { version: STORE_VERSION, current: null, profiles: {}, custom: '' };
     let s = null;
-    try { s = JSON.parse(localStorage.getItem(STORE)); } catch (e) { /* ignore */ }
-    if (s && s.profiles) {
-      Object.keys(s.profiles).forEach(id => { s.profiles[id] = fillProfile(s.profiles[id]); });
-      if (!s.profiles[s.current]) s.current = Object.keys(s.profiles)[0] || null;
-      s.custom = s.custom || '';
-      return s;
-    }
-    // migrate the single-player save from the first version
-    let old = null;
-    try { old = JSON.parse(localStorage.getItem(OLD_STORE)); } catch (e) { /* ignore */ }
-    if (old) {
-      const p = fillProfile(old);
-      const custom = p.custom || '';
-      delete p.custom;
-      if (!p.name) p.name = 'Gracz';
-      return { current: 'p1', profiles: { p1: p }, custom };
-    }
-    return { current: null, profiles: {}, custom: '' };
+    try { s = JSON.parse(localStorage.getItem(STORE)); } catch (e) { /* unreadable: start afresh */ }
+    if (!s || s.version !== STORE_VERSION || !s.profiles) return empty;
+    Object.keys(s.profiles).forEach(id => { s.profiles[id] = withDefaults(s.profiles[id]); });
+    if (!s.profiles[s.current]) s.current = Object.keys(s.profiles)[0] || null;
+    s.custom = s.custom || '';
+    return s;
   }
   let store = loadStore();
-  let data = store.current ? store.profiles[store.current] : fillProfile(null);
-  function save() { try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* ignore */ } }
+  let data = store.current ? store.profiles[store.current] : newProfile();
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* storage full or blocked */ } }
 
   // ---------------------------------------------------------------- categories
   function customCategory() {
@@ -101,10 +88,10 @@
     { id: 1, name: 'Krótkie', icon: '🐣' },
     { id: 2, name: 'Średnie', icon: '🐥' },
     { id: 3, name: 'Długie', icon: '🦅' },
-    { id: 5, name: 'Wszystko', icon: '🎲' },
-    { id: 6, ordered: true }, // only for categories with `order` (name and icon come from the category)
+    { id: 4, name: 'Wszystko', icon: '🎲' },
+    { id: 5, ordered: true }, // only for categories with `order` (name and icon come from the category)
   ];
-  const ORDERED = 6;
+  const ALL = 4, ORDERED = 5;
   function tierOf(cat, text) {
     const len = cat.kind === 'sentence' ? text.length : text.replace(/ /g, '').length;
     if (len <= cat.tiers[0]) return 1;
@@ -122,7 +109,7 @@
       if (!t) return false;
       const d = HAS_DIACRITIC.test(t);
       if (d && !polish) return false;
-      return level === 5 || tierOf(cat, t) === level;
+      return level === ALL || tierOf(cat, t) === level;
     });
   }
 
@@ -265,7 +252,7 @@
   function voicesFor(lang, ignoreChoice) {
     if (!window.speechSynthesis) return [];
     const pre = lang === 'en' ? 'en' : 'pl', exact = lang === 'en' ? 'en-gb' : 'pl-pl';
-    const chosen = ignoreChoice ? '' : ((data && data.settings.voice) || {})[lang];
+    const chosen = ignoreChoice ? '' : data.settings.voice[lang];
     return speechSynthesis.getVoices().filter(v => normLang(v).startsWith(pre))
       // the parent's choice first, then the exact locale, then voices that work offline
       .sort((a, b) => (b.name === chosen) - (a.name === chosen) || (normLang(b) === exact) - (normLang(a) === exact) || b.localService - a.localService);
@@ -356,7 +343,7 @@
 
     // categories of this mode that have something to type in this language
     const cats = modeCategories().filter(c => isMathCat(c) || c.items.some(it => it[data.lang]));
-    // fall back to the first category when the saved one is gone (e.g. the removed "Rozgrzewka") or empty in this language
+    // fall back to the first category when the chosen one has nothing in this language (or "Moje słowa" was emptied)
     if (!cats.some(c => c.id === curCatId())) setCat(cats[0].id);
     const grid = $('#cat-grid');
     grid.innerHTML = '';
@@ -920,7 +907,7 @@
       const { a, b } = G.item, tries = Math.min(G.errWord, MATH_HINT_AT);
       const was = mastered(G.cat, a, b);
       if (inTable(G.cat, a, b)) data.mathFacts[factKey(G.cat.id, a, b)] = tries;
-      if (G.cat.op === 'money') st.piggy = (st.piggy || 0) + a * 100 + b;
+      if (G.cat.op === 'money') st.piggy += a * 100 + b;
       isNew = inTable(G.cat, a, b) && tries < MATH_HINT_AT && !was;
       // the level's last 20 tasks, for "% solved without the hint"
       const rk = G.cat.id + ':' + curLevel();
@@ -1044,7 +1031,7 @@
       const [got, all] = hasTable(c) ? tableProgress(c) : isMathCat(c) ? [0, 0] : [c.items.filter(it => data.collected[itemKey(c, it)]).length, c.items.length];
       const b = document.createElement('button');
       b.className = 'tab' + (c.id === albumCat ? ' on' : '');
-      b.innerHTML = `${c.icon} ${c.name} <small>${c.op === 'money' ? '🐷 ' + (window.moneyText(data.stats.piggy || 0) || '0 zł') : got + '/' + all}</small>`;
+      b.innerHTML = `${c.icon} ${c.name} <small>${c.op === 'money' ? '🐷 ' + (window.moneyText(data.stats.piggy) || '0 zł') : got + '/' + all}</small>`;
       b.onclick = () => { albumCat = c.id; renderAlbum(); };
       tabs.appendChild(b);
     });
@@ -1092,7 +1079,7 @@
 
   // money has no table: a piggy bank with all the money counted so far, plus the level stats
   function renderPiggy(box, cat) {
-    const total = data.stats.piggy || 0;
+    const total = data.stats.piggy;
     const zl = Math.floor(total / 100), gr = total % 100;
     const shown = window.moneyText(total) || '0 zł';
     box.innerHTML = `<div class="piggy"><button class="piggy-pig" title="Posłuchaj">🐷</button>` +
@@ -1190,7 +1177,7 @@
   $('#new-ok').onclick = () => {
     const name = $('#new-name').value.trim();
     if (!name) { const i = $('#new-name'); i.classList.add('shake'); setTimeout(() => i.classList.remove('shake'), 400); i.focus(); return; }
-    const p = fillProfile(null);
+    const p = newProfile();
     p.name = name; p.avatar = newAvatar;
     // a new sibling starts with the same parent settings as the current child
     if (store.current) p.settings = clone(store.profiles[store.current].settings);

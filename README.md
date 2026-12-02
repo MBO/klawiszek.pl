@@ -50,7 +50,7 @@ Na górze menu przełącznik trybu: **🔤 Litery** (pisanie słów) albo **🔢
 - **Przypomnienie o przerwie** (co 10–30 minut, do ustawienia).
 - **Panel rodzica** (chroniony prostym pytaniem z tabliczki mnożenia): ustawienia, dokładność, litery sprawiające trudność, opcjonalne tempo pisania (widoczne tylko dla rodzica), własne słowa, zerowanie postępów.
 
-Postępy zapisują się w przeglądarce (localStorage), tylko na tym komputerze.
+Postępy zapisują się w przeglądarce (localStorage, klucz `zolwik-klawiszek`), tylko na tym komputerze. Format zapisu ma numer wersji – gdy kiedyś zmieni się jego znaczenie, gra przeniesie stare postępy do nowego formatu.
 
 ## Dodawanie słów
 
