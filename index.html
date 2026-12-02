@@ -3,223 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Żółwik Klawiszek – spokojna nauka pisania</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<title>Żółwik Klawiszek – spokojna nauka pisania i liczenia dla dzieci</title>
+<meta name="description" content="Darmowa gra dla dzieci 7–10 lat: spokojna nauka pisania na klawiaturze (po polsku i po angielsku) i liczenia – dodawanie, odejmowanie, mnożenie, zegar i pieniądze. Bez reklam, bez zbierania danych.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://klawiszek.pl/">
+<meta property="og:title" content="Żółwik Klawiszek – spokojna nauka pisania i liczenia">
+<meta property="og:description" content="Darmowa gra dla dzieci 7–10 lat. Prawdziwe słowa zamiast nudnych ćwiczeń, liczenie bez pośpiechu. Bez reklam i bez zbierania danych.">
+<meta property="og:image" content="https://klawiszek.pl/og.png">
+<meta property="og:locale" content="pl_PL">
+<meta name="theme-color" content="#3bb273">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="landing.css">
 </head>
 <body>
 
-<!-- ================= MENU ================= -->
-<section id="screen-menu" class="screen active">
-  <header class="topbar">
-    <div class="brand"><span class="mascot-big">🐢</span><div><h1>Żółwik Klawiszek</h1><p class="tagline">Piszemy powoli i spokojnie</p></div></div>
-    <div class="top-actions">
-      <button class="btn soft player" id="btn-player" title="Zmień gracza"></button>
-      <span class="star-count" title="Twoje gwiazdki">⭐ <b id="menu-stars">0</b></span>
-      <button class="btn soft" id="btn-album">📒 Album</button>
-      <button class="btn soft" id="btn-parent">🔧 Dla rodzica</button>
-    </div>
-  </header>
+<header class="hero">
+  <div class="mascot">🐢</div>
+  <h1>Żółwik Klawiszek</h1>
+  <p class="lead">Spokojna nauka pisania na klawiaturze i liczenia dla dzieci 7–10 lat.</p>
+  <a class="play" href="zolwik.html">Zagraj ▶</a>
+  <p class="small">Za darmo, bez reklam, bez zakładania konta.</p>
+</header>
 
-  <div class="menu-body">
-    <div class="hello" id="hello"></div>
+<main>
+  <section class="cards" aria-label="Co jest w grze">
+    <article>
+      <div class="big">🔤</div>
+      <h2>Litery</h2>
+      <p>Prawdziwe słowa zamiast nudnych ćwiczeń: zwierzęta, jedzenie, planety, kolory, krótkie zdania. Po polsku i po angielsku – każde słowo to naklejka w albumie.</p>
+    </article>
+    <article>
+      <div class="big">🔢</div>
+      <h2>Liczby</h2>
+      <p>Dodawanie, odejmowanie, mnożenie, brakująca liczba, zegar i liczenie pieniędzy. Wynik trzeba policzyć samemu, a po błędzie przychodzi podpowiedź.</p>
+    </article>
+    <article>
+      <div class="big">🐢</div>
+      <h2>Bez pośpiechu</h2>
+      <p>Nie ma zegara, punktów karnych ani przegrywania. Błąd to tylko okazja do podpowiedzi, a co jakiś czas żółwik przypomina o przerwie.</p>
+    </article>
+    <article>
+      <div class="big">💻</div>
+      <h2>Komputer, tablet, telefon</h2>
+      <p>Najlepiej na komputerze z prawdziwą klawiaturą. Na tablecie i telefonie pisze się na klawiaturze na ekranie – dobry start przed laptopem.</p>
+    </article>
+  </section>
 
-    <div class="seg mode-seg" id="mode-seg">
-      <button data-mode="words">🔤 Litery</button>
-      <button data-mode="math">🔢 Liczby</button>
-    </div>
+  <section class="parents" id="dla-rodzicow">
+    <h2>Dla rodziców i nauczycieli</h2>
+    <ul>
+      <li><b>Prywatność:</b> gra nie używa ciasteczek, analityki ani usług innych firm. Postępy dziecka zapisują się tylko w tej przeglądarce, na tym urządzeniu. Można je zapisać do pliku i przenieść na inny komputer.</li>
+      <li><b>Panel rodzica</b> (chroniony prostym pytaniem z tabliczki mnożenia): ustawienia, postępy, własne słowa – np. słówka ze szkoły – i wybór głosu do czytania.</li>
+      <li><b>Kilku graczy:</b> rodzeństwo i koledzy mają własne gwiazdki, album i tabliczki.</li>
+      <li><b>10–15 minut dziennie</b> daje więcej niż godzina raz w tygodniu.</li>
+      <li><b>Polskie litery:</b> w Windows ustaw układ „Polski (programisty)” – ą, ę, ż pisze się z prawym Altem, tak jak pokazuje gra.</li>
+    </ul>
+  </section>
+</main>
 
-    <div class="panel">
-      <h2 id="h-lang">1. Po jakiemu piszemy?</h2>
-      <div class="seg" id="lang-seg">
-        <button data-lang="pl"><span class="badge">PL</span> po polsku</button>
-        <button data-lang="en"><span class="badge en">EN</span> po angielsku</button>
-      </div>
-      <p class="voice-note" id="voice-note" hidden></p>
-    </div>
+<footer>
+  <p>
+    <a href="https://github.com/MBO/touch-typing-for-kids">Kod źródłowy</a> (licencja MIT) ·
+    <a href="https://github.com/MBO/touch-typing-for-kids/issues">Uwagi i pomysły</a>
+  </p>
+  <p class="small">Czcionka Fredoka (SIL Open Font License).</p>
+</footer>
 
-    <div class="panel">
-      <h2>2. Co ćwiczymy?</h2>
-      <div class="cat-grid" id="cat-grid"></div>
-    </div>
-
-    <div class="panel">
-      <h2 id="h-level">3. Jakie słowa?</h2>
-      <div class="level-row" id="level-row"></div>
-      <div class="seg polish-seg" id="polish-seg">
-        <button data-polish="0">bez polskich liter</button>
-        <button data-polish="1"><b>ą ę ż</b> z polskimi literami</button>
-      </div>
-    </div>
-
-    <div class="panel row-panel">
-      <div>
-        <h2 id="h-len">4. Ile słów?</h2>
-        <div class="seg" id="len-seg">
-          <button data-len="5">5</button><button data-len="10">10</button><button data-len="15">15</button><button data-len="20">20</button>
-        </div>
-      </div>
-      <button class="btn big go" id="btn-start">Zaczynamy! ▶</button>
-    </div>
-  </div>
-</section>
-
-<!-- ================= GAME ================= -->
-<section id="screen-game" class="screen">
-  <div class="game-top">
-    <button class="btn soft small" id="btn-quit" title="Wróć do menu (Esc)">← Menu</button>
-    <div class="progress" id="progress"></div>
-    <div class="game-top-right">
-      <span class="game-player" id="game-player"></span>
-      <span class="star-count">⭐ <b id="game-stars">0</b></span>
-      <button class="btn soft small" id="btn-say" title="Przeczytaj słowo">🔊</button>
-    </div>
-  </div>
-
-  <div class="stage">
-    <div class="picture" id="picture"></div>
-    <div class="translation" id="translation"></div>
-    <div class="word" id="word"></div>
-    <div class="bubble-row">
-      <span class="mascot" id="mascot">🐢</span>
-      <div class="bubble" id="bubble">Nie ma pośpiechu 🙂</div>
-    </div>
-  </div>
-
-  <div class="kb-area">
-    <div class="hand" id="hand-L"></div>
-    <div class="keyboard" id="keyboard"></div>
-    <div class="hand" id="hand-R"></div>
-  </div>
-
-  <!-- ready overlay -->
-  <div class="overlay" id="ov-ready">
-    <div class="card">
-      <div class="big-emoji">🐢</div>
-      <h2 id="ready-cat"></h2>
-      <p class="press">Gotowe? Naciśnij <span class="kbd wide">SPACJĘ</span></p>
-    </div>
-  </div>
-
-  <!-- break overlay -->
-  <div class="overlay" id="ov-break">
-    <div class="card">
-      <div class="big-emoji">🙆</div>
-      <h2>Czas na małą przerwę!</h2>
-      <p>Rozprostuj palce, pokręć nadgarstkami, popatrz przez okno w dal. 🌳<br>Żółwik też odpoczywa. 🐢💤</p>
-      <button class="btn big go" id="btn-break-done">Wracam! ▶</button>
-    </div>
-  </div>
-</section>
-
-<!-- ================= END OF ROUND ================= -->
-<section id="screen-end" class="screen">
-  <div class="end-wrap">
-    <div class="big-emoji bounce">🏆</div>
-    <h1 id="end-title">Brawo!</h1>
-    <p id="end-sub"></p>
-    <div class="end-words" id="end-words"></div>
-    <div id="end-new"></div>
-    <div class="end-actions">
-      <button class="btn big go" id="btn-again">Jeszcze raz ▶</button>
-      <button class="btn big soft" id="btn-menu">Menu</button>
-    </div>
-    <p class="hint-small">Enter – jeszcze raz · Esc – menu</p>
-  </div>
-</section>
-
-<!-- ================= ALBUM ================= -->
-<section id="screen-album" class="screen">
-  <header class="topbar">
-    <div class="brand"><span class="mascot-big">📒</span><div><h1>Mój album</h1><p class="tagline">Każde napisane słowo to nowa naklejka</p></div></div>
-    <div class="top-actions"><button class="btn soft" data-back>← Menu</button></div>
-  </header>
-  <div class="album-tabs" id="album-tabs"></div>
-  <div class="album-grid" id="album-grid"></div>
-  <p class="hint-small center" id="album-hint">Kliknij naklejkę, żeby usłyszeć słowo po polsku i po angielsku.</p>
-</section>
-
-<!-- ================= PARENT ================= -->
-<section id="screen-parent" class="screen">
-  <header class="topbar">
-    <div class="brand"><span class="mascot-big">🔧</span><div><h1>Dla rodzica</h1><p class="tagline">Ustawienia, postępy i własne słowa</p></div></div>
-    <div class="top-actions"><button class="btn soft" data-back>← Menu</button></div>
-  </header>
-  <div class="parent-body">
-    <div class="panel">
-      <h2>Gracze</h2>
-      <div id="players"></div>
-      <p class="hint-small">Nowego gracza dodaje się w menu: kliknij imię w prawym górnym rogu → „Nowy gracz”. Każdy ma własne gwiazdki, album i ustawienia; „Własne słowa” są wspólne.</p>
-    </div>
-    <div class="panel">
-      <h2>Ustawienia: <span id="settings-for"></span></h2>
-      <div class="settings" id="settings"></div>
-    </div>
-    <div class="panel">
-      <h2>Postępy: <span id="stats-for"></span></h2>
-      <div id="stats"></div>
-    </div>
-    <div class="panel">
-      <h2>Czytanie na głos</h2>
-      <div id="voices"></div>
-      <p class="hint-small">Gra czyta tylko głosem w danym języku – jeśli przeglądarka nie ma np. angielskiego głosu, angielskie słowa nie są czytane (zamiast czytać je z polskim akcentem).
-        Jak dodać głos w Windows: <b>Ustawienia → Czas i język → Mowa → Dodaj głosy</b> → English (United Kingdom) lub English (United States), a potem uruchom ponownie przeglądarkę.
-        Edge i Chrome mają też głosy online (np. „Microsoft … Online”, „Google UK English”), które działają przy połączeniu z internetem.</p>
-    </div>
-    <div class="panel">
-      <h2>Własne słowa <small>(wspólne dla wszystkich graczy)</small></h2>
-      <p class="hint-small">Jedno słowo w linii: <code>polskie;angielskie;emoji</code> – np. <code>babcia;grandma;👵</code>. Angielskie i emoji są opcjonalne.
-        Słowa pojawią się w kategorii „Moje słowa”. Świetne do słówek ze szkoły!</p>
-      <textarea id="custom-words" rows="8" spellcheck="false"></textarea>
-      <button class="btn go" id="btn-save-custom">Zapisz słowa</button> <span id="custom-msg" class="hint-small"></span>
-    </div>
-    <div class="panel">
-      <h2>Wskazówki</h2>
-      <ul class="tips">
-        <li>W Windows ustaw układ klawiatury <b>„Polski (programisty)”</b> – polskie litery pisze się wtedy z prawym Altem (AltGr), tak jak pokazuje gra.</li>
-        <li>Na początku liczy się <b>dokładność, nie szybkość</b>. Gra celowo nie mierzy czasu w widoku dziecka.</li>
-        <li>10–15 minut dziennie daje więcej niż godzina raz w tygodniu.</li>
-        <li>Klawiatura na ekranie i kolorowe strefy palców to tylko pomoc – dziecko może pisać, jak mu wygodnie. Gdy już dobrze zna klawiaturę, zmień „Klawiatura na ekranie” na <i>tylko po błędzie</i>.</li>
-        <li>Rodzeństwo i koledzy: każdy gracz ma własne postępy. Przełączanie – kliknij imię w prawym górnym rogu menu.</li>
-        <li>„Tryb zgadywania” + angielski = nauka słówek: dziecko widzi tylko obrazek i musi przypomnieć sobie słowo.</li>
-      </ul>
-      <button class="btn danger" id="btn-reset">Wyzeruj postępy</button>
-    </div>
-  </div>
-</section>
-
-<!-- parent gate -->
-<div class="overlay" id="ov-gate">
-  <div class="card">
-    <h2>Tylko dla dorosłych 🙂</h2>
-    <p>Ile to <b id="gate-q"></b>?</p>
-    <input id="gate-a" inputmode="numeric" autocomplete="off">
-    <div class="end-actions"><button class="btn go" id="gate-ok">OK</button><button class="btn soft" id="gate-cancel">Anuluj</button></div>
-  </div>
-</div>
-
-<!-- players -->
-<div class="overlay" id="ov-profiles">
-  <div class="card wide-card">
-    <h2 id="prof-title">Kto dziś pisze?</h2>
-    <p id="prof-intro"></p>
-    <div class="prof-list" id="prof-list"></div>
-    <button class="btn soft" id="btn-prof-add">➕ Nowy gracz</button>
-    <div class="prof-form" id="prof-form">
-      <input id="new-name" maxlength="20" autocomplete="off" placeholder="Imię">
-      <div class="avatar-pick" id="avatar-pick"></div>
-      <button class="btn go big" id="new-ok">Gotowe ▶</button>
-    </div>
-    <div class="end-actions"><button class="btn soft small" id="prof-close">Zamknij</button></div>
-  </div>
-</div>
-
-<div id="confetti"></div>
-
-<script src="words.js"></script>
-<script src="math.js"></script>
-<script src="app.js"></script>
+<script src="klawiszek.js"></script>
 </body>
 </html>

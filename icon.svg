@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Żółwik Klawiszek: a turtle whose shell is a keyboard key -->
+  <rect width="512" height="512" rx="112" fill="#e8f7ff"/>
+  <g fill="#7cc576" stroke="#2a8f5a" stroke-width="12" stroke-linejoin="round">
+    <ellipse cx="128" cy="356" rx="40" ry="30"/>
+    <ellipse cx="370" cy="356" rx="40" ry="30"/>
+    <path d="M70 300 q-30 10 -34 -10 q20 -14 44 -6z"/>
+    <circle cx="410" cy="250" r="56"/>
+  </g>
+  <circle cx="428" cy="236" r="10" fill="#33415c"/>
+  <path d="M412 272 q14 10 30 0" fill="none" stroke="#33415c" stroke-width="8" stroke-linecap="round"/>
+  <!-- shell = a key -->
+  <rect x="76" y="148" width="300" height="200" rx="60" fill="#2a8f5a"/>
+  <rect x="76" y="136" width="300" height="194" rx="60" fill="#3bb273" stroke="#2a8f5a" stroke-width="12"/>
+  <rect x="146" y="186" width="160" height="96" rx="30" fill="#ffffff" opacity=".9"/>
+  <rect x="206" y="256" width="40" height="8" rx="4" fill="#8a96a8"/>
+</svg>

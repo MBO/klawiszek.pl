@@ -6,15 +6,23 @@ Spokojna gra do nauki pisania na klawiaturze (i liczenia) dla dzieci w wieku 7�
 
 ## Jak grać
 
-Otwórz `index.html` w Chrome lub Edge. Nie trzeba niczego instalować ani uruchamiać serwera.
-(Aby udostępnić grę w sieci, włącz GitHub Pages dla tego repozytorium – zadziała bez zmian).
+Wejdź na **https://klawiszek.pl** i kliknij „Zagraj”. Bez reklam, bez konta, bez zbierania danych.
+
+Na własnym komputerze: otwórz `zolwik.html` w Chrome lub Edge – nie trzeba niczego instalować ani uruchamiać serwera.
+(Tryb offline i instalacja jako aplikacja działają tylko przez http(s), np. z dowolnego prostego serwera plików).
 
 W Windows ustaw układ klawiatury **Polski (programisty)**. Polskie litery pisze się wtedy prawym Altem (AltGr) + literą, dokładnie tak, jak pokazuje gra.
 
 ## Co jest w środku
 
 ### 👧🧒 Kilku graczy
-Rodzeństwo i koledzy mają własne gwiazdki, album i ustawienia. Kliknij imię w prawym górnym rogu, aby zmienić gracza lub dodać nowego (ze zwierzątkiem jako awatarem). „Własne słowa” są wspólne dla wszystkich. Postępy z pierwszej wersji gry przenoszą się automatycznie.
+Rodzeństwo i koledzy mają własne gwiazdki, album i ustawienia. Kliknij imię w prawym górnym rogu, aby zmienić gracza lub dodać nowego (ze zwierzątkiem jako awatarem). „Własne słowa” są wspólne dla wszystkich.
+
+### 📱 Telefon i tablet
+Na ekranie dotykowym klawiatura na ekranie zawsze jest widoczna i działa jak prawdziwa: dotknij klawisza, żeby go „nacisnąć”.
+**Shift i AltGr się „zatrzaskują”** – dotknij AltGr, potem A, a wyjdzie „ą” (ta sama kolejność co na prawdziwej klawiaturze).
+Rysunki dłoni są wtedy ukryte, a podpowiedzi mówią „dotknij” zamiast o palcach. Najwygodniej poziomo – a docelowo na komputerze z klawiaturą.
+Grę można też zainstalować jak aplikację („Dodaj do ekranu głównego”) i grać bez internetu.
 
 ### 🔤 Litery i 🔢 Liczby
 Na górze menu przełącznik trybu: **🔤 Litery** (pisanie słów) albo **🔢 Liczby** (cyfry i zadania z matematyki). Każdy tryb pamięta swoją kategorię i poziom.
@@ -50,7 +58,10 @@ Na górze menu przełącznik trybu: **🔤 Litery** (pisanie słów) albo **🔢
 - **Przypomnienie o przerwie** (co 10–30 minut, do ustawienia).
 - **Panel rodzica** (chroniony prostym pytaniem z tabliczki mnożenia): ustawienia, dokładność, litery sprawiające trudność, opcjonalne tempo pisania (widoczne tylko dla rodzica), własne słowa, zerowanie postępów.
 
-Postępy zapisują się w przeglądarce (localStorage, klucz `zolwik-klawiszek`), tylko na tym komputerze. Format zapisu ma numer wersji – gdy kiedyś zmieni się jego znaczenie, gra przeniesie stare postępy do nowego formatu.
+Postępy zapisują się w przeglądarce (localStorage, klucz `klawiszek`), tylko na tym urządzeniu. Zapis jest wspólny dla wszystkich gier na klawiszek.pl:
+gracze (imię i zwierzątko) są wspólni, a każda gra trzyma swoją część (`games.zolwik`) – opis formatu jest w `klawiszek.js`.
+Format ma numer wersji: nowe pola dostają tylko wartość domyślną, a zmiana znaczenia danych wymaga nowej wersji i przeniesienia starych postępów.
+**Dla rodzica → Kopia postępów** zapisuje wszystko do pliku `.json` i wczytuje z powrotem (np. na innym komputerze).
 
 ## Dodawanie słów
 
@@ -63,9 +74,24 @@ dziadek;grandpa;👴
 
 ## Pliki
 
-- `index.html` – ekrany gry
+- `index.html` + `landing.css` – strona główna klawiszek.pl (o grze, dla rodziców)
+- `zolwik.html` – ekrany gry „Żółwik Klawiszek”
+- `klawiszek.js` – wspólny zapis postępów dla wszystkich gier na stronie (i kopia do pliku)
 - `style.css` – wygląd i animacje
 - `app.js` – logika gry, model klawiatury, dłonie, dźwięki i mowa
 - `words.js` – listy słów i zdań
 - `math.js` – zadania z matematyki (działania, poziomy, losowanie)
 - `ROADMAP.md` – pomysły na dalszy rozwój i jak je sprawdzić z prawdziwymi ludźmi
+- `fonts/` + `fonts.css` – czcionka Fredoka na własnym serwerze (bez Google Fonts)
+- `sw.js`, `manifest.webmanifest`, `icon*.png`, `icon.svg`, `apple-touch-icon.png` – działanie offline i instalacja jako aplikacja
+- `CNAME` – domena klawiszek.pl dla GitHub Pages
+
+## Publikacja
+
+Strona to zwykłe pliki – GitHub Pages publikuje gałąź `main` (katalog główny) pod adresem z pliku `CNAME`.
+Przy każdym wydaniu, które dodaje lub usuwa pliki, dopisz je do listy `FILES` w `sw.js` i podbij `VERSION`.
+Strona nie używa ciasteczek, analityki ani zewnętrznych serwerów – i tak powinno zostać.
+
+## Licencja
+
+Kod i listy słów: [MIT](LICENSE). Czcionka Fredoka: [SIL Open Font License 1.1](fonts/OFL.txt).

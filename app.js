@@ -4,18 +4,17 @@
 
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
-  // Save format: { version, current, profiles: { id: profile }, custom }. A profile has the shape of PROFILE_DEFAULTS.
-  // New fields only need a default there. A change that alters what saved data means needs STORE_VERSION + 1
-  // and a migration in loadStore().
-  const STORE = 'zolwik-klawiszek';
-  const STORE_VERSION = 1;
+  // The save is shared with other games on klawiszek.pl (see klawiszek.js). This game's part:
+  //   games.zolwik = { custom: '…', players: { id: progress } }, where progress has the shape of PROFILE_DEFAULTS.
+  // New fields only need a default there; a change in meaning needs a new version in klawiszek.js.
+  const GAME = 'zolwik';
   const DIACRITICS = { 'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ó': 'o', 'ś': 's', 'ź': 'x', 'ż': 'z' };
   const HAS_DIACRITIC = /[ąćęłńóśźż]/i;
   const AVATARS = ['🐱', '🐶', '🦊', '🐼', '🐸', '🦄', '🐯', '🐰', '🐨', '🦁', '🐧', '🐙', '🐝', '🦖', '🐬', '🦉'];
 
   // ---------------------------------------------------------------- storage (one profile per child)
   const PROFILE_DEFAULTS = {
-    name: '', avatar: '🐱', stars: 0, collected: {},
+    stars: 0, collected: {},
     lang: 'pl', category: 'animals', level: 1, polish: false, roundLen: 10,
     mode: 'words', mathCategory: 'numbers', mathLevel: 1, // mode: words (letters) | math (numbers)
     mathFacts: {}, // 'mul:3:4' -> mistakes on the last try (0, 1, or 2 = needed the hint): fills the number tables
@@ -39,23 +38,24 @@
       stats: Object.assign(base.stats, p.stats),
     });
   }
+  // the shared save with this game's part filled in: every player (also one created in another game) gets progress here
   function loadStore() {
-    const empty = { version: STORE_VERSION, current: null, profiles: {}, custom: '' };
-    let s = null;
-    try { s = JSON.parse(localStorage.getItem(STORE)); } catch (e) { /* unreadable: start afresh */ }
-    if (!s || s.version !== STORE_VERSION || !s.profiles) return empty;
-    Object.keys(s.profiles).forEach(id => { s.profiles[id] = withDefaults(s.profiles[id]); });
-    if (!s.profiles[s.current]) s.current = Object.keys(s.profiles)[0] || null;
-    s.custom = s.custom || '';
+    const s = window.Klawiszek.load();
+    const g = s.games[GAME] = Object.assign({ custom: '', players: {} }, s.games[GAME]);
+    Object.keys(g.players).forEach(id => { if (!s.players[id]) delete g.players[id]; });
+    Object.keys(s.players).forEach(id => { g.players[id] = withDefaults(g.players[id] || {}); });
     return s;
   }
   let store = loadStore();
-  let data = store.current ? store.profiles[store.current] : newProfile();
-  function save() { try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* storage full or blocked */ } }
+  const game = () => store.games[GAME];
+  const player = () => store.players[store.current]; // name and avatar
+  const progressOf = id => game().players[id];
+  let data = store.current ? progressOf(store.current) : newProfile();
+  function save() { window.Klawiszek.save(store); }
 
   // ---------------------------------------------------------------- categories
   function customCategory() {
-    const items = (store.custom || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const items = game().custom.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
       const [pl, en, e] = l.split(';').map(s => (s || '').trim());
       const it = { e: e || '⭐' };
       if (pl) it.pl = pl.toLowerCase();
@@ -141,6 +141,9 @@
   const SHIFT_SYMBOLS = { '!': 'Digit1', '?': 'Slash', ':': 'Semicolon', '"': 'Quote', '_': 'Minus', '+': 'Equal', '(': 'Digit9', ')': 'Digit0' };
   const isLetter = c => c.toLowerCase() !== c.toUpperCase();
   const caseMatters = () => data.settings.requireShift;
+  // a phone or tablet without a mouse: the on-screen keyboard is the way to type
+  const TOUCH = !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+  if (TOUCH) document.body.classList.add('touch');
 
   // What must be pressed to type character c?  -> { code, altgr, shift, base }
   function keyFor(c) {
@@ -327,9 +330,9 @@
   function renderMenu() {
     if (!store.current) return;
     $('#menu-stars').textContent = data.stars;
-    $('#btn-player').innerHTML = `<span class="pl-avatar">${data.avatar}</span> ${esc(data.name)} <small>▾</small>`;
+    $('#btn-player').innerHTML = `<span class="pl-avatar">${player().avatar}</span> ${esc(player().name)} <small>▾</small>`;
     const math = isMath();
-    $('#hello').innerHTML = `Cześć, <b>${esc(data.name)}</b>! 👋 ${math ? 'Co dziś liczymy?' : 'Co dziś piszemy?'}`;
+    $('#hello').innerHTML = `Cześć, <b>${esc(player().name)}</b>! 👋 ${math ? 'Co dziś liczymy?' : 'Co dziś piszemy?'}`;
     $$('#mode-seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === (math ? 'math' : 'words')));
     $('#h-lang').textContent = math ? '1. Po jakiemu czytamy?' : '1. Po jakiemu piszemy?';
     $('#h-level').textContent = math ? '3. Jak trudne?' : '3. Jakie słowa?';
@@ -449,8 +452,9 @@
     show('game');
     renderProgress();
     $('#game-stars').textContent = data.stars;
-    $('#game-player').textContent = data.avatar;
+    $('#game-player').textContent = player().avatar;
     showWord(true);
+    latch.shift = latch.alt = false; showLatch();
     G.ready = false; G.locked = true;
     $('#ov-ready').classList.add('show');
   }
@@ -458,9 +462,9 @@
   function applyVisibility() {
     const s = data.settings;
     document.body.classList.toggle('no-colors', !s.fingerColors);
-    $('#keyboard').classList.toggle('hidden', s.keyboard === 'hidden');
-    // numbers mode: only the number row, no hands
-    $$('.hand').forEach(h => h.classList.toggle('hidden', !s.hands || isMath()));
+    $('#keyboard').classList.toggle('hidden', s.keyboard === 'hidden' && !TOUCH);
+    // numbers mode: only the number row, no hands; on touch the hands make room for the keys
+    $$('.hand').forEach(h => h.classList.toggle('hidden', !s.hands || isMath() || TOUCH));
     $('.kb-area').classList.toggle('digits-only', isMath());
   }
 
@@ -738,13 +742,13 @@
     if (G.pos >= G.target.length) return;
     if (G.item.math && G.errHere < MATH_REVEAL_AT) {
       // don't give the answer away: no key or finger hints until the digit is revealed
-      $('#keyboard').classList.toggle('hidden', s.keyboard === 'hidden');
+      $('#keyboard').classList.toggle('hidden', s.keyboard === 'hidden' && !TOUCH);
       return;
     }
     const showKb = s.keyboard === 'always' || (s.keyboard !== 'hidden' && G.errHere > 0) || G.errHere >= 3;
     const kf = keyFor(G.target[G.pos]);
     if (!kf) return;
-    $('#keyboard').classList.toggle('hidden', !(s.keyboard !== 'hidden' || G.errHere >= 3));
+    $('#keyboard').classList.toggle('hidden', !(TOUCH || s.keyboard !== 'hidden' || G.errHere >= 3));
     const fingers = [];
     if (kf.code === 'Space') fingers.push('L1', 'R1'); else fingers.push(FINGER[kf.code]);
     const shiftCode = FINGER[kf.code][0] === 'L' ? 'ShiftRight' : 'ShiftLeft';
@@ -769,6 +773,7 @@
   function hintFor(c, pressed) {
     const kf = keyFor(c);
     const shown = data.settings.upper && !caseMatters() ? c.toUpperCase() : c;
+    if (TOUCH) return touchHint(c, kf, shown, pressed);
     if (c === ' ') return 'Teraz <b>spacja</b> – naciśnij ją kciukiem 👍';
     if (c === '.') return 'Teraz <b>kropka</b> – prawy palec serdeczny, w dół od L 👉';
     if (!kf) return `Szukamy znaku „<b>${esc(shown)}</b>”.`;
@@ -786,6 +791,23 @@
     }
     if (kf.shift) return `„<b>${esc(c)}</b>” – przytrzymaj <b>Shift</b> drugą ręką i naciśnij klawisz. Palec: ${finger}.`;
     return `Szukamy „<b>${esc(shown)}</b>” – ${finger} ${FINGER[kf.code][0] === 'L' ? '👈' : '👉'}`;
+  }
+
+  function touchHint(c, kf, shown, pressed) {
+    if (c === ' ') return 'Teraz <b>spacja</b> 👇';
+    if (!kf) return `Szukamy znaku „<b>${esc(shown)}</b>”.`;
+    if (kf.altgr) {
+      const base = kf.base.toUpperCase();
+      if (kf.shift) return `Wielkie „<b>${esc(c)}</b>”: dotknij <b>Shift</b> i <b>AltGr</b>, a potem <b>${base}</b>.`;
+      const pre = pressed && pressed.toLowerCase() === kf.base ? 'Prawie! To polska litera. ' : '';
+      return `${pre}Dotknij <b>AltGr</b>, a potem <b>${base}</b> – wyjdzie „<b>${esc(shown)}</b>”.`;
+    }
+    if (kf.shift && isLetter(c)) {
+      const pre = pressed && pressed === c.toLowerCase() ? 'Prawie! Potrzebna wielka litera. ' : '';
+      return `${pre}Dotknij <b>Shift</b>, a potem <b>${c}</b>.`;
+    }
+    if (kf.shift) return `„<b>${esc(c)}</b>” – dotknij <b>Shift</b>, a potem klawisz.`;
+    return `Szukamy „<b>${esc(shown)}</b>” 👀`;
   }
 
   // ---------------------------------------------------------------- typing
@@ -815,49 +837,44 @@
     if ((screen === 'album' || screen === 'parent') && e.key === 'Escape') { toMenu(); return; }
     if (screen !== 'game') return;
 
-    if (e.key === 'Escape') { quitGame(); return; }
-    if (G.breakOpen) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); closeBreak(); } return; }
-    if (!G.ready) {
-      if (e.key === ' ') {
-        e.preventDefault();
-        // the break clock counts typing time only: after 5+ minutes away from the game it starts afresh
-        if (Date.now() - G.lastTyped > 5 * 60000) G.lastBreak = Date.now();
-        G.lastTyped = Date.now();
-        G.ready = true; G.locked = false;
-        $('#ov-ready').classList.remove('show');
-        showWord(false);
-      }
-      return;
-    }
-    if (IGNORE.has(e.key) || (e.ctrlKey && !e.altKey) || e.metaKey) return;
-    if (e.key.length > 1 && !['Enter', 'Backspace', 'Tab'].includes(e.key)) return;
-    e.preventDefault();
-    if (G.locked || e.repeat) return;
+    press(e.key, e.code, e);
+  });
+
+  // one key in the game: from the real keyboard (e = its event) or a tap on the on-screen keyboard (e = null)
+  function press(key, code, e) {
+    const stop = () => { if (e) e.preventDefault(); };
+    if (key === 'Escape') { quitGame(); return; }
+    if (G.breakOpen) { if (key === ' ' || key === 'Enter') { stop(); closeBreak(); } return; }
+    if (!G.ready) { if (key === ' ') { stop(); startTyping(); } return; }
+    if (IGNORE.has(key) || (e && ((e.ctrlKey && !e.altKey) || e.metaKey))) return;
+    if (key.length > 1 && !['Enter', 'Backspace', 'Tab'].includes(key)) return;
+    stop();
+    if (G.locked || (e && e.repeat)) return;
 
     const expected = G.target[G.pos];
     G.lastTyped = Date.now();
     if (!G.wordStart) G.wordStart = performance.now();
     const math = !!G.item.math;
-    if (matches(expected, e.key)) {
+    if (matches(expected, key)) {
       if (!math) stat(expected, true); // math mistakes are about counting, not typing, so they stay out of the letter stats
       G.pos++; G.errHere = 0;
       if (math) while (G.pos < G.target.length && /\D/.test(G.target[G.pos])) G.pos++; // ":", "zł", "gr" fill in by themselves
       sndOk();
-      flashKey(e.code, 'good');
+      flashKey(code, 'good');
       renderWord();
       if (G.pos >= G.target.length) { wordDone(); return; }
       if (G.target[G.pos - 1] === ' ' || Math.random() < 0.12) say(pick(['Dobrze!', 'Tak jest!', 'Ładnie!', '👍', 'Super!']));
       else if ($('#bubble').classList.contains('oops')) say(pick(['Jest! 🙂', 'Udało się!', 'Właśnie tak!']));
       updateKeyHints();
     } else {
-      if (e.key === 'Backspace') { say('Nie trzeba niczego kasować 🙂 ' + (math ? '' : hintFor(expected)), 'oops'); return; }
-      if (math && G.item.op === 'clock' && /^[:.,\-]$/.test(e.key)) { say('Dwukropek nie jest potrzebny – wstawia się sam 🙂 Wpisz same cyfry.'); return; }
-      if (math && G.item.op === 'money' && e.key.length === 1 && !/\d/.test(e.key)) { say('Wpisz same cyfry – „zł” i „gr” wstawią się same 🙂'); return; }
-      if (math && !/^\d$/.test(e.key)) { say('Wpisz wynik cyframi 🔢', 'oops'); return; }
+      if (key === 'Backspace') { say('Nie trzeba niczego kasować 🙂 ' + (math ? '' : hintFor(expected)), 'oops'); return; }
+      if (math && G.item.op === 'clock' && /^[:.,\-]$/.test(key)) { say('Dwukropek nie jest potrzebny – wstawia się sam 🙂 Wpisz same cyfry.'); return; }
+      if (math && G.item.op === 'money' && key.length === 1 && !/\d/.test(key)) { say('Wpisz same cyfry – „zł” i „gr” wstawią się same 🙂'); return; }
+      if (math && !/^\d$/.test(key)) { say('Wpisz wynik cyframi 🔢', 'oops'); return; }
       if (!math) stat(expected, false);
       G.errHere++; G.errWord++;
       sndOops();
-      flashKey(e.code, 'bad');
+      flashKey(code, 'bad');
       renderWord();
       const w = $('#word .ch.cur'); if (w) w.classList.add('shake');
       if (math) {
@@ -869,11 +886,59 @@
         updateKeyHints();
         return;
       }
-      const hint = hintFor(expected, e.key);
+      const hint = hintFor(expected, key);
       const lead = G.errHere >= 3 ? 'Pomogę ci! ' : hint.startsWith('Prawie') ? '' : pick(['Nic nie szkodzi! ', 'Spróbuj jeszcze raz. ', 'Spokojnie 🐢 ', '']);
       say(lead + hint, 'oops');
       updateKeyHints();
     }
+  }
+
+  function startTyping() {
+    // the break clock counts typing time only: after 5+ minutes away from the game it starts afresh
+    if (Date.now() - G.lastTyped > 5 * 60000) G.lastBreak = Date.now();
+    G.lastTyped = Date.now();
+    G.ready = true; G.locked = false;
+    $('#ov-ready').classList.remove('show');
+    showWord(false);
+  }
+  // the ready screen also starts with a tap or click (there is no Space on a phone)
+  $('#ov-ready').addEventListener('click', () => { if (screen === 'game' && !G.ready && !G.breakOpen) startTyping(); });
+
+  // ---------------------------------------------------------------- on-screen keyboard (phones and tablets)
+  // Shift and AltGr are "sticky": tap AltGr, then A gives "ą" – the same order as on a real keyboard.
+  const latch = { shift: false, alt: false };
+  const SYMBOL_OF = Object.fromEntries(Object.entries(SYMBOL_CODES).map(([c, code]) => [code, c]));
+  const SHIFT_OF = Object.fromEntries(Object.entries(SHIFT_SYMBOLS).map(([c, code]) => [code, c]));
+  function showLatch() {
+    ['ShiftLeft', 'ShiftRight'].forEach(c => { const k = keyEl(c); if (k) k.classList.toggle('latched', latch.shift); });
+    const a = keyEl('AltRight'); if (a) a.classList.toggle('latched', latch.alt);
+  }
+  // the character a tapped key gives (null: a key that types nothing, like Ctrl)
+  function tapChar(code) {
+    if (code === 'Backspace' || code === 'Enter' || code === 'Tab') return code;
+    if (code.startsWith('Key')) {
+      const base = code.slice(3).toLowerCase();
+      const pl = Object.keys(DIACRITICS).find(d => DIACRITICS[d] === base);
+      const c = latch.alt && pl ? pl : base;
+      return latch.shift ? c.toUpperCase() : c;
+    }
+    if (latch.shift && SHIFT_OF[code]) return SHIFT_OF[code];
+    if (code.startsWith('Digit')) return code.slice(5);
+    return SYMBOL_OF[code] || null;
+  }
+  $('#keyboard').addEventListener('pointerdown', e => {
+    // with a mouse the child types on the real keyboard; taps (and pens) type on the screen
+    if (!TOUCH && e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+    const k = e.target.closest && e.target.closest('.key');
+    if (!k || screen !== 'game') return;
+    e.preventDefault();
+    const code = k.dataset.code;
+    if (code === 'ShiftLeft' || code === 'ShiftRight') { latch.shift = !latch.shift; showLatch(); return; }
+    if (code === 'AltRight') { latch.alt = !latch.alt; showLatch(); return; }
+    const c = tapChar(code);
+    if (c === null) return;
+    latch.shift = latch.alt = false; showLatch();
+    press(c, code, null);
   });
 
   function flashKey(code, cls) {
@@ -974,7 +1039,7 @@
   function endRound() {
     show('end');
     const n = G.results.length;
-    const name = data.name ? ', ' + data.name : '';
+    const name = ', ' + player().name;
     $('#end-title').textContent = pick(['Brawo', 'Super', 'Wspaniale', 'Świetna robota']) + name + '!';
     if (isMathCat(G.cat)) $('#end-sub').innerHTML = `Rozwiązałeś/aś <b>${n}</b> ${plural(n, 'zadanie', 'zadania', 'zadań')} i zdobyłeś/aś <b>${n}</b> ⭐`;
     else {
@@ -1128,17 +1193,17 @@
   function closeOverlays() { $$('.overlay.show').forEach(o => { if (o.id !== 'ov-ready' && o.id !== 'ov-break') o.classList.remove('show'); }); }
   function openProfiles(createOnly) {
     const ov = $('#ov-profiles');
-    const ids = Object.keys(store.profiles);
+    const ids = Object.keys(store.players);
     const first = ids.length === 0;
     $('#prof-title').innerHTML = first ? 'Cześć! Jestem Żółwik. 🐢' : 'Kto dziś pisze?';
     $('#prof-intro').innerHTML = first ? 'Będziemy razem uczyć się pisać na klawiaturze – <b>powoli i bez pośpiechu</b>.<br>Jak masz na imię? Wybierz też swoje zwierzątko.' : '';
     const list = $('#prof-list');
     list.innerHTML = '';
     ids.forEach(id => {
-      const p = store.profiles[id];
+      const p = store.players[id];
       const b = document.createElement('button');
       b.className = 'prof' + (id === store.current ? ' on' : '');
-      b.innerHTML = `<span class="prof-av">${p.avatar}</span><b>${esc(p.name)}</b><small>⭐ ${p.stars}</small>`;
+      b.innerHTML = `<span class="prof-av">${p.avatar}</span><b>${esc(p.name)}</b><small>⭐ ${progressOf(id).stars}</small>`;
       b.onclick = () => switchProfile(id);
       list.appendChild(b);
     });
@@ -1146,7 +1211,7 @@
     $('#prof-form').classList.toggle('open', showForm);
     $('#btn-prof-add').style.display = showForm ? 'none' : '';
     $('#prof-close').style.display = first ? 'none' : '';
-    const used = new Set(ids.map(id => store.profiles[id].avatar));
+    const used = new Set(ids.map(id => store.players[id].avatar));
     newAvatar = AVATARS.find(a => !used.has(a)) || AVATARS[0];
     renderAvatarPicker();
     $('#new-name').value = '';
@@ -1166,11 +1231,11 @@
   }
   function switchProfile(id) {
     store.current = id;
-    data = store.profiles[id];
+    data = progressOf(id);
     save();
     closeOverlays();
     toMenu();
-    speak(`Cześć ${data.name}!`, 'pl');
+    speak(`Cześć ${player().name}!`, 'pl');
   }
   $('#btn-prof-add').onclick = () => { $('#prof-form').classList.add('open'); $('#btn-prof-add').style.display = 'none'; setTimeout(() => $('#new-name').focus(), 50); };
   $('#prof-close').onclick = closeOverlays;
@@ -1178,11 +1243,11 @@
     const name = $('#new-name').value.trim();
     if (!name) { const i = $('#new-name'); i.classList.add('shake'); setTimeout(() => i.classList.remove('shake'), 400); i.focus(); return; }
     const p = newProfile();
-    p.name = name; p.avatar = newAvatar;
     // a new sibling starts with the same parent settings as the current child
-    if (store.current) p.settings = clone(store.profiles[store.current].settings);
+    if (store.current) p.settings = clone(data.settings);
     const id = 'p' + Date.now();
-    store.profiles[id] = p;
+    store.players[id] = { name, avatar: newAvatar };
+    game().players[id] = p;
     switchProfile(id);
   };
 
@@ -1220,31 +1285,33 @@
   function renderParent() {
     const pl = $('#players');
     pl.innerHTML = '';
-    const ids = Object.keys(store.profiles);
+    const ids = Object.keys(store.players);
     ids.forEach(id => {
-      const p = store.profiles[id];
+      const p = store.players[id];
       const row = document.createElement('div');
       row.className = 'player-row' + (id === store.current ? ' on' : '');
-      row.innerHTML = `<span class="prof-av small">${p.avatar}</span><b>${esc(p.name)}</b><small>⭐ ${p.stars}</small><span class="grow"></span>`;
+      row.innerHTML = `<span class="prof-av small">${p.avatar}</span><b>${esc(p.name)}</b><small>⭐ ${progressOf(id).stars}</small><span class="grow"></span>`;
       if (id !== store.current) {
         const sw = document.createElement('button'); sw.className = 'btn soft small'; sw.textContent = 'Pokaż ustawienia';
-        sw.onclick = () => { store.current = id; data = store.profiles[id]; save(); renderParent(); };
+        sw.onclick = () => { store.current = id; data = progressOf(id); save(); renderParent(); };
         row.appendChild(sw);
       } else row.insertAdjacentHTML('beforeend', '<span class="hint-small">ustawienia i postępy poniżej ↓</span>');
       if (ids.length > 1) {
         const del = document.createElement('button'); del.className = 'btn danger small'; del.textContent = 'Usuń';
         del.onclick = () => {
           if (!confirm(`Usunąć gracza ${p.name} razem z jego postępami?`)) return;
-          delete store.profiles[id];
-          if (store.current === id) { store.current = Object.keys(store.profiles)[0]; data = store.profiles[store.current]; }
+          // the player leaves every game on klawiszek.pl
+          delete store.players[id];
+          Object.values(store.games).forEach(g => { if (g.players) delete g.players[id]; });
+          if (store.current === id) { store.current = Object.keys(store.players)[0]; data = progressOf(store.current); }
           save(); renderParent();
         };
         row.appendChild(del);
       }
       pl.appendChild(row);
     });
-    $('#settings-for').textContent = data.avatar + ' ' + data.name;
-    $('#stats-for').textContent = data.avatar + ' ' + data.name;
+    $('#settings-for').textContent = player().avatar + ' ' + player().name;
+    $('#stats-for').textContent = player().avatar + ' ' + player().name;
 
     const box = $('#settings');
     box.innerHTML = '';
@@ -1252,7 +1319,7 @@
       const row = document.createElement('label');
       row.className = 'set-row';
       const top = s.k === 'name' || s.k === 'avatar';
-      const val = top ? data[s.k] : data.settings[s.k];
+      const val = top ? player()[s.k] : data.settings[s.k];
       let input;
       if (s.type === 'bool') { input = document.createElement('input'); input.type = 'checkbox'; input.checked = !!val; }
       else if (s.type === 'text') { input = document.createElement('input'); input.value = val || ''; input.maxLength = 20; }
@@ -1261,7 +1328,7 @@
       input.onchange = () => {
         let v = s.type === 'bool' ? input.checked : input.value;
         if (s.num) v = +v;
-        if (top) { v = String(v).trim(); if (!v) return; data[s.k] = v; } else data.settings[s.k] = v;
+        if (top) { v = String(v).trim(); if (!v) return; player()[s.k] = v; } else data.settings[s.k] = v;
         save();
         if (top) renderParent(); else { renderStats(); renderVoices(); }
       };
@@ -1269,7 +1336,7 @@
       row.appendChild(input);
       box.appendChild(row);
     });
-    $('#custom-words').value = store.custom || '';
+    $('#custom-words').value = game().custom;
     $('#custom-msg').textContent = '';
     renderStats();
     renderVoices();
@@ -1355,19 +1422,50 @@
       ${mathLines.length ? `<p><b>Liczby (zadania bez pomyłki):</b> ${mathLines.join(' &nbsp; ')}</p>` : ''}`;
   }
   $('#btn-save-custom').onclick = () => {
-    store.custom = $('#custom-words').value;
+    game().custom = $('#custom-words').value;
     save();
     const n = customCategory().items.length;
     $('#custom-msg').textContent = `Zapisano ✓ (${n} ${plural(n, 'słowo', 'słowa', 'słów')})`;
     renderStats();
   };
   $('#btn-reset').onclick = () => {
-    if (!confirm(`Na pewno wyzerować gwiazdki, album i statystyki gracza ${data.name}? Ustawienia zostaną.`)) return;
+    if (!confirm(`Na pewno wyzerować gwiazdki, album i statystyki gracza ${player().name}? Ustawienia zostaną.`)) return;
     data.stars = 0; data.collected = {}; data.mathFacts = {}; data.stats = clone(PROFILE_DEFAULTS.stats);
     save(); renderStats();
   };
 
+  // ---------------------------------------------------------------- backup to a file
+  $('#btn-export').onclick = () => {
+    const blob = new Blob([window.Klawiszek.toFile(store)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `klawiszek-postepy-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    $('#backup-msg').textContent = 'Zapisano ✓';
+  };
+  $('#btn-import').onclick = () => $('#import-file').click();
+  $('#import-file').onchange = e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    file.text().then(text => {
+      const loaded = window.Klawiszek.fromFile(text);
+      if (!loaded) { $('#backup-msg').textContent = 'To nie jest plik z postępami z klawiszek.pl (albo pochodzi z innej wersji gry).'; return; }
+      const names = Object.values(loaded.players).map(p => p.avatar + ' ' + p.name).join(', ');
+      if (!confirm(`Wczytać postępy z pliku (${names || 'brak graczy'})? Zastąpią to, co jest teraz w tej przeglądarce.`)) return;
+      window.Klawiszek.save(loaded);
+      store = loadStore();
+      data = store.current ? progressOf(store.current) : newProfile();
+      save();
+      if (!store.current) { openProfiles(true); return; }
+      renderParent();
+      $('#backup-msg').textContent = 'Wczytano ✓';
+    });
+  };
+
   // ---------------------------------------------------------------- init
+  if (TOUCH) $('#ov-ready .press').innerHTML = 'Gotowe? <b>Dotknij ekranu</b> 👆';
   if (store.current) { save(); renderMenu(); }
   else openProfiles(true);
   // once the browser has (or hasn't) loaded its voices, the menu can say if one is missing

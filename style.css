@@ -42,6 +42,7 @@ code { background: #f2f4f8; padding: 1px 5px; border-radius: 5px; }
 .brand { display: flex; align-items: center; gap: .8rem; }
 .brand h1 { font-size: 2rem; color: #2f7d5b; }
 .tagline { margin: 0; color: var(--muted); }
+.tagline .home-link { color: var(--go-dark); text-decoration: none; border-bottom: 1px dotted currentColor; }
 .mascot-big { font-size: 3rem; display: inline-block; animation: bob 3s ease-in-out infinite; }
 .top-actions { display: flex; gap: .6rem; align-items: center; }
 .star-count { background: #fff7d6; border-radius: 99px; padding: .35rem .9rem; font-size: 1.15rem; box-shadow: 0 2px 0 #f1dc8f; }
@@ -363,3 +364,50 @@ h2 small { font-weight: 400; color: var(--muted); font-size: .8em; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 @media (max-width: 700px) { .hand { display: none; } .keyboard { width: 96vw; } }
+
+/* ---------- phones and tablets: the on-screen keyboard is the way to type ---------- */
+#screen-game.active { height: 100dvh; } /* the visible height, without the browser's bars */
+.touch-note { display: none; }
+body.touch .touch-note { display: block; color: var(--muted); margin: -.4rem 0 .8rem .3rem; }
+body.touch .kbd-only { display: none; }
+body.touch .hand { display: none; }
+body.touch .keyboard { width: min(980px, 98vw); }
+body.touch .keyboard.digits-only { width: min(620px, 96vw); }
+body.touch .key { height: clamp(38px, 7.5vh, 64px); font-size: clamp(1rem, 2.6vh, 1.4rem); cursor: pointer;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+body.touch .key.latched { background: var(--R1); color: var(--ink); transform: translateY(2px); box-shadow: 0 1px 0 #b9c3d3; }
+body.touch #ov-ready { cursor: pointer; }
+
+/* low screens: a phone held sideways */
+@media (max-height: 500px) {
+  .game-top { padding: .15rem .6rem; }
+  .game-top .btn { padding: .25rem .7rem; font-size: .9rem; }
+  .stage > * { flex-shrink: 0; }
+  .picture { min-height: 0; }
+  .picture .emoji { font-size: clamp(2rem, 13vh, 4rem); }
+  .translation { min-height: 0; font-size: .95rem; }
+  .word { font-size: clamp(1.8rem, 11vh, 3rem); margin: 0; }
+  .word.long { font-size: clamp(1.5rem, 8vh, 2.6rem); }
+  .word.sentence { font-size: clamp(1.2rem, 6vh, 2rem); }
+  .bubble-row { min-height: 0; }
+  .bubble { font-size: .95rem; padding: .3rem .8rem; }
+  .mascot { font-size: 1.8rem; }
+  .kb-area { padding: .2rem .4rem .4rem; }
+  .kb-row { gap: 3px; margin-bottom: 3px; }
+  .keyboard { padding: 5px; }
+  .key, body.touch .key { height: clamp(22px, 7.6vh, 40px); font-size: clamp(.8rem, 4vh, 1.1rem); }
+  .keyboard.digits-only .key { height: clamp(34px, 12vh, 52px); }
+}
+
+/* narrow screens: a phone held upright (the menu suggests turning it) */
+@media (max-width: 600px) {
+  .game-top { gap: .4rem; padding: .4rem .5rem; }
+  .word { font-size: clamp(1.8rem, 13vw, 6.5rem); }
+  .word.long { font-size: clamp(1.4rem, 8.5vw, 5rem); }
+  .word.sentence { font-size: clamp(1.1rem, 6vw, 3.8rem); }
+  .keyboard { padding: 4px; }
+  .kb-row { gap: 2px; margin-bottom: 3px; }
+  .key { border-radius: 6px; }
+  body.touch .key { font-size: 1rem; }
+  .key.mod, body.touch .key.mod { font-size: .6rem; }
+}

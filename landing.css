@@ -1,0 +1,37 @@
+/* Landing page of klawiszek.pl – same colours and font as the game */
+:root {
+  --ink: #33415c; --muted: #7a8699; --go: #3bb273; --go-dark: #2a8f5a; --line: #e3e8f0;
+  --font: 'Fredoka', 'Comic Sans MS', 'Trebuchet MS', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: linear-gradient(160deg, #e8f7ff, #fff6e5) fixed; }
+body { margin: 0; font-family: var(--font); color: var(--ink); line-height: 1.5; }
+a { color: var(--go-dark); }
+.small { color: var(--muted); font-size: .95rem; }
+
+.hero { text-align: center; padding: 3rem 1rem 2rem; }
+.mascot { font-size: clamp(4rem, 14vw, 7rem); line-height: 1; animation: bob 3.5s ease-in-out infinite; }
+h1 { font-size: clamp(2.2rem, 7vw, 3.6rem); margin: .4rem 0; font-weight: 700; }
+.lead { font-size: clamp(1.15rem, 3.5vw, 1.5rem); max-width: 34rem; margin: 0 auto 1.4rem; }
+.play {
+  display: inline-block; background: var(--go); color: #fff; text-decoration: none; font-weight: 700;
+  font-size: clamp(1.4rem, 5vw, 2rem); padding: .6em 1.6em; border-radius: 999px;
+  box-shadow: 0 6px 0 var(--go-dark); transition: transform .1s;
+}
+.play:hover { transform: translateY(-2px); }
+.play:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--go-dark); }
+
+main { max-width: 1000px; margin: 0 auto; padding: 0 1rem 2rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
+.cards article, .parents { background: #fff; border-radius: 22px; padding: 1.2rem 1.3rem; box-shadow: 0 4px 0 var(--line); }
+.cards h2, .parents h2 { margin: .2rem 0 .4rem; font-weight: 600; }
+.cards p { margin: 0; }
+.big { font-size: 2.4rem; }
+.parents { margin-top: 1.5rem; }
+.parents li { margin: .4rem 0; }
+
+footer { text-align: center; padding: 1rem 1rem 2.5rem; }
+footer p { margin: .3rem 0; }
+
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .mascot { animation: none; } }

@@ -1,0 +1,18 @@
+{
+  "name": "Żółwik Klawiszek",
+  "short_name": "Klawiszek",
+  "description": "Spokojna nauka pisania na klawiaturze i liczenia dla dzieci 7–10 lat.",
+  "lang": "pl",
+  "start_url": "zolwik.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e8f7ff",
+  "theme_color": "#3bb273",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
