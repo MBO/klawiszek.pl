@@ -64,3 +64,4 @@ dziadek;grandpa;👴
 - `app.js` – logika gry, model klawiatury, dłonie, dźwięki i mowa
 - `words.js` – listy słów i zdań
 - `math.js` – zadania z matematyki (działania, poziomy, losowanie)
+- `ROADMAP.md` – pomysły na dalszy rozwój i jak je sprawdzić z prawdziwymi ludźmi
