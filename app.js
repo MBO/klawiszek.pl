@@ -18,6 +18,7 @@
     lang: 'pl', category: 'animals', level: 1, polish: false, roundLen: 10,
     mode: 'words', mathCategory: 'numbers', mathLevel: 1, // mode: words (letters) | math (numbers)
     mathFacts: {}, // 'mul:3:4' -> mistakes on the last try (0, 1, or 2 = needed the hint): fills the number tables
+    notebook: '', notebookSize: 1, // "Zeszyt": the child's own free text and its font size (0.6–1.6)
     settings: {
       keyboard: 'always',     // always | error | hidden
       fingerColors: true, hands: true, sound: true, speak: true,
@@ -279,8 +280,8 @@
   }
 
   // Resolves when the voice has finished (or right away when it is off or missing), so the game can wait for it.
-  function speak(text, lang, queue) {
-    if (!data.settings.speak || !window.speechSynthesis || !text) return Promise.resolve();
+  function speak(text, lang, queue, always) {
+    if ((!data.settings.speak && !always) || !window.speechSynthesis || !text) return Promise.resolve();
     if (lang !== 'en') text = text.replace(/\d+/g, d => plNumber(+d));
     const sayWith = (list, i) => {
       const v = list[i];
@@ -314,7 +315,7 @@
     screen = id;
     window.scrollTo(0, 0);
   }
-  const toMenu = () => { renderMenu(); show('menu'); };
+  const toMenu = () => { leaveNotebook(); renderMenu(); show('menu'); };
 
   // ---------------------------------------------------------------- helpers
   function plural(n, one, few, many) {
@@ -404,6 +405,7 @@
   $('#len-seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; data.roundLen = +b.dataset.len; save(); renderMenu(); };
   $('#btn-start').onclick = () => startRound();
   $('#btn-album').onclick = openAlbum;
+  $('#btn-notebook').onclick = () => openNotebook();
   $('#btn-parent').onclick = () => openGate();
   $('#btn-player').onclick = () => openProfiles();
   $$('[data-back]').forEach(b => { b.onclick = toMenu; });
@@ -448,6 +450,7 @@
     G.idx = 0; G.results = []; G.newOnes = [];
     const lvl = isMathCat(G.cat) && G.cat.levels.find(l => l.id === curLevel());
     $('#ready-cat').textContent = G.cat.icon + ' ' + G.cat.name + (lvl ? ' ' + lvl.name : '');
+    $('#screen-game').insertBefore($('.kb-area'), $('#ov-ready'));
     buildHands(); applyVisibility();
     show('game');
     renderProgress();
@@ -834,7 +837,7 @@
       if (e.key === 'Enter') { e.preventDefault(); startRound(); }
       return;
     }
-    if ((screen === 'album' || screen === 'parent') && e.key === 'Escape') { toMenu(); return; }
+    if ((screen === 'album' || screen === 'parent' || screen === 'notebook') && e.key === 'Escape') { toMenu(); return; }
     if (screen !== 'game') return;
 
     press(e.key, e.code, e);
@@ -1077,6 +1080,98 @@
       setTimeout(() => s.remove(), 1700);
     }
   }
+
+  // ---------------------------------------------------------------- notebook ("Zeszyt"): free typing, nothing to get right
+  const NB_EMOJI = ['🙂', '😀', '😂', '😍', '😎', '🤔', '😴', '😢', '❤️', '💜', '⭐', '🌈', '☀️', '🌧️', '❄️', '🌸',
+    '🐢', '🐱', '🐶', '🦄', '🐰', '🦊', '🐸', '🦖', '🍓', '🍕', '🍦', '🎂', '⚽', '🎈', '🎁', '🏠', '🚀', '👍', '👋', '🎉'];
+  const NB_SIZES = [0.6, 0.8, 1, 1.25, 1.6];
+  const nb = $('#notebook');
+  let nbTimer = 0;
+  function nbSave() { clearTimeout(nbTimer); nbTimer = 0; if (data.notebook !== nb.value) { data.notebook = nb.value; save(); } }
+  function nbSize() { nb.style.setProperty('--nb', data.notebookSize); }
+  $('#emoji-bar').innerHTML = NB_EMOJI.map(e => `<button type="button" tabindex="-1">${e}</button>`).join('');
+
+  function openNotebook() {
+    nb.value = data.notebook || '';
+    nbSize();
+    if (!TOUCH) {
+      // the same keyboard and hands as in the game: they mirror what is pressed, so key, colour and finger connect
+      $('#nb-kb').appendChild($('.kb-area'));
+      clearKeyHints();
+      buildKeyboard(true, false); buildHands();
+      document.body.classList.toggle('no-colors', !data.settings.fingerColors);
+      $('#keyboard').classList.remove('hidden');
+      $('.kb-area').classList.remove('digits-only');
+      $$('.hand').forEach(h => h.classList.toggle('hidden', !data.settings.hands));
+    }
+    show('notebook');
+    nb.focus();
+    nb.setSelectionRange(nb.value.length, nb.value.length);
+    nb.scrollTop = nb.scrollHeight;
+  }
+  function leaveNotebook() {
+    if (screen !== 'notebook') return;
+    nbSave(); unlightAll();
+    if (window.speechSynthesis) speechSynthesis.cancel();
+  }
+  nb.addEventListener('input', () => { clearTimeout(nbTimer); nbTimer = setTimeout(nbSave, 600); });
+
+  // mirror: the keys being pressed now (and their fingers) light up
+  const lit = new Map(); // code -> timer that unlights it (a missing keyup must not leave a key lit)
+  function renderLit() {
+    $$('.key.lit, .finger.lit').forEach(el => el.classList.remove('lit'));
+    lit.forEach((t, code) => {
+      const k = keyEl(code); if (k) k.classList.add('lit');
+      const fs = code === 'Space' ? ['L1', 'R1'] : [FINGER[code]];
+      fs.forEach(f => { const el = f && document.getElementById('fg-' + f); if (el) el.classList.add('lit'); });
+    });
+  }
+  const unlight = code => { clearTimeout(lit.get(code)); lit.delete(code); };
+  function mirrorKey(code, down) {
+    if (!code) return;
+    unlight(code);
+    if (down) {
+      // AltGr on Windows also sends a left Ctrl: that one is not really pressed
+      if (code === 'AltRight') unlight('ControlLeft');
+      const hold = /^(Shift|Alt|Control)/.test(code);
+      lit.set(code, setTimeout(() => { lit.delete(code); renderLit(); }, hold ? 5000 : 500));
+    }
+    renderLit();
+  }
+  function unlightAll() { [...lit.keys()].forEach(unlight); renderLit(); }
+  nb.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); toMenu(); return; }
+    if (!TOUCH) mirrorKey(e.code, true);
+  });
+  nb.addEventListener('keyup', e => { if (!TOUCH) mirrorKey(e.code, false); });
+  nb.addEventListener('blur', unlightAll);
+
+  // an emoji goes in where the cursor is (pointerdown + preventDefault: the page keeps the focus and the cursor)
+  $('#emoji-bar').addEventListener('pointerdown', e => e.preventDefault());
+  $('#emoji-bar').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const em = b.textContent;
+    if (nb.value.length + em.length > nb.maxLength) return;
+    nb.focus();
+    nb.setRangeText(em, nb.selectionStart, nb.selectionEnd, 'end');
+    nbSave();
+  });
+  $('#nb-say').onclick = () => {
+    const text = nb.value.trim();
+    if (text) speak(text, 'pl', false, true);
+    nb.focus();
+  };
+  const nbStep = d => {
+    const cur = NB_SIZES.indexOf(data.notebookSize);
+    const i = Math.max(0, Math.min(NB_SIZES.length - 1, (cur < 0 ? 2 : cur) + d));
+    data.notebookSize = NB_SIZES[i]; save(); nbSize(); nb.focus();
+  };
+  $('#nb-smaller').onclick = () => nbStep(-1);
+  $('#nb-bigger').onclick = () => nbStep(1);
+  $('#nb-clear').onclick = () => {
+    if (nb.value.trim() && !confirm('Zacząć nową kartkę? To, co jest napisane, zniknie.')) { nb.focus(); return; }
+    nb.value = ''; nbSave(); nb.focus();
+  };
 
   // ---------------------------------------------------------------- album
   let albumCat = 'animals';

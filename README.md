@@ -52,6 +52,9 @@ Na górze menu przełącznik trybu: **🔤 Litery** (pisanie słów) albo **🔢
 - **Tabliczki w albumie** (zakładki ➕ ➖ ✖️): tabela 10 × 10 dla każdego działania. Zadanie rozwiązane bez podpowiedzi wpisuje się do tabeli (⭐ bez pomyłki, ✓ z jedną pomyłką), a 💡 oznacza zadanie, które jeszcze wymagało podpowiedzi. Pod tabelą dla każdego poziomu: ile procent ostatnich 20 zadań dziecko rozwiązało bez podpowiedzi.
 - **Powtarzanie trudnych zadań:** zadania z tabliczki, które wymagały podpowiedzi (💡), miały pomyłkę albo nie były jeszcze ćwiczone, pojawiają się częściej (najwyżej połowa rundy to zadania 💡, żeby było przyjemnie). Żółwik mówi wtedy, że to zadanie już było – teraz pójdzie lepiej.
 
+### ✏️ Zeszyt
+Miejsce do pisania czegokolwiek, bez zadań, gwiazdek i błędów. Duże litery jak w grze, pasek z emotkami (wstawiają się tam, gdzie jest kursor), 🔊 czytanie na głos, A− / A+ do zmiany wielkości liter i 🗑️ „nowa kartka”. Na komputerze pod kartką jest kolorowa klawiatura z dłońmi: każdy naciśnięty klawisz i palec, który go naciska, podświetlają się na chwilę. Na telefonie i tablecie pisze się zwykłą klawiaturą urządzenia. Tekst zapisuje się sam, osobno dla każdego gracza (do 5000 znaków), i trafia też do kopii postępów.
+
 ### Wspólne
 
 - **Czytanie na głos:** korzysta z polskich i angielskich głosów wbudowanych w przeglądarkę – i tylko z głosu w danym języku. Jeśli przeglądarka nie ma np. angielskiego głosu, gra nie czyta po angielsku (zamiast czytać z polskim akcentem) i mówi o tym w menu. W panelu rodzica można wybrać głos dla każdego języka (jeśli przeglądarka ma ich kilka), jest przycisk „Test” i opis, jak dodać brakujący głos w Windows.

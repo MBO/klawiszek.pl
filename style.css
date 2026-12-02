@@ -44,7 +44,7 @@ code { background: #f2f4f8; padding: 1px 5px; border-radius: 5px; }
 .tagline { margin: 0; color: var(--muted); }
 .tagline .home-link { color: var(--go-dark); text-decoration: none; border-bottom: 1px dotted currentColor; }
 .mascot-big { font-size: 3rem; display: inline-block; animation: bob 3s ease-in-out infinite; }
-.top-actions { display: flex; gap: .6rem; align-items: center; }
+.top-actions { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 .star-count { background: #fff7d6; border-radius: 99px; padding: .35rem .9rem; font-size: 1.15rem; box-shadow: 0 2px 0 #f1dc8f; }
 
 /* ---------- menu ---------- */
@@ -410,4 +410,42 @@ body.touch #ov-ready { cursor: pointer; }
   .key { border-radius: 6px; }
   body.touch .key { font-size: 1rem; }
   .key.mod, body.touch .key.mod { font-size: .6rem; }
+}
+
+/* ---------- notebook: free typing ---------- */
+#screen-notebook.active { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+.nb-title { margin: 0; font-size: 1.4rem; color: #2f7d5b; }
+.emoji-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem; padding: .2rem .8rem .5rem; }
+.emoji-bar button { border: 0; background: #fff; border-radius: 12px; font-size: 1.5rem; width: 2.2em; height: 2.2em; box-shadow: 0 2px 0 var(--line); cursor: pointer; }
+.emoji-bar button:active { transform: translateY(2px); box-shadow: none; }
+.nb-page { flex: 1 1 auto; min-height: 6rem; display: flex; padding: 0 1rem .5rem; }
+#notebook { --nb: 1; flex: 1; width: min(1000px, 100%); margin: 0 auto; resize: none; border: 0; border-radius: 22px; padding: .6rem 1.2rem;
+  font: 500 calc(2.2rem * var(--nb)) / 1.6 var(--font); color: var(--ink); caret-color: var(--accent);
+  background: #fff repeating-linear-gradient(transparent 0, transparent calc(1.6em - 2px), #dbe9f7 calc(1.6em - 2px), #dbe9f7 1.6em) local;
+  background-position: 0 .6rem; box-shadow: 0 4px 0 var(--line); }
+#notebook:focus { outline: 3px solid color-mix(in srgb, var(--go) 40%, transparent); }
+#notebook::placeholder { color: #b5bfcc; }
+.nb-kb .kb-area { padding-top: 0; }
+/* the keyboard mirrors what was just pressed: the key and its finger light up in the finger's colour */
+.key.lit { transform: translateY(2px); box-shadow: 0 1px 0 #b9c3d3; outline: 3px solid var(--accent); z-index: 2; color: var(--ink); font-weight: 700; }
+.key.f-L5.lit { background: var(--L5) !important; } .key.f-L4.lit { background: var(--L4) !important; }
+.key.f-L3.lit { background: var(--L3) !important; } .key.f-L2.lit { background: var(--L2) !important; }
+.key.f-R2.lit { background: var(--R2) !important; } .key.f-R3.lit { background: var(--R3) !important; }
+.key.f-R4.lit { background: var(--R4) !important; } .key.f-R5.lit { background: var(--R5) !important; }
+.key.f-L1.lit, .key.f-R1.lit { background: var(--R1) !important; }
+.finger.lit { stroke: var(--accent); stroke-width: 5; }
+#fg-L5.lit, #fg-R5.lit { fill: var(--L5); } #fg-L4.lit, #fg-R4.lit { fill: var(--L4); }
+#fg-L3.lit, #fg-R3.lit { fill: var(--L3); } #fg-L2.lit { fill: var(--L2); } #fg-R2.lit { fill: var(--R2); }
+#fg-L1.lit, #fg-R1.lit { fill: var(--R1); }
+@media (max-height: 500px) {
+  .emoji-bar { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding-bottom: .3rem; }
+  .emoji-bar button { font-size: 1.2rem; flex-shrink: 0; }
+  #notebook { font-size: calc(1.5rem * var(--nb)); }
+}
+@media (max-width: 600px) {
+  .nb-title { display: none; }
+  .emoji-bar { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; }
+  .emoji-bar button { flex-shrink: 0; }
+  .nb-page { padding: 0 .4rem .4rem; }
+  #notebook { font-size: calc(1.6rem * var(--nb)); padding: .4rem .7rem; }
 }
