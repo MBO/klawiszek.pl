@@ -427,7 +427,15 @@
     G.cat = currentCat();
     G.ordered = curLevel() === ORDERED && !!G.cat.order;
     if (isMathCat(G.cat)) {
-      G.words = window.makeMathTasks(G.cat, curLevel(), data.roundLen);
+      // practise the gaps: tasks from the number table that needed the hint, had a mistake or were
+      // never tried come up more often (at most half of a round are "💡" ones, so it stays fun)
+      const cat = G.cat, tries = (a, b) => inTable(cat, a, b) ? factTries(cat, a, b) : 0;
+      G.words = window.makeMathTasks(cat, curLevel(), data.roundLen, {
+        weight: (a, b) => { const t = tries(a, b); return t === undefined ? GAP_WEIGHT.new : GAP_WEIGHT[t]; },
+        tough: (a, b) => tries(a, b) >= MATH_HINT_AT,
+        maxTough: Math.ceil(data.roundLen / 2),
+      });
+      G.words.forEach(it => { it.again = tries(it.a, it.b) >= MATH_HINT_AT; });
     } else if (G.ordered) {
       // the whole list, in its order (round length is ignored)
       G.words = pool(G.cat, ORDERED, data.lang, true);
@@ -533,7 +541,11 @@
   const mastered = (cat, a, b) => { const t = factTries(cat, a, b); return t !== undefined && t < MATH_HINT_AT; };
   const tableProgress = cat => { const f = tableFacts(cat); return [f.filter(([a, b]) => mastered(cat, a, b)).length, f.length]; };
 
+  // how often a task comes up, by its cell: 0 = solved without a mistake, 1 = one mistake, 2 = needed the hint
+  const GAP_WEIGHT = { 0: 1, 1: 4, 2: 8, new: 2 };
+
   const MATH_START = ['Ile to jest? 🤔', 'Policz spokojnie 🐢', 'Nie ma pośpiechu 🙂', 'Pomyśl i wpisz wynik ✏️'];
+  const MATH_AGAIN = ['To zadanie już znasz – ostatnio z podpowiedzią. Teraz spróbuj bez niej 💪', 'Znowu to zadanie! Teraz pójdzie lepiej 🙂', 'Pamiętasz je? Spokojnie, pomyśl 🐢'];
 
   function showWord(silent) {
     const lang = data.lang;
@@ -548,7 +560,7 @@
     const showTr = data.settings.translation && other && other !== G.target && kind !== 'digits' && !G.item.math;
     $('#translation').textContent = showTr ? (lang === 'en' ? 'po polsku: ' : 'po angielsku: ') + other : '';
     renderWord();
-    say(G.item.math ? pick(MATH_START)
+    say(G.item.math ? pick(G.item.again ? MATH_AGAIN : MATH_START)
       : G.ordered && G.cat.orderTip ? G.cat.orderTip(G.idx)
       : kind === 'sentence' ? pick(['Całe zdanie! Spokojnie, słowo po słowie 🐢', 'Pamiętaj o spacji między słowami 👍', 'Na końcu zdania jest kropka.'])
       : pick(START_MSG));

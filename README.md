@@ -39,6 +39,7 @@ Na górze menu przełącznik trybu: **🔤 Litery** (pisanie słów) albo **🔢
 - **Łagodne błędy:** po pierwszej pomyłce zachęta, po drugiej podpowiedź (jabłka do policzenia, grupy truskawek albo rozpisanie, np. „8 + 2 = 10, a potem jeszcze + 3”), po trzeciej żółwik pokazuje właściwą cyfrę. Klawiatura nie zdradza wyniku wcześniej.
 - Żółwik czyta zadanie na głos („3 plus 4”), a po rozwiązaniu cały wynik. Za każde zadanie gwiazdka; w panelu rodzica widać, ile zadań z każdego działania udało się bez pomyłki.
 - **Tabliczki w albumie** (zakładki ➕ ➖ ✖️): tabela 10 × 10 dla każdego działania. Zadanie rozwiązane bez podpowiedzi wpisuje się do tabeli (⭐ bez pomyłki, ✓ z jedną pomyłką), a 💡 oznacza zadanie, które jeszcze wymagało podpowiedzi. Pod tabelą dla każdego poziomu: ile procent ostatnich 20 zadań dziecko rozwiązało bez podpowiedzi.
+- **Powtarzanie trudnych zadań:** zadania z tabliczki, które wymagały podpowiedzi (💡), miały pomyłkę albo nie były jeszcze ćwiczone, pojawiają się częściej (najwyżej połowa rundy to zadania 💡, żeby było przyjemnie). Żółwik mówi wtedy, że to zadanie już było – teraz pójdzie lepiej.
 
 ### Wspólne
 

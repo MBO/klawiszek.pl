@@ -41,18 +41,34 @@
 
   const RESULT = { '+': (a, b) => a + b, '−': (a, b) => a - b, '×': (a, b) => a * b };
 
-  // n tasks for one round, without repeating the same task (unless the level has too few)
-  window.makeMathTasks = (cat, levelId, n) => {
+  // n tasks for one round, without repeating the same task (unless the level has too few).
+  // opts.weight(a, b) – how much more often a task should come up (default 1 = all equal);
+  // opts.tough(a, b) + opts.maxTough – at most that many "tough" tasks in one round.
+  window.makeMathTasks = (cat, levelId, n, opts = {}) => {
     const level = cat.levels.find(l => l.id === levelId) || cat.levels[0];
-    const out = [], seen = new Set();
-    for (let tries = 0; out.length < n && tries < n * 60; tries++) {
-      const [a, b] = level.gen();
-      const q = `${a} ${cat.op} ${b}`;
-      if (seen.has(q) && tries < n * 50) continue;
-      seen.add(q);
-      const ans = String(RESULT[cat.op](a, b));
-      out.push({ pl: ans, en: ans, math: true, op: cat.op, a, b, q, e: cat.icon });
+    const weight = opts.weight || (() => 1), tough = opts.tough || (() => false);
+    const maxTough = opts.maxTough === undefined ? n : opts.maxTough;
+    // the tasks this level can give (small levels: all of them; big ones: a good sample)
+    const cands = new Map();
+    for (let i = 0; i < 400; i++) { const [a, b] = level.gen(); cands.set(`${a} ${cat.op} ${b}`, [a, b]); }
+    let pool = [...cands.values()].map(([a, b]) => ({ a, b, w: weight(a, b), t: tough(a, b) }));
+    const picked = [];
+    let toughCount = 0;
+    while (picked.length < n && pool.length) {
+      let allowed = toughCount < maxTough ? pool : pool.filter(c => !c.t);
+      if (!allowed.length) allowed = pool; // only tough ones left: better than a short round
+      let r = Math.random() * allowed.reduce((s, c) => s + c.w, 0), c = allowed[0];
+      for (const x of allowed) { r -= x.w; if (r < 0) { c = x; break; } }
+      picked.push(c);
+      if (c.t) toughCount++;
+      pool = pool.filter(x => x !== c);
     }
-    return out;
+    // level with fewer different tasks than the round: repeat some
+    while (picked.length < n && picked.length) picked.push(picked[Math.floor(Math.random() * picked.length)]);
+    for (let i = picked.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [picked[i], picked[j]] = [picked[j], picked[i]]; }
+    return picked.map(({ a, b }) => {
+      const ans = String(RESULT[cat.op](a, b));
+      return { pl: ans, en: ans, math: true, op: cat.op, a, b, q: `${a} ${cat.op} ${b}`, e: cat.icon };
+    });
   };
 })();
