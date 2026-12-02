@@ -498,15 +498,38 @@
   // The answer is hidden: after 2 mistakes in a task a hint appears, after 3 on one digit the digit is shown.
   const MATH_HINT_AT = 2, MATH_REVEAL_AT = 3;
   const OP_WORD = { pl: { '+': 'plus', '−': 'minus', '×': 'razy' }, en: { '+': 'plus', '−': 'minus', '×': 'times' } };
-  const mathQuestion = it => it.op === 'clock' ? (data.lang === 'en' ? 'What time is it?' : 'Która godzina?')
-    : `${it.a} ${OP_WORD[data.lang][it.op]} ${it.b}`;
-  const mathSolved = it => it.op === 'clock' ? clockSentence(it.a, it.b, data.lang)
-    : `${mathQuestion(it)} ${data.lang === 'en' ? 'is' : 'to'} ${it.pl}`;
+  const IS = () => data.lang === 'en' ? 'is' : 'to';
+  function mathQuestion(it) {
+    if (it.op === 'clock') return data.lang === 'en' ? 'What time is it?' : 'Która godzina?';
+    if (it.op === 'miss') {
+      const what = data.lang === 'en' ? 'what' : 'ile', c = it.a + it.b;
+      const q = it.gap === 'a' ? `${what} plus ${it.b} ${IS()} ${c}?` : `${it.a} plus ${what} ${IS()} ${c}?`;
+      return q[0].toUpperCase() + q.slice(1);
+    }
+    return `${it.a} ${OP_WORD[data.lang][it.op]} ${it.b}`;
+  }
+  function mathSolved(it) {
+    if (it.op === 'clock') return clockSentence(it.a, it.b, data.lang);
+    if (it.op === 'miss') return `${it.a} plus ${it.b} ${IS()} ${it.a + it.b}`; // the whole equation
+    return `${mathQuestion(it)} ${IS()} ${it.pl}`;
+  }
   const icons = (n, o, cls) => Array.from({ length: n }, () => `<span${cls ? ` class="${cls}"` : ''}>${o}</span>`).join('');
   function mathPicture(it, solved, hint) {
     if (it.op === 'clock') return clockPicture(it, solved, hint);
+    if (it.op === 'miss') {
+      const ans = `<span class="eq-ans${solved ? ' solved' : ''}">${solved ? it.pl : '?'}</span>`;
+      return `<div class="equation">${it.gap === 'a' ? ans : it.a} + ${it.gap === 'a' ? it.b : ans} = ${it.a + it.b}</div>` +
+        (hint ? `<div class="math-hint">${missHint(it)}</div>` : '');
+    }
     return `<div class="equation">${it.a} ${it.op} ${it.b} = <span class="eq-ans${solved ? ' solved' : ''}">${solved ? it.pl : '?'}</span></div>` +
       (hint ? `<div class="math-hint">${mathHint(it)}</div>` : '');
+  }
+  // missing number: show what we have and the empty places up to the result; bigger numbers: count up or subtract
+  function missHint({ a, b, gap }) {
+    const c = a + b, known = gap === 'a' ? b : a, missing = c - known;
+    if (c <= 10) return `<div class="hint-objs">${icons(known, '🍎')}${icons(missing, '⚪', 'empty')}</div>` +
+      `<p>Jest ${known} 🍎, a ma być ${c}. Ile kółek brakuje?</p>`;
+    return `<p>Licz w górę od ${known} do ${c} 🙂</p><p>albo odejmij: ${c} − ${known} = ?</p>`;
   }
   function mathHint({ a, b, op }) {
     if (op === '+') {
@@ -615,6 +638,7 @@
   const GAP_WEIGHT = { 0: 1, 1: 4, 2: 8, new: 2 };
 
   const MATH_START = ['Ile to jest? 🤔', 'Policz spokojnie 🐢', 'Nie ma pośpiechu 🙂', 'Pomyśl i wpisz wynik ✏️'];
+  const MISS_START = ['Jakiej liczby brakuje? 🧩', 'Co trzeba dodać? 🤔', 'Znajdź brakujący kawałek 🧩', 'Spokojnie, pomyśl 🐢'];
   const CLOCK_START = ['Która godzina? 🕐', 'Popatrz na wskazówki 👀', 'Krótka wskazówka – godziny, długa – minuty 🐢', 'Dwukropek wstawi się sam 🙂'];
   const MATH_AGAIN = ['To zadanie już znasz – ostatnio z podpowiedzią. Teraz spróbuj bez niej 💪', 'Znowu to zadanie! Teraz pójdzie lepiej 🙂', 'Pamiętasz je? Spokojnie, pomyśl 🐢'];
 
@@ -631,7 +655,7 @@
     const showTr = data.settings.translation && other && other !== G.target && kind !== 'digits' && !G.item.math;
     $('#translation').textContent = showTr ? (lang === 'en' ? 'po polsku: ' : 'po angielsku: ') + other : '';
     renderWord();
-    say(G.item.math ? pick(G.item.again ? MATH_AGAIN : G.item.op === 'clock' ? CLOCK_START : MATH_START)
+    say(G.item.math ? pick(G.item.again ? MATH_AGAIN : G.item.op === 'clock' ? CLOCK_START : G.item.op === 'miss' ? MISS_START : MATH_START)
       : G.ordered && G.cat.orderTip ? G.cat.orderTip(G.idx)
       : kind === 'sentence' ? pick(['Całe zdanie! Spokojnie, słowo po słowie 🐢', 'Pamiętaj o spacji między słowami 👍', 'Na końcu zdania jest kropka.'])
       : pick(START_MSG));
@@ -871,7 +895,8 @@
     const day = new Date().toISOString().slice(0, 10);
     st.days[day] = (st.days[day] || 0) + 1;
     save();
-    G.results.push({ item: G.item, text: math ? (G.item.op === 'clock' ? G.target : `${G.item.q} = ${G.target}`) : G.target, perfect: G.errWord === 0 });
+    G.results.push({ item: G.item, text: !math ? G.target : G.item.op === 'clock' ? G.target
+      : G.item.op === 'miss' ? G.item.q.replace('?', G.target) : `${G.item.q} = ${G.target}`, perfect: G.errWord === 0 });
     if (isNew) G.newOnes.push(G.item);
     $('#game-stars').textContent = data.stars;
     $('#word').classList.add('celebrate');
@@ -1014,9 +1039,11 @@
   function renderNumberTable(box, cat) {
     const [got, all] = tableProgress(cat);
     const clock = cat.op === 'clock';
-    const RES = { '+': (a, b) => a + b, '−': (a, b) => a - b, '×': (a, b) => a * b, clock: (a, b) => `${a}:${String(b).padStart(2, '0')}` };
+    // the missing-number table looks like the addition one: the cell shows the sum
+    const RES = { '+': (a, b) => a + b, miss: (a, b) => a + b, '−': (a, b) => a - b, '×': (a, b) => a * b, clock: (a, b) => `${a}:${String(b).padStart(2, '0')}` };
+    const sign = cat.op === 'miss' ? '+' : cat.op;
     let h = `<p class="mt-summary">${cat.icon} ${cat.tableName}: <b>${got}</b> z ${all} ${got === all ? '🏆' : ''}</p>`;
-    h += `<div class="mt-wrap"><table class="mtable${clock ? ' clock' : ''}"><tr><th class="mt-op">${clock ? '🕐' : cat.op}</th>`;
+    h += `<div class="mt-wrap"><table class="mtable${clock ? ' clock' : ''}"><tr><th class="mt-op">${clock ? '🕐' : cat.op === 'miss' ? '🧩' : cat.op}</th>`;
     for (const b of tableCols(cat)) h += `<th>${clock ? ':' + String(b).padStart(2, '0') : b}</th>`;
     h += '</tr>';
     for (const a of tableRows(cat)) {
@@ -1026,7 +1053,7 @@
         const t = factTries(cat, a, b);
         const cls = t === undefined ? 'todo' : ['c0', 'c1', 'c2'][t];
         const shown = t === undefined ? '·' : t >= MATH_HINT_AT ? '💡' : RES[cat.op](a, b);
-        h += `<td class="${cls}" data-a="${a}" data-b="${b}" title="${clock ? RES.clock(a, b) : `${a} ${cat.op} ${b}`}">${shown}</td>`;
+        h += `<td class="${cls}" data-a="${a}" data-b="${b}" title="${clock ? RES.clock(a, b) : `${a} ${sign} ${b}`}">${shown}</td>`;
       }
       h += '</tr>';
     }

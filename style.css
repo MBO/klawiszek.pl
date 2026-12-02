@@ -126,6 +126,7 @@ code { background: #f2f4f8; padding: 1px 5px; border-radius: 5px; }
 .hint-objs { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .15rem .3rem; font-size: clamp(1.4rem, 4vh, 2.2rem); max-width: 80vw; }
 .hint-objs b { margin: 0 .4rem; color: var(--muted); }
 .hint-objs .gone { opacity: .3; text-decoration: line-through; text-decoration-color: var(--bad); text-decoration-thickness: 4px; }
+.hint-objs .empty { opacity: .55; }
 .hint-groups { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; font-size: clamp(1.2rem, 3.4vh, 1.9rem); }
 .hint-groups .grp { border: 3px dashed #f1dc8f; border-radius: 14px; padding: .1rem .3rem; }
 .translation { color: var(--muted); font-size: 1.15rem; min-height: 1.5em; }

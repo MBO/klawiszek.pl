@@ -3,7 +3,7 @@
  * Zegar: odczytywanie godziny z tarczy – dziecko wpisuje cyfry, dwukropek wstawia się sam.
  *
  * Każda kategoria:
- *   op      – działanie: '+', '−' albo '×'
+ *   op      – działanie: '+', '−', '×', 'miss' (brakująca liczba: 3 + ? = 7) albo 'clock' (zegar)
  *   levels  – poziomy trudności: id, nazwa, ikona, przykład pokazywany w menu,
  *             gen – funkcja losująca parę liczb [a, b] (wynik nigdy nie jest ujemny)
  *
@@ -14,13 +14,27 @@
   // draw pairs until one fits the rule
   const draw = (gen, ok) => { for (;;) { const p = gen(); if (ok(p)) return p; } };
 
+  // sums for addition and the missing number (both numbers ≥ 1)
+  const SUM_TO_10 = () => draw(() => [rnd(1, 9), rnd(1, 9)], ([a, b]) => a + b <= 10);
+  const SUM_TO_20 = () => draw(() => [rnd(1, 19), rnd(1, 19)], ([a, b]) => a + b > 10 && a + b <= 20);
+  const SUM_TO_100 = () => draw(() => [rnd(2, 98), rnd(2, 98)], ([a, b]) => a + b > 20 && a + b <= 100);
+
   window.MATH_CATEGORIES = [
     {
       id: 'add', name: 'Dodawanie', tableName: 'Tabliczka dodawania', icon: '➕', kind: 'math', op: '+',
       levels: [
-        { id: 1, name: 'do 10', icon: '🐣', example: '3 + 4', gen: () => draw(() => [rnd(1, 9), rnd(1, 9)], ([a, b]) => a + b <= 10) },
-        { id: 2, name: 'do 20', icon: '🐥', example: '8 + 5', gen: () => draw(() => [rnd(1, 19), rnd(1, 19)], ([a, b]) => a + b > 10 && a + b <= 20) },
-        { id: 3, name: 'do 100', icon: '🦅', example: '34 + 25', gen: () => draw(() => [rnd(2, 98), rnd(2, 98)], ([a, b]) => a + b > 20 && a + b <= 100) },
+        { id: 1, name: 'do 10', icon: '🐣', example: '3 + 4', gen: SUM_TO_10 },
+        { id: 2, name: 'do 20', icon: '🐥', example: '8 + 5', gen: SUM_TO_20 },
+        { id: 3, name: 'do 100', icon: '🦅', example: '34 + 25', gen: SUM_TO_100 },
+      ],
+    },
+    {
+      // a + b = c with one addend hidden: the bridge between adding and subtracting
+      id: 'miss', name: 'Brakująca liczba', tableName: 'Tabliczka brakującej liczby', icon: '🧩', kind: 'math', op: 'miss',
+      levels: [
+        { id: 1, name: 'do 10', icon: '🐣', example: '3 + ? = 7', gen: SUM_TO_10 },
+        { id: 2, name: 'do 20', icon: '🐥', example: '8 + ? = 13', gen: SUM_TO_20 },
+        { id: 3, name: 'do 100', icon: '🦅', example: '25 + ? = 60', gen: SUM_TO_100 },
       ],
     },
     {
@@ -85,6 +99,12 @@
     while (picked.length < n && picked.length) picked.push(picked[Math.floor(Math.random() * picked.length)]);
     for (let i = picked.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [picked[i], picked[j]] = [picked[j], picked[i]]; }
     return picked.map(({ a, b }) => {
+      if (cat.op === 'miss') {
+        // which number is hidden: more often the second one (3 + ? = 7 is the easier form)
+        const gap = Math.random() < 0.35 ? 'a' : 'b', ans = String(gap === 'a' ? a : b);
+        const q = gap === 'a' ? `? + ${b} = ${a + b}` : `${a} + ? = ${a + b}`;
+        return { pl: ans, en: ans, math: true, op: 'miss', a, b, gap, q, e: cat.icon };
+      }
       const ans = String(RESULT[cat.op](a, b));
       const q = cat.op === 'clock' ? ans : `${a} ${cat.op} ${b}`;
       return { pl: ans, en: ans, math: true, op: cat.op, a, b, q, e: cat.op === 'clock' ? clockEmoji(a, b) : cat.icon };

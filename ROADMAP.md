@@ -9,7 +9,7 @@ Zasady, których się trzymamy: spokojnie, bez pośpiechu i bez kar; prawdziwe s
 | Pomysł | Dlaczego | Jak sprawdzić |
 |---|---|---|
 | ✅ **Ćwiczenie luk w liczbach** (zrobione – teraz obserwować) – częściej losować zadania z 💡 i pustych pól tabliczki | Dane z tabliczek już są zapisane; z „wystawy” robi się narzędzie do nauki | Popatrzeć na 2–3 rundy: czy dziecko rzadziej się zacina, czy nudzą je powtórki? |
-| **„Brakująca liczba”** (3 + ? = 7) i **dzielenie** | Naturalny kolejny krok po czterech tabliczkach, ten sam mechanizm gry | Zapytać dziecko i 2–3 rodziców, co teraz jest w szkole |
+| ✅ **„Brakująca liczba”** (3 + ? = 7 – zrobione) i **dzielenie** | Naturalny kolejny krok po czterech tabliczkach, ten sam mechanizm gry | Zapytać dziecko i 2–3 rodziców, co teraz jest w szkole |
 | **Kopia postępów do pliku** (eksport / import) | Wszystko jest w pamięci przeglądarki – wyczyszczenie jej albo inny komputer = utracony album | Zapytać rodziców: „Czy utrata albumu zmartwiłaby dziecko?” |
 | **Działanie bez internetu / instalacja jak aplikacja (PWA)** | Czcionka Fredoka ładuje się z Google Fonts – bez Wi‑Fi gra wygląda inaczej. Zainstalowana ikonka „jak prawdziwa aplikacja” cieszy dzieci | Sprawdzić, czy rodzice pytają „jak to znowu otworzyć?” |
 | **Widok tygodnia dla rodzica** – dni gry, słowa, % bez podpowiedzi | Statystyki już są, ale tylko jako stan „na teraz” | Zapytać, czy rodzice w ogóle zaglądają do panelu; jeśli nie – nie budować |
