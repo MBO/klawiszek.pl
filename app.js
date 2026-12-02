@@ -23,7 +23,7 @@
       requireShift: false,
       voice: { pl: '', en: '' }, // voice name chosen by the parent; '' = automatic
     },
-    stats: { words: 0, keys: 0, errors: 0, perChar: {}, ms: 0, chars: 0, days: {}, math: {}, mathRecent: {} },
+    stats: { words: 0, keys: 0, errors: 0, perChar: {}, ms: 0, chars: 0, days: {}, math: {}, mathRecent: {}, piggy: 0 },
     // math: { add: { ok, err }, ... }; mathRecent: { 'add:1': [1, 0, 1, ...] } last 20 tasks of a level, 1 = solved without the hint
   };
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -362,10 +362,10 @@
       const b = document.createElement('button');
       b.className = 'cat' + (cat.id === curCatId() ? ' on' : '');
       let prog = '';
-      if (isMathCat(cat)) {
+      if (hasTable(cat)) {
         const [got, all] = tableProgress(cat);
         prog = `<span class="cat-prog" title="Tabliczka: ${got}/${all}"><span style="width:${Math.round(100 * got / all)}%"></span></span>`;
-      } else if (cat.kind !== 'sentence') {
+      } else if (!isMathCat(cat) && cat.kind !== 'sentence') {
         const items = cat.items.filter(it => it[data.lang]);
         const got = items.filter(it => data.collected[itemKey(cat, it)]).length;
         prog = `<span class="cat-prog"><span style="width:${Math.round(100 * got / items.length)}%"></span></span>`;
@@ -501,6 +501,7 @@
   const IS = () => data.lang === 'en' ? 'is' : 'to';
   function mathQuestion(it) {
     if (it.op === 'clock') return data.lang === 'en' ? 'What time is it?' : 'Która godzina?';
+    if (it.op === 'money') return data.lang === 'en' ? 'How much money is here?' : 'Ile tu jest pieniędzy?';
     if (it.op === 'miss') {
       const what = data.lang === 'en' ? 'what' : 'ile', c = it.a + it.b;
       const q = it.gap === 'a' ? `${what} plus ${it.b} ${IS()} ${c}?` : `${it.a} plus ${what} ${IS()} ${c}?`;
@@ -510,12 +511,14 @@
   }
   function mathSolved(it) {
     if (it.op === 'clock') return clockSentence(it.a, it.b, data.lang);
+    if (it.op === 'money') return (data.lang === 'en' ? 'Altogether: ' : 'Razem: ') + moneyWords(it.a, it.b, data.lang) + '.';
     if (it.op === 'miss') return `${it.a} plus ${it.b} ${IS()} ${it.a + it.b}`; // the whole equation
     return `${mathQuestion(it)} ${IS()} ${it.pl}`;
   }
   const icons = (n, o, cls) => Array.from({ length: n }, () => `<span${cls ? ` class="${cls}"` : ''}>${o}</span>`).join('');
   function mathPicture(it, solved, hint) {
     if (it.op === 'clock') return clockPicture(it, solved, hint);
+    if (it.op === 'money') return moneyPicture(it, solved, hint);
     if (it.op === 'miss') {
       const ans = `<span class="eq-ans${solved ? ' solved' : ''}">${solved ? it.pl : '?'}</span>`;
       return `<div class="equation">${it.gap === 'a' ? ans : it.a} + ${it.gap === 'a' ? it.b : ans} = ${it.a + it.b}</div>` +
@@ -524,6 +527,35 @@
     return `<div class="equation">${it.a} ${it.op} ${it.b} = <span class="eq-ans${solved ? ' solved' : ''}">${solved ? it.pl : '?'}</span></div>` +
       (hint ? `<div class="math-hint">${mathHint(it)}</div>` : '');
   }
+  // ---------------------------------------------------------------- money
+  // Coins and notes (values in grosze). The child types the total; "zł" and "gr" fill in by themselves.
+  const COIN_MM = { 1: 15.5, 2: 17.5, 5: 19.5, 10: 16.5, 20: 18.5, 50: 20.5, 100: 23, 200: 21.5, 500: 24 }; // real sizes
+  const coinLook = v => v <= 5 ? 'copper' : v <= 100 ? 'silver' : v === 200 ? 'bi2' : 'bi5';
+  function moneyPiece(v) {
+    if (v >= 1000) return `<span class="note n${v / 100}"><b>${v / 100}</b><small>zł</small></span>`;
+    return `<span class="coin ${coinLook(v)}" style="--d:${COIN_MM[v]}"><b>${v >= 100 ? v / 100 : v}</b><small>${v >= 100 ? 'zł' : 'gr'}</small></span>`;
+  }
+  function moneyWords(zl, gr, lang) {
+    if (lang === 'en') return [zl ? `${zl} ${zl === 1 ? 'zloty' : 'zlotys'}` : '', gr ? `${gr} ${gr === 1 ? 'grosz' : 'groszy'}` : ''].filter(Boolean).join(' and ');
+    return [zl ? `${plNumber(zl)} ${plural(zl, 'złoty', 'złote', 'złotych')}` : '', gr ? `${plNumber(gr)} ${plural(gr, 'grosz', 'grosze', 'groszy')}` : ''].filter(Boolean).join(' i ');
+  }
+  function moneyHint(it) {
+    const desc = (x, y) => y - x;
+    const zl = it.coins.filter(v => v >= 100).sort(desc).map(v => v / 100), gr = it.coins.filter(v => v < 100).sort(desc);
+    const lines = [];
+    if (zl.length) lines.push(`${gr.length ? 'Najpierw złote' : 'Dodaj złote'}: ${zl.join(' + ')} zł`);
+    if (gr.length) lines.push(`${zl.length ? 'Potem grosze' : 'Dodaj grosze'}: ${gr.join(' + ')} gr`);
+    if (zl.length && gr.length) lines.push('Złote i grosze liczymy osobno 🙂');
+    else lines.push('Zacznij od największych 🙂');
+    return lines.map(l => `<p>${l}</p>`).join('');
+  }
+  function moneyPicture(it, solved, hint) {
+    // with the hint the coins line up from the biggest, which makes counting easier
+    const coins = hint ? it.coins.slice().sort((x, y) => y - x) : it.coins;
+    return `<div class="money">${coins.map(moneyPiece).join('')}</div>` +
+      (solved ? `<div class="clock-ans">${it.pl}</div>` : hint ? `<div class="math-hint">${moneyHint(it)}</div>` : '');
+  }
+
   // missing number: show what we have and the empty places up to the result; bigger numbers: count up or subtract
   function missHint({ a, b, gap }) {
     const c = a + b, known = gap === 'a' ? b : a, missing = c - known;
@@ -621,8 +653,9 @@
   const factKey = (catId, a, b) => `${catId}:${a}:${b}`;
   // The clock has its own table: hours 1–12 (rows) × :00 :15 :30 :45 (columns).
   const range = (lo, hi, step = 1) => Array.from({ length: Math.floor((hi - lo) / step) + 1 }, (_, i) => lo + i * step);
-  const tableRows = cat => cat.op === 'clock' ? range(1, 12) : range(1, 10);
-  const tableCols = cat => cat.op === 'clock' ? range(0, 45, 15) : range(1, 10);
+  const tableRows = cat => cat.op === 'money' ? [] : cat.op === 'clock' ? range(1, 12) : range(1, 10);
+  const tableCols = cat => cat.op === 'money' ? [] : cat.op === 'clock' ? range(0, 45, 15) : range(1, 10);
+  const hasTable = cat => isMathCat(cat) && cat.op !== 'money';
   const inTable = (cat, a, b) => tableRows(cat).includes(a) && tableCols(cat).includes(b) && (cat.op !== '−' || b <= a);
   function tableFacts(cat) {
     const out = [];
@@ -639,6 +672,7 @@
 
   const MATH_START = ['Ile to jest? 🤔', 'Policz spokojnie 🐢', 'Nie ma pośpiechu 🙂', 'Pomyśl i wpisz wynik ✏️'];
   const MISS_START = ['Jakiej liczby brakuje? 🧩', 'Co trzeba dodać? 🤔', 'Znajdź brakujący kawałek 🧩', 'Spokojnie, pomyśl 🐢'];
+  const MONEY_START = ['Ile tu jest pieniędzy? 💰', 'Policz monety i banknoty 🪙', 'Wpisz same cyfry – „zł” i „gr” wstawią się same 🙂', 'Spokojnie, licz po kolei 🐢'];
   const CLOCK_START = ['Która godzina? 🕐', 'Popatrz na wskazówki 👀', 'Krótka wskazówka – godziny, długa – minuty 🐢', 'Dwukropek wstawi się sam 🙂'];
   const MATH_AGAIN = ['To zadanie już znasz – ostatnio z podpowiedzią. Teraz spróbuj bez niej 💪', 'Znowu to zadanie! Teraz pójdzie lepiej 🙂', 'Pamiętasz je? Spokojnie, pomyśl 🐢'];
 
@@ -655,7 +689,7 @@
     const showTr = data.settings.translation && other && other !== G.target && kind !== 'digits' && !G.item.math;
     $('#translation').textContent = showTr ? (lang === 'en' ? 'po polsku: ' : 'po angielsku: ') + other : '';
     renderWord();
-    say(G.item.math ? pick(G.item.again ? MATH_AGAIN : G.item.op === 'clock' ? CLOCK_START : G.item.op === 'miss' ? MISS_START : MATH_START)
+    say(G.item.math ? pick(G.item.again ? MATH_AGAIN : G.item.op === 'clock' ? CLOCK_START : G.item.op === 'money' ? MONEY_START : G.item.op === 'miss' ? MISS_START : MATH_START)
       : G.ordered && G.cat.orderTip ? G.cat.orderTip(G.idx)
       : kind === 'sentence' ? pick(['Całe zdanie! Spokojnie, słowo po słowie 🐢', 'Pamiętaj o spacji między słowami 👍', 'Na końcu zdania jest kropka.'])
       : pick(START_MSG));
@@ -683,12 +717,13 @@
       const s = document.createElement('span');
       let shown = up ? ch.toUpperCase() : ch;
       s.className = 'ch';
-      if (ch === ' ') { s.classList.add('space'); shown = '␣'; }
+      if (ch === ' ' && math) shown = '\u00a0';
+      else if (ch === ' ') { s.classList.add('space'); shown = '␣'; }
       if (i < G.pos) s.classList.add('done');
       else if (i === G.pos) s.classList.add('cur');
       else s.classList.add('todo');
-      if (guess && i >= G.pos && !(i === G.pos && G.errHere >= revealAt) && ch !== ' ' && ch !== '.' && !(math && ch === ':')) { s.classList.add('hiddench'); shown = '?'; }
-      if (math && ch === ':') s.classList.add('colon');
+      if (guess && i >= G.pos && !(i === G.pos && G.errHere >= revealAt) && ch !== ' ' && ch !== '.' && !(math && /\D/.test(ch))) { s.classList.add('hiddench'); shown = '?'; }
+      if (math && /\D/.test(ch)) s.classList.add('fixed');
       s.textContent = shown;
       group.appendChild(s);
       if (ch === ' ' && i < G.target.length - 1) {
@@ -815,7 +850,7 @@
     if (matches(expected, e.key)) {
       if (!math) stat(expected, true); // math mistakes are about counting, not typing, so they stay out of the letter stats
       G.pos++; G.errHere = 0;
-      if (math) while (G.target[G.pos] === ':') G.pos++; // the clock's colon fills in by itself
+      if (math) while (G.pos < G.target.length && /\D/.test(G.target[G.pos])) G.pos++; // ":", "zł", "gr" fill in by themselves
       sndOk();
       flashKey(e.code, 'good');
       renderWord();
@@ -826,6 +861,7 @@
     } else {
       if (e.key === 'Backspace') { say('Nie trzeba niczego kasować 🙂 ' + (math ? '' : hintFor(expected)), 'oops'); return; }
       if (math && G.item.op === 'clock' && /^[:.,\-]$/.test(e.key)) { say('Dwukropek nie jest potrzebny – wstawia się sam 🙂 Wpisz same cyfry.'); return; }
+      if (math && G.item.op === 'money' && e.key.length === 1 && !/\d/.test(e.key)) { say('Wpisz same cyfry – „zł” i „gr” wstawią się same 🙂'); return; }
       if (math && !/^\d$/.test(e.key)) { say('Wpisz wynik cyframi 🔢', 'oops'); return; }
       if (!math) stat(expected, false);
       G.errHere++; G.errWord++;
@@ -879,7 +915,8 @@
       // number table cell: remember how the last try went; a cell is new when it is first solved without the hint
       const { a, b } = G.item, tries = Math.min(G.errWord, MATH_HINT_AT);
       const was = mastered(G.cat, a, b);
-      data.mathFacts[factKey(G.cat.id, a, b)] = tries;
+      if (inTable(G.cat, a, b)) data.mathFacts[factKey(G.cat.id, a, b)] = tries;
+      if (G.cat.op === 'money') st.piggy = (st.piggy || 0) + a * 100 + b;
       isNew = inTable(G.cat, a, b) && tries < MATH_HINT_AT && !was;
       // the level's last 20 tasks, for "% solved without the hint"
       const rk = G.cat.id + ':' + curLevel();
@@ -895,7 +932,7 @@
     const day = new Date().toISOString().slice(0, 10);
     st.days[day] = (st.days[day] || 0) + 1;
     save();
-    G.results.push({ item: G.item, text: !math ? G.target : G.item.op === 'clock' ? G.target
+    G.results.push({ item: G.item, text: !math || G.item.op === 'clock' || G.item.op === 'money' ? G.target
       : G.item.op === 'miss' ? G.item.q.replace('?', G.target) : `${G.item.q} = ${G.target}`, perfect: G.errWord === 0 });
     if (isNew) G.newOnes.push(G.item);
     $('#game-stars').textContent = data.stars;
@@ -1000,10 +1037,10 @@
     if (!cats.find(c => c.id === albumCat)) albumCat = cats[0].id;
     tabs.innerHTML = '';
     cats.forEach(c => {
-      const [got, all] = isMathCat(c) ? tableProgress(c) : [c.items.filter(it => data.collected[itemKey(c, it)]).length, c.items.length];
+      const [got, all] = hasTable(c) ? tableProgress(c) : isMathCat(c) ? [0, 0] : [c.items.filter(it => data.collected[itemKey(c, it)]).length, c.items.length];
       const b = document.createElement('button');
       b.className = 'tab' + (c.id === albumCat ? ' on' : '');
-      b.innerHTML = `${c.icon} ${c.name} <small>${got}/${all}</small>`;
+      b.innerHTML = `${c.icon} ${c.name} <small>${c.op === 'money' ? '🐷 ' + (window.moneyText(data.stats.piggy || 0) || '0 zł') : got + '/' + all}</small>`;
       b.onclick = () => { albumCat = c.id; renderAlbum(); };
       tabs.appendChild(b);
     });
@@ -1011,11 +1048,14 @@
     grid.innerHTML = '';
     const mathCat = window.MATH_CATEGORIES.find(c => c.id === albumCat);
     grid.classList.toggle('math', !!mathCat);
-    $('#album-hint').textContent = mathCat && mathCat.op === 'clock'
+    $('#album-hint').textContent = mathCat && mathCat.op === 'money'
+      ? 'Każda policzona kwota wpada do skarbonki.'
+      : mathCat && mathCat.op === 'clock'
       ? 'Każda godzina odczytana bez podpowiedzi wpisuje się do zegara. Kliknij godzinę, żeby ją usłyszeć.'
       : mathCat
       ? 'Każde zadanie rozwiązane bez podpowiedzi wpisuje się do tabliczki. Kliknij liczbę, żeby ją usłyszeć.'
       : 'Kliknij naklejkę, żeby usłyszeć słowo po polsku i po angielsku.';
+    if (mathCat && mathCat.op === 'money') { renderPiggy(grid, mathCat); return; }
     if (mathCat) { renderNumberTable(grid, mathCat); return; }
     const cat = catById(albumCat);
     cat.items.forEach(it => {
@@ -1033,6 +1073,28 @@
       };
       grid.appendChild(d);
     });
+  }
+
+  // how many tasks of each level the child solves without the hint (last 20)
+  function levelStatsHTML(cat) {
+    return '<div class="mt-levels">' + cat.levels.map(l => {
+      const r = data.stats.mathRecent[cat.id + ':' + l.id];
+      if (!r || !r.length) return `<div class="mt-level"><span>${l.icon} ${esc(l.name)}</span><small>jeszcze nie ćwiczone</small></div>`;
+      const pct = Math.round(100 * r.reduce((s, x) => s + x, 0) / r.length);
+      return `<div class="mt-level"><span>${l.icon} ${esc(l.name)}</span><span class="pbar-mini"><span style="width:${pct}%"></span></span>` +
+        `<b>${pct}%</b><small>bez podpowiedzi (ostatnie ${r.length} ${plural(r.length, 'zadanie', 'zadania', 'zadań')})</small></div>`;
+    }).join('') + '</div>';
+  }
+
+  // money has no table: a piggy bank with all the money counted so far, plus the level stats
+  function renderPiggy(box, cat) {
+    const total = data.stats.piggy || 0;
+    const zl = Math.floor(total / 100), gr = total % 100;
+    const shown = window.moneyText(total) || '0 zł';
+    box.innerHTML = `<div class="piggy"><button class="piggy-pig" title="Posłuchaj">🐷</button>` +
+      `<p class="piggy-sum">${shown}</p><p class="hint-small">Tyle pieniędzy już policzyłeś/aś!</p></div>` + levelStatsHTML(cat);
+    box.querySelector('.piggy-pig').onclick = () =>
+      speak(total ? (data.lang === 'en' ? 'In the piggy bank: ' : 'W skarbonce: ') + moneyWords(zl, gr, data.lang) : (data.lang === 'en' ? 'The piggy bank is empty.' : 'Skarbonka jest jeszcze pusta.'), data.lang);
   }
 
   // number table: rows = first number, columns = second; a cell shows the result once solved
@@ -1059,14 +1121,7 @@
     }
     h += '</table></div>';
     h += `<p class="mt-legend"><span class="c0">⭐</span> bez pomyłki <span class="c1">✓</span> z jedną pomyłką <span class="c2">💡</span> z podpowiedzią – jeszcze raz! <span class="todo">·</span> jeszcze nie</p>`;
-    // how many tasks of each level the child solves without the hint (last 20)
-    h += '<div class="mt-levels">' + cat.levels.map(l => {
-      const r = data.stats.mathRecent[cat.id + ':' + l.id];
-      if (!r || !r.length) return `<div class="mt-level"><span>${l.icon} ${esc(l.name)}</span><small>jeszcze nie ćwiczone</small></div>`;
-      const pct = Math.round(100 * r.reduce((s, x) => s + x, 0) / r.length);
-      return `<div class="mt-level"><span>${l.icon} ${esc(l.name)}</span><span class="pbar-mini"><span style="width:${pct}%"></span></span>` +
-        `<b>${pct}%</b><small>bez podpowiedzi (ostatnie ${r.length} ${plural(r.length, 'zadanie', 'zadania', 'zadań')})</small></div>`;
-    }).join('') + '</div>';
+    h += levelStatsHTML(cat);
     box.innerHTML = h;
     box.querySelector('.mtable').onclick = e => {
       const td = e.target.closest('td[data-a]');

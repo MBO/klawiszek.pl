@@ -3,7 +3,7 @@
  * Zegar: odczytywanie godziny z tarczy – dziecko wpisuje cyfry, dwukropek wstawia się sam.
  *
  * Każda kategoria:
- *   op      – działanie: '+', '−', '×', 'miss' (brakująca liczba: 3 + ? = 7) albo 'clock' (zegar)
+ *   op      – działanie: '+', '−', '×', 'miss' (brakująca liczba: 3 + ? = 7), 'clock' (zegar) albo 'money' (liczenie pieniędzy)
  *   levels  – poziomy trudności: id, nazwa, ikona, przykład pokazywany w menu,
  *             gen – funkcja losująca parę liczb [a, b] (wynik nigdy nie jest ujemny)
  *
@@ -13,6 +13,19 @@
   const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
   // draw pairs until one fits the rule
   const draw = (gen, ok) => { for (;;) { const p = gen(); if (ok(p)) return p; } };
+
+  // Polish money in grosze: coins 1 gr – 5 zł, notes 10 – 500 zł
+  const GR = [1, 2, 5, 10, 20, 50], ZL = [100, 200, 500], NOTES = [1000, 2000, 5000, 10000, 20000, 50000];
+  const sum = list => list.reduce((s, v) => s + v, 0);
+  const pickN = (list, lo, hi) => Array.from({ length: rnd(lo, hi) }, () => list[rnd(0, list.length - 1)]);
+  const grUnder100 = c => sum(c.filter(v => v < 100)) < 100;
+  const under1000 = c => sum(c) < 100000; // totals stay below 1000 zł (read aloud as words)
+  // "1 zł 11 gr", "35 zł", "17 gr"
+  const moneyText = total => {
+    const zl = Math.floor(total / 100), gr = total % 100;
+    return [zl ? `${zl} zł` : '', gr ? `${gr} gr` : ''].filter(Boolean).join(' ');
+  };
+  window.moneyText = moneyText;
 
   // sums for addition and the missing number (both numbers ≥ 1)
   const SUM_TO_10 = () => draw(() => [rnd(1, 9), rnd(1, 9)], ([a, b]) => a + b <= 10);
@@ -62,6 +75,18 @@
         { id: 4, name: 'Co 5 minut', icon: '🦅', example: '3:25', gen: () => [rnd(1, 12), 5 * rnd(0, 11)] },
       ],
     },
+    {
+      // counting money: coins and notes are shown, the child types the total; "zł" and "gr" fill in by themselves.
+      // Values are in grosze. Grosze never add up to a whole złoty, so there is nothing to carry.
+      id: 'money', name: 'Pieniądze', tableName: 'Skarbonka', icon: '💰', kind: 'math', op: 'money',
+      levels: [
+        { id: 1, name: 'Grosze', icon: '🐣', example: '5 gr + 2 gr', gen: () => draw(() => pickN(GR, 2, 4), c => sum(c) < 100) },
+        { id: 2, name: 'Złotówki', icon: '🐥', example: '2 zł + 1 zł', gen: () => pickN(ZL, 2, 5) },
+        { id: 3, name: 'Złote i grosze', icon: '🦉', example: '1 zł + 5 gr', gen: () => draw(() => [...pickN(ZL, 1, 3), ...pickN(GR, 1, 3)], grUnder100) },
+        { id: 4, name: 'Banknoty', icon: '🦁', example: '20 zł + 10 zł', gen: () => draw(() => [...pickN(NOTES, 1, 3), ...pickN(ZL, 0, 2)], under1000) },
+        { id: 5, name: 'Wszystko', icon: '🦅', example: '50 zł + 2 zł + 5 gr', gen: () => draw(() => [...pickN(NOTES, 1, 2), ...pickN(ZL, 1, 2), ...pickN(GR, 1, 3)], c => grUnder100(c) && under1000(c)) },
+      ],
+    },
   ];
 
   // the clock emoji closest to the time: 🕐–🕛 full hours, 🕜–🕧 half past
@@ -78,6 +103,18 @@
   // opts.tough(a, b) + opts.maxTough – at most that many "tough" tasks in one round.
   window.makeMathTasks = (cat, levelId, n, opts = {}) => {
     const level = cat.levels.find(l => l.id === levelId) || cat.levels[0];
+    if (cat.op === 'money') {
+      // a handful of coins/notes; the same set of coins only once per round
+      const out = [], seen = new Set();
+      for (let i = 0; out.length < n && i < n * 80; i++) {
+        const coins = level.gen(), key = coins.slice().sort((x, y) => y - x).join(',');
+        if (seen.has(key) && i < n * 60) continue;
+        seen.add(key);
+        const total = sum(coins), ans = moneyText(total);
+        out.push({ pl: ans, en: ans, math: true, op: 'money', coins, a: Math.floor(total / 100), b: total % 100, q: ans, e: '💰' });
+      }
+      return out;
+    }
     const weight = opts.weight || (() => 1), tough = opts.tough || (() => false);
     const maxTough = opts.maxTough === undefined ? n : opts.maxTough;
     // the tasks this level can give (small levels: all of them; big ones: a good sample)
