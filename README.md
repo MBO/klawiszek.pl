@@ -35,6 +35,7 @@ Na górze menu przełącznik trybu: **🔤 Litery** (pisanie słów) albo **🔢
 
 - **Cyfry:** przepisywanie pokazanej liczby (z obrazkiem do policzenia).
 - **Dodawanie** i **Odejmowanie**: do 10, do 20, do 100 – wynik nigdy nie jest ujemny. **Mnożenie:** do 5 × 5 i do 10 × 10. Zadania losują się na bieżąco i nie powtarzają w jednej rundzie.
+- **🕐 Zegar:** tarcza ze wskazówkami, dziecko wpisuje godzinę cyframi (dla 3:15 pisze „315” – dwukropek wstawia się sam). Poziomy: pełne godziny, i wpół do, kwadranse, co 5 minut. Podpowiedź: minuty dookoła tarczy (00, 05, 10…) i opis, co pokazuje krótka, a co długa wskazówka. Po rozwiązaniu żółwik mówi godzinę na dwa sposoby: „trzecia piętnaście, czyli kwadrans po trzeciej” („three fifteen, quarter past three”). W albumie: zegar 12 godzin × :00 / :15 / :30 / :45.
 - **Wynik jest ukryty** (znaki „?”) – dziecko liczy i wpisuje go cyfra po cyfrze, na klawiaturze lub klawiaturze numerycznej.
 - **Łagodne błędy:** po pierwszej pomyłce zachęta, po drugiej podpowiedź (jabłka do policzenia, grupy truskawek albo rozpisanie, np. „8 + 2 = 10, a potem jeszcze + 3”), po trzeciej żółwik pokazuje właściwą cyfrę. Klawiatura nie zdradza wyniku wcześniej.
 - Żółwik czyta zadanie na głos („3 plus 4”), a po rozwiązaniu cały wynik. Za każde zadanie gwiazdka; w panelu rodzica widać, ile zadań z każdego działania udało się bez pomyłki.

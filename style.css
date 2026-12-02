@@ -107,6 +107,22 @@ code { background: #f2f4f8; padding: 1px 5px; border-radius: 5px; }
 .eq-ans.solved { color: var(--good); border-bottom-color: var(--good); animation: pop .5s ease-out; }
 .math-hint { background: #fff; border-radius: 18px; padding: .4rem 1rem; margin-top: .4rem; box-shadow: 0 3px 0 var(--line); text-align: center; animation: pop .4s ease-out; }
 .math-hint p { margin: .2rem 0; font-size: 1.3rem; }
+/* clock */
+.clock-face { display: block; height: clamp(150px, 30vh, 270px); width: auto; }
+.clock-face .cf-rim { fill: #fff; stroke: #5a4fcf; stroke-width: 6; }
+.clock-face .cf-tick { stroke: #c8d0dc; stroke-width: 1.5; }
+.clock-face .cf-tick5 { stroke: #5a4fcf; stroke-width: 3; stroke-linecap: round; }
+.clock-face .cf-num { font: 700 19px Fredoka, sans-serif; fill: #3d3a5c; text-anchor: middle; dominant-baseline: central; }
+.clock-face .cf-mins { font: 600 11px Fredoka, sans-serif; fill: #2f80ed; text-anchor: middle; dominant-baseline: central; }
+.clock-face .cf-hour { stroke: #ff7b54; stroke-width: 9; stroke-linecap: round; }
+.clock-face .cf-minute { stroke: #2f80ed; stroke-width: 5; stroke-linecap: round; }
+.clock-face .cf-pin { fill: #3d3a5c; }
+.clock-ans { font-size: clamp(1.6rem, 5vh, 2.6rem); font-weight: 700; color: var(--good); animation: pop .5s ease-out; text-align: center; }
+.clock-ans small { display: block; font-size: .55em; font-weight: 500; color: var(--muted); }
+.clock-hint p { font-size: 1.05rem; }
+.clock-hint b { color: #2f80ed; }
+.word .ch.colon { color: var(--muted); border-color: transparent; }
+.mtable.clock td { width: 3.4em; }
 .hint-objs { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .15rem .3rem; font-size: clamp(1.4rem, 4vh, 2.2rem); max-width: 80vw; }
 .hint-objs b { margin: 0 .4rem; color: var(--muted); }
 .hint-objs .gone { opacity: .3; text-decoration: line-through; text-decoration-color: var(--bad); text-decoration-thickness: 4px; }

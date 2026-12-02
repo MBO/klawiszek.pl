@@ -498,10 +498,13 @@
   // The answer is hidden: after 2 mistakes in a task a hint appears, after 3 on one digit the digit is shown.
   const MATH_HINT_AT = 2, MATH_REVEAL_AT = 3;
   const OP_WORD = { pl: { '+': 'plus', '−': 'minus', '×': 'razy' }, en: { '+': 'plus', '−': 'minus', '×': 'times' } };
-  const mathQuestion = it => `${it.a} ${OP_WORD[data.lang][it.op]} ${it.b}`;
-  const mathSolved = it => `${mathQuestion(it)} ${data.lang === 'en' ? 'is' : 'to'} ${it.pl}`;
+  const mathQuestion = it => it.op === 'clock' ? (data.lang === 'en' ? 'What time is it?' : 'Która godzina?')
+    : `${it.a} ${OP_WORD[data.lang][it.op]} ${it.b}`;
+  const mathSolved = it => it.op === 'clock' ? clockSentence(it.a, it.b, data.lang)
+    : `${mathQuestion(it)} ${data.lang === 'en' ? 'is' : 'to'} ${it.pl}`;
   const icons = (n, o, cls) => Array.from({ length: n }, () => `<span${cls ? ` class="${cls}"` : ''}>${o}</span>`).join('');
   function mathPicture(it, solved, hint) {
+    if (it.op === 'clock') return clockPicture(it, solved, hint);
     return `<div class="equation">${it.a} ${it.op} ${it.b} = <span class="eq-ans${solved ? ' solved' : ''}">${solved ? it.pl : '?'}</span></div>` +
       (hint ? `<div class="math-hint">${mathHint(it)}</div>` : '');
   }
@@ -528,23 +531,91 @@
     if (b <= 5) return `<p>${Array.from({ length: b }, () => a).join(' + ')}</p>`;
     return `<p>${a} × 5 = ${a * 5}, a potem dodaj jeszcze ${b - 5} × ${a}</p>`;
   }
+  // ---------------------------------------------------------------- clock
+  // Analog clock: a = hour (1–12), b = minutes. The child types "315" for 3:15 – the colon fills in by itself.
+  const PL_HOUR = ['', 'pierwsza', 'druga', 'trzecia', 'czwarta', 'piąta', 'szósta', 'siódma', 'ósma', 'dziewiąta', 'dziesiąta', 'jedenasta', 'dwunasta'];
+  const PL_HOUR_GEN = ['', 'pierwszej', 'drugiej', 'trzeciej', 'czwartej', 'piątej', 'szóstej', 'siódmej', 'ósmej', 'dziewiątej', 'dziesiątej', 'jedenastej', 'dwunastej'];
+  const EN_ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+    'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  const EN_TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty'];
+  const enNumber = n => n < 20 ? EN_ONES[n] : EN_TENS[Math.floor(n / 10)] + (n % 10 ? '-' + EN_ONES[n % 10] : '');
+  const nextHour = h => h % 12 + 1;
+  // as on a digital clock: "trzecia piętnaście", "three fifteen"
+  function clockDigital(h, m, lang) {
+    if (lang === 'en') return m === 0 ? `${enNumber(h)} o'clock` : `${enNumber(h)} ${m < 10 ? 'oh ' : ''}${enNumber(m)}`;
+    return m === 0 ? `godzina ${PL_HOUR[h]}` : `${PL_HOUR[h]} ${m < 10 ? 'zero ' : ''}${plNumber(m)}`;
+  }
+  // the everyday way: "kwadrans po trzeciej", "wpół do czwartej", "quarter to four"
+  function clockSaying(h, m, lang) {
+    const n = nextHour(h);
+    if (lang === 'en') {
+      if (m === 0) return `${enNumber(h)} o'clock`;
+      if (m === 15) return `quarter past ${enNumber(h)}`;
+      if (m === 30) return `half past ${enNumber(h)}`;
+      if (m === 45) return `quarter to ${enNumber(n)}`;
+      return m < 30 ? `${enNumber(m)} past ${enNumber(h)}` : `${enNumber(60 - m)} to ${enNumber(n)}`;
+    }
+    if (m === 0) return `godzina ${PL_HOUR[h]}`;
+    if (m === 15) return `kwadrans po ${PL_HOUR_GEN[h]}`;
+    if (m === 30) return `wpół do ${PL_HOUR_GEN[n]}`;
+    if (m === 45) return `za kwadrans ${PL_HOUR[n]}`;
+    return m < 30 ? `${plNumber(m)} po ${PL_HOUR_GEN[h]}` : `za ${plNumber(60 - m)} ${PL_HOUR[n]}`;
+  }
+  function clockSentence(h, m, lang) {
+    if (lang === 'en') return m === 0 ? `It's ${clockDigital(h, m, 'en')}.` : `It's ${clockDigital(h, m, 'en')}, ${clockSaying(h, m, 'en')}.`;
+    return m === 0 ? `Jest ${clockDigital(h, m, 'pl')}.` : `Jest ${clockDigital(h, m, 'pl')}, czyli ${clockSaying(h, m, 'pl')}.`;
+  }
+  function clockSVG(h, m, hint) {
+    const pt = (deg, r) => { const a = (deg - 90) * Math.PI / 180; return [(r * Math.cos(a)).toFixed(1), (r * Math.sin(a)).toFixed(1)]; };
+    const line = (deg, r1, r2, cls) => { const [x1, y1] = pt(deg, r1), [x2, y2] = pt(deg, r2); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls}"/>`; };
+    let s = `<svg class="clock-face${hint ? ' hint' : ''}" viewBox="-125 -125 250 250" role="img" aria-label="zegar">`;
+    s += '<circle r="101" class="cf-rim"/>';
+    for (let i = 0; i < 60; i++) s += line(i * 6, i % 5 ? 92 : 85, 97, i % 5 ? 'cf-tick' : 'cf-tick5');
+    for (let n = 1; n <= 12; n++) { const [x, y] = pt(n * 30, 71); s += `<text x="${x}" y="${y}" class="cf-num">${n}</text>`; }
+    // hint: the minutes around the dial (00, 05, 10 …)
+    if (hint) for (let i = 0; i < 12; i++) { const [x, y] = pt(i * 30, 114); s += `<text x="${x}" y="${y}" class="cf-mins">${String(i * 5).padStart(2, '0')}</text>`; }
+    s += line((h % 12 + m / 60) * 30, -8, 47, 'cf-hour');
+    s += line(m * 6, -12, 80, 'cf-minute');
+    return s + '<circle r="6" class="cf-pin"/></svg>';
+  }
+  function clockHint(h, m) {
+    const hour = m === 0 ? `Krótka wskazówka (godziny) pokazuje <b>${h}</b>.`
+      : `Krótka wskazówka (godziny) minęła już <b>${h}</b> – więc godzina <b>${h}</b>.`;
+    const steps = range(5, m, 5);
+    const count = steps.length <= 4 ? steps.join(', ') : `5, 10, 15 … ${m}`;
+    const min = m === 0 ? 'Długa wskazówka (minuty) stoi na <b>12</b> – pełna godzina, czyli <b>00</b> minut.'
+      : `Długa wskazówka (minuty) stoi na <b>${m / 5}</b> – licz co 5: ${count} = <b>${m}</b> minut.`;
+    return `<p>${hour}</p><p>${min}</p>`;
+  }
+  function clockPicture(it, solved, hint) {
+    return `<div class="clock">${clockSVG(it.a, it.b, hint)}</div>` +
+      (solved ? `<div class="clock-ans">${it.pl} <small>${esc(clockSaying(it.a, it.b, data.lang))}</small></div>`
+        : hint ? `<div class="math-hint clock-hint">${clockHint(it.a, it.b)}</div>` : '');
+  }
+
   // Number tables (the math "album"): every task with both numbers 1–10 is a cell that fills in once
   // it is solved without the hint. Subtraction keeps only cells with a non-negative result.
   const factKey = (catId, a, b) => `${catId}:${a}:${b}`;
-  const inTable = (cat, a, b) => a >= 1 && a <= 10 && b >= 1 && b <= 10 && (cat.op !== '−' || b <= a);
+  // The clock has its own table: hours 1–12 (rows) × :00 :15 :30 :45 (columns).
+  const range = (lo, hi, step = 1) => Array.from({ length: Math.floor((hi - lo) / step) + 1 }, (_, i) => lo + i * step);
+  const tableRows = cat => cat.op === 'clock' ? range(1, 12) : range(1, 10);
+  const tableCols = cat => cat.op === 'clock' ? range(0, 45, 15) : range(1, 10);
+  const inTable = (cat, a, b) => tableRows(cat).includes(a) && tableCols(cat).includes(b) && (cat.op !== '−' || b <= a);
   function tableFacts(cat) {
     const out = [];
-    for (let a = 1; a <= 10; a++) for (let b = 1; b <= 10; b++) if (inTable(cat, a, b)) out.push([a, b]);
+    for (const a of tableRows(cat)) for (const b of tableCols(cat)) if (inTable(cat, a, b)) out.push([a, b]);
     return out;
   }
   const factTries = (cat, a, b) => data.mathFacts[factKey(cat.id, a, b)]; // undefined = not tried yet
   const mastered = (cat, a, b) => { const t = factTries(cat, a, b); return t !== undefined && t < MATH_HINT_AT; };
+  const newLabel = cat => cat.op === 'clock' ? 'Nowe na zegarze' : 'Nowe w tabliczce';
   const tableProgress = cat => { const f = tableFacts(cat); return [f.filter(([a, b]) => mastered(cat, a, b)).length, f.length]; };
 
   // how often a task comes up, by its cell: 0 = solved without a mistake, 1 = one mistake, 2 = needed the hint
   const GAP_WEIGHT = { 0: 1, 1: 4, 2: 8, new: 2 };
 
   const MATH_START = ['Ile to jest? 🤔', 'Policz spokojnie 🐢', 'Nie ma pośpiechu 🙂', 'Pomyśl i wpisz wynik ✏️'];
+  const CLOCK_START = ['Która godzina? 🕐', 'Popatrz na wskazówki 👀', 'Krótka wskazówka – godziny, długa – minuty 🐢', 'Dwukropek wstawi się sam 🙂'];
   const MATH_AGAIN = ['To zadanie już znasz – ostatnio z podpowiedzią. Teraz spróbuj bez niej 💪', 'Znowu to zadanie! Teraz pójdzie lepiej 🙂', 'Pamiętasz je? Spokojnie, pomyśl 🐢'];
 
   function showWord(silent) {
@@ -560,7 +631,7 @@
     const showTr = data.settings.translation && other && other !== G.target && kind !== 'digits' && !G.item.math;
     $('#translation').textContent = showTr ? (lang === 'en' ? 'po polsku: ' : 'po angielsku: ') + other : '';
     renderWord();
-    say(G.item.math ? pick(G.item.again ? MATH_AGAIN : MATH_START)
+    say(G.item.math ? pick(G.item.again ? MATH_AGAIN : G.item.op === 'clock' ? CLOCK_START : MATH_START)
       : G.ordered && G.cat.orderTip ? G.cat.orderTip(G.idx)
       : kind === 'sentence' ? pick(['Całe zdanie! Spokojnie, słowo po słowie 🐢', 'Pamiętaj o spacji między słowami 👍', 'Na końcu zdania jest kropka.'])
       : pick(START_MSG));
@@ -592,7 +663,8 @@
       if (i < G.pos) s.classList.add('done');
       else if (i === G.pos) s.classList.add('cur');
       else s.classList.add('todo');
-      if (guess && i >= G.pos && !(i === G.pos && G.errHere >= revealAt) && ch !== ' ' && ch !== '.') { s.classList.add('hiddench'); shown = '?'; }
+      if (guess && i >= G.pos && !(i === G.pos && G.errHere >= revealAt) && ch !== ' ' && ch !== '.' && !(math && ch === ':')) { s.classList.add('hiddench'); shown = '?'; }
+      if (math && ch === ':') s.classList.add('colon');
       s.textContent = shown;
       group.appendChild(s);
       if (ch === ' ' && i < G.target.length - 1) {
@@ -719,6 +791,7 @@
     if (matches(expected, e.key)) {
       if (!math) stat(expected, true); // math mistakes are about counting, not typing, so they stay out of the letter stats
       G.pos++; G.errHere = 0;
+      if (math) while (G.target[G.pos] === ':') G.pos++; // the clock's colon fills in by itself
       sndOk();
       flashKey(e.code, 'good');
       renderWord();
@@ -728,6 +801,7 @@
       updateKeyHints();
     } else {
       if (e.key === 'Backspace') { say('Nie trzeba niczego kasować 🙂 ' + (math ? '' : hintFor(expected)), 'oops'); return; }
+      if (math && G.item.op === 'clock' && /^[:.,\-]$/.test(e.key)) { say('Dwukropek nie jest potrzebny – wstawia się sam 🙂 Wpisz same cyfry.'); return; }
       if (math && !/^\d$/.test(e.key)) { say('Wpisz wynik cyframi 🔢', 'oops'); return; }
       if (!math) stat(expected, false);
       G.errHere++; G.errWord++;
@@ -797,13 +871,13 @@
     const day = new Date().toISOString().slice(0, 10);
     st.days[day] = (st.days[day] || 0) + 1;
     save();
-    G.results.push({ item: G.item, text: math ? `${G.item.q} = ${G.target}` : G.target, perfect: G.errWord === 0 });
+    G.results.push({ item: G.item, text: math ? (G.item.op === 'clock' ? G.target : `${G.item.q} = ${G.target}`) : G.target, perfect: G.errWord === 0 });
     if (isNew) G.newOnes.push(G.item);
     $('#game-stars').textContent = data.stars;
     $('#word').classList.add('celebrate');
     sndWord();
     confetti(G.errWord === 0);
-    say((isNew ? (math ? '🎁 Nowe w tabliczce! ' : '🎁 Nowa naklejka! ') : '') + pick(OK_MSG) + ' ⭐', 'yay');
+    say((isNew ? (math ? `🎁 ${newLabel(G.cat)}! ` : '🎁 Nowa naklejka! ') : '') + pick(OK_MSG) + ' ⭐', 'yay');
     // move on after the celebration AND after the voice has finished reading (so it isn't cut off)
     const step = ++G.step;
     const text = math ? mathSolved(G.item) : G.target;
@@ -859,7 +933,7 @@
         <span class="ew-pic">${r.item.color ? `<span class="mini-swatch" style="background:${r.item.color}"></span>` : (r.item.e || (r.item.n !== undefined ? r.item.n : '🔢'))}</span>
         <span>${esc(data.settings.upper && !caseMatters() ? r.text.toUpperCase() : r.text)}</span>${r.perfect ? '<span class="sparkle">✨</span>' : ''}</div>`).join('');
     $('#end-new').innerHTML = !G.newOnes.length ? ''
-      : isMathCat(G.cat) ? `<p class="new-stickers">🎁 Nowe w tabliczce: ${G.newOnes.map(i => esc(i.q)).join(', ')}</p>`
+      : isMathCat(G.cat) ? `<p class="new-stickers">🎁 ${newLabel(G.cat)}: ${G.newOnes.map(i => esc(i.q)).join(', ')}</p>`
       : `<p class="new-stickers">🎁 Nowe naklejki w albumie: ${G.newOnes.map(i => i.e || (i.color ? '🎨' : '🔢')).join(' ')}</p>`;
     sndWord();
     setTimeout(() => confetti(true), 200);
@@ -912,7 +986,9 @@
     grid.innerHTML = '';
     const mathCat = window.MATH_CATEGORIES.find(c => c.id === albumCat);
     grid.classList.toggle('math', !!mathCat);
-    $('#album-hint').textContent = mathCat
+    $('#album-hint').textContent = mathCat && mathCat.op === 'clock'
+      ? 'Każda godzina odczytana bez podpowiedzi wpisuje się do zegara. Kliknij godzinę, żeby ją usłyszeć.'
+      : mathCat
       ? 'Każde zadanie rozwiązane bez podpowiedzi wpisuje się do tabliczki. Kliknij liczbę, żeby ją usłyszeć.'
       : 'Kliknij naklejkę, żeby usłyszeć słowo po polsku i po angielsku.';
     if (mathCat) { renderNumberTable(grid, mathCat); return; }
@@ -937,19 +1013,20 @@
   // number table: rows = first number, columns = second; a cell shows the result once solved
   function renderNumberTable(box, cat) {
     const [got, all] = tableProgress(cat);
-    const RES = { '+': (a, b) => a + b, '−': (a, b) => a - b, '×': (a, b) => a * b };
+    const clock = cat.op === 'clock';
+    const RES = { '+': (a, b) => a + b, '−': (a, b) => a - b, '×': (a, b) => a * b, clock: (a, b) => `${a}:${String(b).padStart(2, '0')}` };
     let h = `<p class="mt-summary">${cat.icon} ${cat.tableName}: <b>${got}</b> z ${all} ${got === all ? '🏆' : ''}</p>`;
-    h += `<div class="mt-wrap"><table class="mtable"><tr><th class="mt-op">${cat.op}</th>`;
-    for (let b = 1; b <= 10; b++) h += `<th>${b}</th>`;
+    h += `<div class="mt-wrap"><table class="mtable${clock ? ' clock' : ''}"><tr><th class="mt-op">${clock ? '🕐' : cat.op}</th>`;
+    for (const b of tableCols(cat)) h += `<th>${clock ? ':' + String(b).padStart(2, '0') : b}</th>`;
     h += '</tr>';
-    for (let a = 1; a <= 10; a++) {
+    for (const a of tableRows(cat)) {
       h += `<tr><th>${a}</th>`;
-      for (let b = 1; b <= 10; b++) {
+      for (const b of tableCols(cat)) {
         if (!inTable(cat, a, b)) { h += '<td class="na"></td>'; continue; }
         const t = factTries(cat, a, b);
         const cls = t === undefined ? 'todo' : ['c0', 'c1', 'c2'][t];
         const shown = t === undefined ? '·' : t >= MATH_HINT_AT ? '💡' : RES[cat.op](a, b);
-        h += `<td class="${cls}" data-a="${a}" data-b="${b}" title="${a} ${cat.op} ${b}">${shown}</td>`;
+        h += `<td class="${cls}" data-a="${a}" data-b="${b}" title="${clock ? RES.clock(a, b) : `${a} ${cat.op} ${b}`}">${shown}</td>`;
       }
       h += '</tr>';
     }

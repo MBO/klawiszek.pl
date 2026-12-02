@@ -1,5 +1,6 @@
 /*
  * Liczby: zadania matematyczne generowane na bieżąco (tryb „🔢 Liczby”).
+ * Zegar: odczytywanie godziny z tarczy – dziecko wpisuje cyfry, dwukropek wstawia się sam.
  *
  * Każda kategoria:
  *   op      – działanie: '+', '−' albo '×'
@@ -37,9 +38,26 @@
         { id: 2, name: 'do 10 × 10', icon: '🦅', example: '7 × 8', gen: () => draw(() => [rnd(2, 10), rnd(2, 10)], ([a, b]) => a > 5 || b > 5) },
       ],
     },
+    {
+      // reading an analog clock: a = hour (1–12), b = minutes; the child types the digits, the colon fills in by itself
+      id: 'clock', name: 'Zegar', tableName: 'Godziny na zegarze', icon: '🕐', kind: 'math', op: 'clock',
+      levels: [
+        { id: 1, name: 'Pełne godziny', icon: '🐣', example: '3:00', gen: () => [rnd(1, 12), 0] },
+        { id: 2, name: 'I wpół do', icon: '🐥', example: '3:30', gen: () => [rnd(1, 12), 30 * rnd(0, 1)] },
+        { id: 3, name: 'Kwadranse', icon: '🦉', example: '3:15', gen: () => [rnd(1, 12), 15 * rnd(0, 3)] },
+        { id: 4, name: 'Co 5 minut', icon: '🦅', example: '3:25', gen: () => [rnd(1, 12), 5 * rnd(0, 11)] },
+      ],
+    },
   ];
 
-  const RESULT = { '+': (a, b) => a + b, '−': (a, b) => a - b, '×': (a, b) => a * b };
+  // the clock emoji closest to the time: 🕐–🕛 full hours, 🕜–🕧 half past
+  const clockEmoji = (h, m) => m < 15 ? String.fromCodePoint(0x1F550 + h - 1)
+    : m < 45 ? String.fromCodePoint(0x1F55C + h - 1) : String.fromCodePoint(0x1F550 + h % 12);
+
+  const RESULT = {
+    '+': (a, b) => a + b, '−': (a, b) => a - b, '×': (a, b) => a * b,
+    clock: (h, m) => `${h}:${String(m).padStart(2, '0')}`,
+  };
 
   // n tasks for one round, without repeating the same task (unless the level has too few).
   // opts.weight(a, b) – how much more often a task should come up (default 1 = all equal);
@@ -68,7 +86,8 @@
     for (let i = picked.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [picked[i], picked[j]] = [picked[j], picked[i]]; }
     return picked.map(({ a, b }) => {
       const ans = String(RESULT[cat.op](a, b));
-      return { pl: ans, en: ans, math: true, op: cat.op, a, b, q: `${a} ${cat.op} ${b}`, e: cat.icon };
+      const q = cat.op === 'clock' ? ans : `${a} ${cat.op} ${b}`;
+      return { pl: ans, en: ans, math: true, op: cat.op, a, b, q, e: cat.op === 'clock' ? clockEmoji(a, b) : cat.icon };
     });
   };
 })();

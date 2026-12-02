@@ -20,7 +20,7 @@ Zasady, których się trzymamy: spokojnie, bez pośpiechu i bez kar; prawdziwe s
 |---|---|---|
 | **Dyktando** – Żółwik mówi słowo, dziecko pisze je bez podglądu; nacisk na pułapki ortograficzne: ó/u, rz/ż, ch/h | Chyba najcenniejszy pomysł: dokładnie to ćwiczą dzieci 7–10 lat w szkole, a pisanie na klawiaturze jest mniej nudne niż w zeszycie | Pokazać prototyp (nawet na kartce) 1–2 nauczycielom i kilku rodzicom; sprawdzić, czy dziecko samo wraca do tego trybu |
 | **Tygodniowe listy słów ze szkoły** – nazwane zestawy, np. „Tydzień 12: ó/u” | „Własne słowa” działają, ale to jedna wspólna lista | Zapytać rodziców, czy dostają listy słówek ze szkoły |
-| **Matematyka z życia** – zegar, pieniądze (złote/grosze), zadania z treścią | Dzieci lubią „prawdziwe” zadania | Zapytać, z czym dzieci mają kłopot w szkole |
+| **Matematyka z życia** – ✅ zegar (zrobiony; dalej: godziny 13–24, „ile czasu minęło”), pieniądze (złote/grosze), zadania z treścią | Dzieci lubią „prawdziwe” zadania | Zapytać, z czym dzieci mają kłopot w szkole |
 | **Łagodne cele** – np. „3 dni w tym tygodniu” = naklejka; nigdy seria, którą można stracić | Motywacja bez presji; serie dni kłócą się ze spokojnym charakterem gry | Wypróbować na 2–3 dzieciach i obserwować, czy nie pojawia się stres albo marudzenie |
 | **Zdania dla starszych** (interpunkcja, wielkie litery) | Wydłuża wiek, dla którego gra jest ciekawa; „Zdania” są teraz krótkie | Sprawdzić, czy 9–10‑latki nudzą się pojedynczymi słowami |
 
