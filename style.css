@@ -73,6 +73,10 @@ code { background: #f2f4f8; padding: 1px 5px; border-radius: 5px; }
 .level:disabled { opacity: .4; cursor: not-allowed; }
 .level small { color: var(--muted); }
 .lv-icon { font-size: 1.5rem; font-weight: 600; }
+/* mode switch: letters / numbers */
+.mode-seg { display: flex; margin: 0 0 1rem; }
+.mode-seg button { flex: 1; font-size: 1.6rem; padding: .7rem 1rem; border-radius: 20px; font-weight: 600; }
+
 .polish-seg { margin-top: .7rem; }
 .polish-seg button { font-size: 1.05rem; }
 .polish-seg.hidden { display: none; }
@@ -97,6 +101,17 @@ code { background: #f2f4f8; padding: 1px 5px; border-radius: 5px; }
 .num-big { font-size: clamp(3rem, 10vh, 6rem); font-weight: 700; color: #ff7b54; line-height: 1; }
 .num-big + .objects { font-size: clamp(1.4rem, 3.5vh, 2.2rem); }
 .num-words { font-size: clamp(1.8rem, 6vh, 3rem); background: #fff; border-radius: 22px; padding: .5rem 1.5rem; box-shadow: 0 4px 0 var(--line); color: #5a4fcf; }
+/* math tasks */
+.equation { font-size: clamp(3rem, 11vh, 6.5rem); font-weight: 700; color: #5a4fcf; line-height: 1.1; white-space: nowrap; }
+.eq-ans { display: inline-block; min-width: 1em; color: var(--accent); border-bottom: 6px solid var(--accent); }
+.eq-ans.solved { color: var(--good); border-bottom-color: var(--good); animation: pop .5s ease-out; }
+.math-hint { background: #fff; border-radius: 18px; padding: .4rem 1rem; margin-top: .4rem; box-shadow: 0 3px 0 var(--line); text-align: center; animation: pop .4s ease-out; }
+.math-hint p { margin: .2rem 0; font-size: 1.3rem; }
+.hint-objs { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .15rem .3rem; font-size: clamp(1.4rem, 4vh, 2.2rem); max-width: 80vw; }
+.hint-objs b { margin: 0 .4rem; color: var(--muted); }
+.hint-objs .gone { opacity: .3; text-decoration: line-through; text-decoration-color: var(--bad); text-decoration-thickness: 4px; }
+.hint-groups { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; font-size: clamp(1.2rem, 3.4vh, 1.9rem); }
+.hint-groups .grp { border: 3px dashed #f1dc8f; border-radius: 14px; padding: .1rem .3rem; }
 .translation { color: var(--muted); font-size: 1.15rem; min-height: 1.5em; }
 
 .word { display: flex; gap: .15em; font-size: clamp(3rem, 11vh, 6.5rem); font-weight: 600; margin: .2em 0; flex-wrap: wrap; justify-content: center; }

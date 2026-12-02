@@ -26,8 +26,13 @@
   <div class="menu-body">
     <div class="hello" id="hello"></div>
 
+    <div class="seg mode-seg" id="mode-seg">
+      <button data-mode="words">🔤 Litery</button>
+      <button data-mode="math">🔢 Liczby</button>
+    </div>
+
     <div class="panel">
-      <h2>1. Po jakiemu piszemy?</h2>
+      <h2 id="h-lang">1. Po jakiemu piszemy?</h2>
       <div class="seg" id="lang-seg">
         <button data-lang="pl"><span class="badge">PL</span> po polsku</button>
         <button data-lang="en"><span class="badge en">EN</span> po angielsku</button>
@@ -40,7 +45,7 @@
     </div>
 
     <div class="panel">
-      <h2>3. Jakie słowa?</h2>
+      <h2 id="h-level">3. Jakie słowa?</h2>
       <div class="level-row" id="level-row"></div>
       <div class="seg polish-seg" id="polish-seg">
         <button data-polish="0">bez polskich liter</button>
@@ -50,7 +55,7 @@
 
     <div class="panel row-panel">
       <div>
-        <h2>4. Ile słów?</h2>
+        <h2 id="h-len">4. Ile słów?</h2>
         <div class="seg" id="len-seg">
           <button data-len="5">5</button><button data-len="10">10</button><button data-len="15">15</button><button data-len="20">20</button>
         </div>
@@ -206,6 +211,7 @@
 <div id="confetti"></div>
 
 <script src="words.js"></script>
+<script src="math.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

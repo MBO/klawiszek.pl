@@ -14,13 +14,14 @@
   const PROFILE_DEFAULTS = {
     name: '', avatar: '🐱', stars: 0, collected: {},
     lang: 'pl', category: 'animals', level: 1, polish: false, roundLen: 10,
+    mode: 'words', mathCategory: 'numbers', mathLevel: 1, // mode: words (letters) | math (numbers)
     settings: {
       keyboard: 'always',     // always | error | hidden
       fingerColors: true, hands: true, sound: true, speak: true,
       upper: false, translation: true, guess: false, breakMin: 20, showSpeed: false,
       requireShift: false,
     },
-    stats: { words: 0, keys: 0, errors: 0, perChar: {}, ms: 0, chars: 0, days: {} },
+    stats: { words: 0, keys: 0, errors: 0, perChar: {}, ms: 0, chars: 0, days: {}, math: {} }, // math: { add: { ok, err }, ... }
   };
   const clone = o => JSON.parse(JSON.stringify(o));
   function fillProfile(d) {
@@ -79,6 +80,19 @@
   }
   const catById = id => allCategories().find(c => c.id === id) || window.CATEGORIES[0];
   const itemKey = (cat, it) => cat.id + ':' + (it.pl || it.en);
+
+  // Two modes share one menu: letters (words) and numbers (Cyfry + math). Each remembers its own category and level.
+  const isMath = () => data.mode === 'math';
+  function modeCategories() {
+    if (isMath()) return [...window.CATEGORIES.filter(c => c.kind === 'digits'), ...window.MATH_CATEGORIES];
+    return allCategories().filter(c => c.kind !== 'digits');
+  }
+  const curCatId = () => isMath() ? data.mathCategory : data.category;
+  const curLevel = () => isMath() ? data.mathLevel : data.level;
+  const setCat = id => { if (isMath()) data.mathCategory = id; else data.category = id; };
+  const setLevel = id => { if (isMath()) data.mathLevel = id; else data.level = id; };
+  const currentCat = () => { const cats = modeCategories(); return cats.find(c => c.id === curCatId()) || cats[0]; };
+  const isMathCat = cat => cat.kind === 'math';
 
   const LEVELS = [
     { id: 1, name: 'Krótkie', icon: '🐣' },
@@ -224,17 +238,42 @@
   const sndOops = () => { tone(300, 0.12, 'triangle', 0.05); tone(250, 0.16, 'triangle', 0.04, 0.09); };
   const sndWord = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, 'sine', 0.06, i * 0.09));
 
+  // Polish voices guess the grammatical case of digits ("plus 5" -> "pięciu"), so numbers are spelled out for them
+  const PL_ONES = ['zero', 'jeden', 'dwa', 'trzy', 'cztery', 'pięć', 'sześć', 'siedem', 'osiem', 'dziewięć', 'dziesięć',
+    'jedenaście', 'dwanaście', 'trzynaście', 'czternaście', 'piętnaście', 'szesnaście', 'siedemnaście', 'osiemnaście', 'dziewiętnaście'];
+  const PL_TENS = ['', '', 'dwadzieścia', 'trzydzieści', 'czterdzieści', 'pięćdziesiąt', 'sześćdziesiąt', 'siedemdziesiąt', 'osiemdziesiąt', 'dziewięćdziesiąt'];
+  const PL_HUNDREDS = ['', 'sto', 'dwieście', 'trzysta', 'czterysta', 'pięćset', 'sześćset', 'siedemset', 'osiemset', 'dziewięćset'];
+  function plNumber(n) {
+    if (n === 1000) return 'tysiąc';
+    if (!(n >= 0 && n < 1000)) return String(n);
+    if (n < 20) return PL_ONES[n];
+    const parts = [PL_HUNDREDS[Math.floor(n / 100)]];
+    const rest = n % 100;
+    if (rest >= 20) parts.push(PL_TENS[Math.floor(rest / 10)], rest % 10 ? PL_ONES[rest % 10] : '');
+    else if (rest) parts.push(PL_ONES[rest]);
+    return parts.filter(Boolean).join(' ');
+  }
+
+  // Resolves when the voice has finished (or right away when it is off), so the game can wait for it.
   function speak(text, lang, queue) {
-    if (!data.settings.speak || !window.speechSynthesis || !text) return;
-    try {
-      if (!queue) speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = lang === 'en' ? 'en-GB' : 'pl-PL';
-      const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(lang === 'en' ? 'en' : 'pl'));
-      if (v) u.voice = v;
-      u.rate = 0.85;
-      speechSynthesis.speak(u);
-    } catch (e) { /* ignore */ }
+    if (!data.settings.speak || !window.speechSynthesis || !text) return Promise.resolve();
+    if (lang !== 'en') text = text.replace(/\d+/g, d => plNumber(+d));
+    return new Promise(resolve => {
+      // safety net: some browsers never fire onend
+      const cap = setTimeout(resolve, Math.min(12000, 2000 + text.length * 120));
+      const done = () => { clearTimeout(cap); resolve(); };
+      try {
+        if (!queue) speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang === 'en' ? 'en-GB' : 'pl-PL';
+        const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(lang === 'en' ? 'en' : 'pl'));
+        if (v) u.voice = v;
+        u.rate = 0.85;
+        u.onend = u.onerror = done;
+        speak.last = u; // keep a reference: Chrome can drop events of garbage-collected utterances
+        speechSynthesis.speak(u);
+      } catch (e) { done(); }
+    });
   }
   if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
 
@@ -262,53 +301,67 @@
     if (!store.current) return;
     $('#menu-stars').textContent = data.stars;
     $('#btn-player').innerHTML = `<span class="pl-avatar">${data.avatar}</span> ${esc(data.name)} <small>▾</small>`;
-    $('#hello').innerHTML = `Cześć, <b>${esc(data.name)}</b>! 👋 Co dziś piszemy?`;
+    const math = isMath();
+    $('#hello').innerHTML = `Cześć, <b>${esc(data.name)}</b>! 👋 ${math ? 'Co dziś liczymy?' : 'Co dziś piszemy?'}`;
+    $$('#mode-seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === (math ? 'math' : 'words')));
+    $('#h-lang').textContent = math ? '1. Po jakiemu czytamy?' : '1. Po jakiemu piszemy?';
+    $('#h-level').textContent = math ? '3. Jak trudne?' : '3. Jakie słowa?';
+    $('#h-len').textContent = math ? '4. Ile zadań?' : '4. Ile słów?';
     $$('#lang-seg button').forEach(b => b.classList.toggle('on', b.dataset.lang === data.lang));
     $$('#len-seg button').forEach(b => b.classList.toggle('on', +b.dataset.len === data.roundLen));
 
+    // categories of this mode that have something to type in this language
+    const cats = modeCategories().filter(c => isMathCat(c) || c.items.some(it => it[data.lang]));
     // fall back to the first category when the saved one is gone (e.g. the removed "Rozgrzewka") or empty in this language
-    if (!allCategories().some(c => c.id === data.category && c.items.some(it => it[data.lang]))) data.category = window.CATEGORIES[0].id;
+    if (!cats.some(c => c.id === curCatId())) setCat(cats[0].id);
     const grid = $('#cat-grid');
     grid.innerHTML = '';
-    allCategories().forEach(cat => {
-      const items = cat.items.filter(it => it[data.lang]);
-      if (!items.length) return;
-      const got = items.filter(it => data.collected[itemKey(cat, it)]).length;
+    cats.forEach(cat => {
       const b = document.createElement('button');
-      b.className = 'cat' + (cat.id === data.category ? ' on' : '');
-      const showProg = cat.kind !== 'sentence';
+      b.className = 'cat' + (cat.id === curCatId() ? ' on' : '');
+      let prog = '';
+      if (!isMathCat(cat) && cat.kind !== 'sentence') {
+        const items = cat.items.filter(it => it[data.lang]);
+        const got = items.filter(it => data.collected[itemKey(cat, it)]).length;
+        prog = `<span class="cat-prog"><span style="width:${Math.round(100 * got / items.length)}%"></span></span>`;
+      }
       b.innerHTML = `<span class="cat-icon">${cat.icon}</span><span class="cat-name">${cat.name}</span>` +
-        (cat.desc ? `<span class="cat-desc">${cat.desc}</span>` : '') +
-        (showProg ? `<span class="cat-prog"><span style="width:${Math.round(100 * got / items.length)}%"></span></span>` : '');
-      b.onclick = () => { data.category = cat.id; save(); renderMenu(); };
+        (cat.desc ? `<span class="cat-desc">${cat.desc}</span>` : '') + prog;
+      b.onclick = () => { setCat(cat.id); save(); renderMenu(); };
       grid.appendChild(b);
     });
 
-    const cat = catById(data.category);
+    const cat = currentCat();
     const row = $('#level-row');
     row.innerHTML = '';
     let firstAvail = null;
-    LEVELS.forEach(l => {
+    (cat.levels || LEVELS).forEach(l => {
       if (l.ordered && !cat.order) return;
-      const n = pool(cat, l.id, data.lang, data.polish).length;
+      const n = isMathCat(cat) ? Infinity : pool(cat, l.id, data.lang, data.polish).length;
       if (n && !firstAvail) firstAvail = l.id;
       const b = document.createElement('button');
-      b.className = 'level' + (l.id === data.level ? ' on' : '');
+      b.className = 'level' + (l.id === curLevel() ? ' on' : '');
       b.disabled = n === 0;
-      const unit = cat.kind === 'sentence' ? plural(n, 'zdanie', 'zdania', 'zdań') : plural(n, 'słowo', 'słowa', 'słów');
+      let small;
+      if (isMathCat(cat)) small = 'np. ' + esc(l.example);
+      else {
+        const unit = cat.kind === 'sentence' ? plural(n, 'zdanie', 'zdania', 'zdań') : plural(n, 'słowo', 'słowa', 'słów');
+        small = `${n} ${unit}${l.ordered ? ', cała lista' : ''}`;
+      }
       const name = l.ordered ? cat.orderName || 'Po kolei' : l.name, icon = l.ordered ? cat.orderIcon || '🔢' : l.icon;
-      b.innerHTML = `<span class="lv-icon">${icon}</span><span>${name}</span><small>${n} ${unit}${l.ordered ? ', cała lista' : ''}</small>`;
-      b.onclick = () => { data.level = l.id; save(); renderMenu(); };
+      b.innerHTML = `<span class="lv-icon">${icon}</span><span>${name}</span><small>${small}</small>`;
+      b.onclick = () => { setLevel(l.id); save(); renderMenu(); };
       row.appendChild(b);
     });
-    // Polish letters switch: English words have none, so it is only shown in PL
-    $('#polish-seg').classList.toggle('hidden', data.lang !== 'pl');
+    // Polish letters switch: English words and numbers have none, so it is only shown for Polish words
+    $('#polish-seg').classList.toggle('hidden', data.lang !== 'pl' || math);
     $$('#polish-seg button').forEach(b => b.classList.toggle('on', (b.dataset.polish === '1') === !!data.polish));
-    const playable = pool(cat, data.level, data.lang, data.polish).length > 0;
+    const playable = isMathCat(cat) ? cat.levels.some(l => l.id === curLevel()) : pool(cat, curLevel(), data.lang, data.polish).length > 0;
     $('#btn-start').disabled = !playable && !firstAvail;
-    if (!playable && firstAvail) { data.level = firstAvail; save(); renderMenu(); }
+    if (!playable && firstAvail) { setLevel(firstAvail); save(); renderMenu(); }
   }
 
+  $('#mode-seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; data.mode = b.dataset.mode; save(); renderMenu(); };
   $('#lang-seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; data.lang = b.dataset.lang; save(); renderMenu(); };
   $('#polish-seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; data.polish = b.dataset.polish === '1'; save(); renderMenu(); };
   $('#len-seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; data.roundLen = +b.dataset.len; save(); renderMenu(); };
@@ -322,32 +375,34 @@
   const G = {
     cat: null, words: [], idx: 0, item: null, target: '', pos: 0,
     errHere: 0, errWord: 0, locked: true, ready: false, wordStart: 0,
-    results: [], newOnes: [], lastBreak: Date.now(), lastTyped: 0, breakOpen: false, nextTimer: 0, ordered: false,
+    results: [], newOnes: [], lastBreak: Date.now(), lastTyped: 0, breakOpen: false, step: 0, ordered: false,
   };
 
   function startRound() {
-    G.cat = catById(data.category);
-    G.ordered = data.level === ORDERED && !!G.cat.order;
-    if (G.ordered) {
+    G.cat = currentCat();
+    G.ordered = curLevel() === ORDERED && !!G.cat.order;
+    if (isMathCat(G.cat)) {
+      G.words = window.makeMathTasks(G.cat, curLevel(), data.roundLen);
+    } else if (G.ordered) {
       // the whole list, in its order (round length is ignored)
       G.words = pool(G.cat, ORDERED, data.lang, true);
-      buildKeyboard(data.lang === 'pl');
-      beginGame();
-      return;
+    } else {
+      const p = shuffle(pool(G.cat, curLevel(), data.lang, data.polish).slice());
+      // new (not yet collected) words first, so the album keeps growing
+      p.sort((a, b) => (!!data.collected[itemKey(G.cat, a)]) - (!!data.collected[itemKey(G.cat, b)]));
+      const words = [];
+      while (words.length < data.roundLen && p.length) words.push(...p.slice(0, data.roundLen - words.length));
+      G.words = shuffle(words);
     }
-    const p = shuffle(pool(G.cat, data.level, data.lang, data.polish).slice());
-    // new (not yet collected) words first, so the album keeps growing
-    p.sort((a, b) => (!!data.collected[itemKey(G.cat, a)]) - (!!data.collected[itemKey(G.cat, b)]));
-    const words = [];
-    while (words.length < data.roundLen && p.length) words.push(...p.slice(0, data.roundLen - words.length));
-    G.words = shuffle(words);
-    buildKeyboard(data.lang === 'pl');
+    if (!G.words.length) return; // nothing to play (the start button is disabled then, but Enter still lands here)
+    buildKeyboard(data.lang === 'pl' && !isMath());
     beginGame();
   }
 
   function beginGame() {
     G.idx = 0; G.results = []; G.newOnes = [];
-    $('#ready-cat').textContent = G.cat.icon + ' ' + G.cat.name;
+    const lvl = isMathCat(G.cat) && G.cat.levels.find(l => l.id === curLevel());
+    $('#ready-cat').textContent = G.cat.icon + ' ' + G.cat.name + (lvl ? ' ' + lvl.name : '');
     buildHands(); applyVisibility();
     show('game');
     renderProgress();
@@ -386,20 +441,57 @@
     return `<div class="objects n${n}">${Array.from({ length: n }, () => `<span>${o}</span>`).join('')}</div>`;
   }
 
+  // ---------------------------------------------------------------- math tasks
+  // The answer is hidden: after 2 mistakes in a task a hint appears, after 3 on one digit the digit is shown.
+  const MATH_HINT_AT = 2, MATH_REVEAL_AT = 3;
+  const OP_WORD = { pl: { '+': 'plus', '−': 'minus', '×': 'razy' }, en: { '+': 'plus', '−': 'minus', '×': 'times' } };
+  const mathQuestion = it => `${it.a} ${OP_WORD[data.lang][it.op]} ${it.b}`;
+  const mathSolved = it => `${mathQuestion(it)} ${data.lang === 'en' ? 'is' : 'to'} ${it.pl}`;
+  const icons = (n, o, cls) => Array.from({ length: n }, () => `<span${cls ? ` class="${cls}"` : ''}>${o}</span>`).join('');
+  function mathPicture(it, solved, hint) {
+    return `<div class="equation">${it.a} ${it.op} ${it.b} = <span class="eq-ans${solved ? ' solved' : ''}">${solved ? it.pl : '?'}</span></div>` +
+      (hint ? `<div class="math-hint">${mathHint(it)}</div>` : '');
+  }
+  function mathHint({ a, b, op }) {
+    if (op === '+') {
+      if (a + b <= 10) return `<div class="hint-objs">${icons(a, '🍎')}<b>+</b>${icons(b, '🍏')}</div><p>Policz wszystkie jabłka 🙂</p>`;
+      const toTen = 10 - (a % 10);
+      if (a + b <= 20 && a < 10 && b > toTen) return `<p>${a} + ${toTen} = 10, a potem jeszcze + ${b - toTen}</p>`;
+      const tens = b - (b % 10), ones = b % 10;
+      if (tens && ones) return `<p>${a} + ${tens} = ${a + tens}, a potem jeszcze + ${ones}</p>`;
+      return `<p>Najpierw dziesiątki, potem jedności 🙂</p>`;
+    }
+    if (op === '−') {
+      if (a <= 10) return `<div class="hint-objs">${icons(a - b, '🍎')}${icons(b, '🍎', 'gone')}</div><p>Ile jabłek zostało?</p>`;
+      const ones = a % 10;
+      if (b < 10 && ones && b > ones) return `<p>${a} − ${ones} = ${a - ones}, a potem jeszcze − ${b - ones}</p>`;
+      const tens = b - (b % 10), bOnes = b % 10;
+      if (tens && bOnes) return `<p>${a} − ${tens} = ${a - tens}, a potem jeszcze − ${bOnes}</p>`;
+      return `<p>Policz w tył od ${a} 🙂</p>`;
+    }
+    // ×: a groups of b
+    if (a <= 5 && b <= 5) return `<div class="hint-groups">${Array.from({ length: a }, () => `<span class="grp">${icons(b, '🍓')}</span>`).join('')}</div><p>${a} ${a === 1 ? 'grupa' : a < 5 ? 'grupy' : 'grup'} po ${b} 🍓</p>`;
+    if (a <= 5) return `<p>${Array.from({ length: a }, () => b).join(' + ')}</p>`;
+    if (b <= 5) return `<p>${Array.from({ length: b }, () => a).join(' + ')}</p>`;
+    return `<p>${a} × 5 = ${a * 5}, a potem dodaj jeszcze ${b - 5} × ${a}</p>`;
+  }
+  const MATH_START = ['Ile to jest? 🤔', 'Policz spokojnie 🐢', 'Nie ma pośpiechu 🙂', 'Pomyśl i wpisz wynik ✏️'];
+
   function showWord(silent) {
     const lang = data.lang;
     G.item = G.words[G.idx];
     G.target = G.item[lang];
     G.pos = 0; G.errHere = 0; G.errWord = 0; G.wordStart = 0;
     const pic = $('#picture');
-    pic.innerHTML = pictureHTML(G.item, lang);
+    pic.innerHTML = G.item.math ? mathPicture(G.item, false, false) : pictureHTML(G.item, lang);
     pic.classList.remove('pop'); void pic.offsetWidth; pic.classList.add('pop');
     const other = lang === 'en' ? G.item.pl : G.item.en;
     const kind = G.cat.kind;
-    const showTr = data.settings.translation && other && other !== G.target && kind !== 'digits';
+    const showTr = data.settings.translation && other && other !== G.target && kind !== 'digits' && !G.item.math;
     $('#translation').textContent = showTr ? (lang === 'en' ? 'po polsku: ' : 'po angielsku: ') + other : '';
     renderWord();
-    say(G.ordered && G.cat.orderTip ? G.cat.orderTip(G.idx)
+    say(G.item.math ? pick(MATH_START)
+      : G.ordered && G.cat.orderTip ? G.cat.orderTip(G.idx)
       : kind === 'sentence' ? pick(['Całe zdanie! Spokojnie, słowo po słowie 🐢', 'Pamiętaj o spacji między słowami 👍', 'Na końcu zdania jest kropka.'])
       : pick(START_MSG));
     updateKeyHints();
@@ -409,12 +501,14 @@
   const OK_MSG = ['Brawo!', 'Super!', 'Pięknie!', 'Świetnie!', 'Ekstra!', 'Tak trzymaj!', 'Wspaniale!', 'Mistrzowsko!'];
   function speakCurrent() {
     if (!G.item) return;
-    speak(G.target, data.lang);
+    speak(G.item.math ? mathQuestion(G.item) : G.target, data.lang);
   }
 
   function renderWord() {
     const up = data.settings.upper && !caseMatters(); // when Shift is required, show real capitals
-    const guess = data.settings.guess;
+    const math = !!G.item.math;
+    const guess = data.settings.guess || math;
+    const revealAt = math ? MATH_REVEAL_AT : 1; // a hidden character is shown after this many mistakes on it
     const w = $('#word');
     w.innerHTML = '';
     let group = document.createElement('span');
@@ -428,7 +522,7 @@
       if (i < G.pos) s.classList.add('done');
       else if (i === G.pos) s.classList.add('cur');
       else s.classList.add('todo');
-      if (guess && i >= G.pos && !(i === G.pos && G.errHere > 0) && ch !== ' ' && ch !== '.') { s.classList.add('hiddench'); shown = '?'; }
+      if (guess && i >= G.pos && !(i === G.pos && G.errHere >= revealAt) && ch !== ' ' && ch !== '.') { s.classList.add('hiddench'); shown = '?'; }
       s.textContent = shown;
       group.appendChild(s);
       if (ch === ' ' && i < G.target.length - 1) {
@@ -450,6 +544,11 @@
     clearKeyHints();
     const s = data.settings;
     if (G.pos >= G.target.length) return;
+    if (G.item.math && G.errHere < MATH_REVEAL_AT) {
+      // don't give the answer away: no key or finger hints until the digit is revealed
+      $('#keyboard').classList.toggle('hidden', s.keyboard === 'hidden');
+      return;
+    }
     const showKb = s.keyboard === 'always' || (s.keyboard !== 'hidden' && G.errHere > 0) || G.errHere >= 3;
     const kf = keyFor(G.target[G.pos]);
     if (!kf) return;
@@ -546,8 +645,9 @@
     const expected = G.target[G.pos];
     G.lastTyped = Date.now();
     if (!G.wordStart) G.wordStart = performance.now();
+    const math = !!G.item.math;
     if (matches(expected, e.key)) {
-      stat(expected, true);
+      if (!math) stat(expected, true); // math mistakes are about counting, not typing, so they stay out of the letter stats
       G.pos++; G.errHere = 0;
       sndOk();
       flashKey(e.code, 'good');
@@ -557,13 +657,23 @@
       else if ($('#bubble').classList.contains('oops')) say(pick(['Jest! 🙂', 'Udało się!', 'Właśnie tak!']));
       updateKeyHints();
     } else {
-      if (e.key === 'Backspace') { say('Nie trzeba niczego kasować 🙂 ' + hintFor(expected), 'oops'); return; }
-      stat(expected, false);
+      if (e.key === 'Backspace') { say('Nie trzeba niczego kasować 🙂 ' + (math ? '' : hintFor(expected)), 'oops'); return; }
+      if (math && !/^\d$/.test(e.key)) { say('Wpisz wynik cyframi 🔢', 'oops'); return; }
+      if (!math) stat(expected, false);
       G.errHere++; G.errWord++;
       sndOops();
       flashKey(e.code, 'bad');
       renderWord();
       const w = $('#word .ch.cur'); if (w) w.classList.add('shake');
+      if (math) {
+        if (G.errHere >= MATH_REVEAL_AT) say('Pomogę ci! ' + hintFor(expected), 'oops');
+        else if (G.errWord >= MATH_HINT_AT) {
+          if (G.errWord === MATH_HINT_AT) $('#picture').innerHTML = mathPicture(G.item, false, true);
+          say(pick(['Popatrz na podpowiedź 👀', 'Spokojnie, podpowiedź jest nad wynikiem 🐢']), 'oops');
+        } else say(pick(['Nic nie szkodzi! Policz jeszcze raz 🙂', 'Spróbuj jeszcze raz 🐢', 'Spokojnie, pomyśl jeszcze chwilkę 🤔']), 'oops');
+        updateKeyHints();
+        return;
+      }
       const hint = hintFor(expected, e.key);
       const lead = G.errHere >= 3 ? 'Pomogę ci! ' : hint.startsWith('Prawie') ? '' : pick(['Nic nie szkodzi! ', 'Spróbuj jeszcze raz. ', 'Spokojnie 🐢 ', '']);
       say(lead + hint, 'oops');
@@ -587,28 +697,39 @@
   function wordDone() {
     G.locked = true;
     clearKeyHints();
+    const math = !!G.item.math;
     const key = itemKey(G.cat, G.item);
-    const albumItem = G.cat.kind !== 'sentence';
+    const albumItem = !math && G.cat.kind !== 'sentence';
     const isNew = albumItem && !data.collected[key];
     if (albumItem) data.collected[key] = true;
     data.stars++;
     const st = data.stats;
-    st.words++;
-    st.chars += G.target.length;
-    st.ms += Math.min(performance.now() - G.wordStart, 120000);
+    if (math) {
+      // per operation: solved with no mistakes (ok) or with some (err); typing speed stays about words only
+      const m = st.math[G.cat.id] = st.math[G.cat.id] || { ok: 0, err: 0 };
+      if (G.errWord === 0) m.ok++; else m.err++;
+      $('#picture').innerHTML = mathPicture(G.item, true, G.errWord >= MATH_HINT_AT);
+    } else {
+      st.words++;
+      st.chars += G.target.length;
+      st.ms += Math.min(performance.now() - G.wordStart, 120000);
+    }
     const day = new Date().toISOString().slice(0, 10);
     st.days[day] = (st.days[day] || 0) + 1;
     save();
-    G.results.push({ item: G.item, text: G.target, perfect: G.errWord === 0 });
+    G.results.push({ item: G.item, text: math ? `${G.item.q} = ${G.target}` : G.target, perfect: G.errWord === 0 });
     if (isNew) G.newOnes.push(G.item);
     $('#game-stars').textContent = data.stars;
     $('#word').classList.add('celebrate');
     sndWord();
     confetti(G.errWord === 0);
     say((isNew ? '🎁 Nowa naklejka! ' : '') + pick(OK_MSG) + ' ⭐', 'yay');
-    if (data.settings.speak) setTimeout(() => speak(G.target, data.lang), 150);
-    G.nextTimer = setTimeout(() => {
-      G.nextTimer = 0;
+    // move on after the celebration AND after the voice has finished reading (so it isn't cut off)
+    const step = ++G.step;
+    const text = math ? mathSolved(G.item) : G.target;
+    const spoken = data.settings.speak ? wait(150).then(() => speak(text, data.lang)).then(() => wait(300)) : Promise.resolve();
+    Promise.all([wait(G.target.length > 16 ? 1900 : 1500), spoken]).then(() => {
+      if (step !== G.step) return; // the game was left meanwhile
       $('#word').classList.remove('celebrate');
       G.idx++;
       renderProgress();
@@ -616,8 +737,9 @@
       if (data.settings.breakMin && Date.now() - G.lastBreak > data.settings.breakMin * 60000) { openBreak(); return; }
       showWord(false);
       G.locked = false;
-    }, G.target.length > 16 ? 1900 : 1500);
+    });
   }
+  const wait = ms => new Promise(r => setTimeout(r, ms));
 
   function openBreak() { G.breakOpen = true; $('#ov-break').classList.add('show'); speak('Czas na małą przerwę!', 'pl'); }
   function closeBreak() {
@@ -630,7 +752,7 @@
   function quitGame() {
     G.locked = true; G.ready = false;
     // cancel the pending "next word" step, otherwise it would still fire after leaving the game
-    if (G.nextTimer) { clearTimeout(G.nextTimer); G.nextTimer = 0; }
+    G.step++;
     $('#word').classList.remove('celebrate');
     G.breakOpen = false;
     $('#ov-ready').classList.remove('show');
@@ -647,8 +769,11 @@
     const n = G.results.length;
     const name = data.name ? ', ' + data.name : '';
     $('#end-title').textContent = pick(['Brawo', 'Super', 'Wspaniale', 'Świetna robota']) + name + '!';
-    const unit = G.cat.kind === 'sentence' ? plural(n, 'zdanie', 'zdania', 'zdań') : plural(n, 'słowo', 'słowa', 'słów');
-    $('#end-sub').innerHTML = `Napisałeś/aś <b>${n}</b> ${unit} i zdobyłeś/aś <b>${n}</b> ⭐`;
+    if (isMathCat(G.cat)) $('#end-sub').innerHTML = `Rozwiązałeś/aś <b>${n}</b> ${plural(n, 'zadanie', 'zadania', 'zadań')} i zdobyłeś/aś <b>${n}</b> ⭐`;
+    else {
+      const unit = G.cat.kind === 'sentence' ? plural(n, 'zdanie', 'zdania', 'zdań') : plural(n, 'słowo', 'słowa', 'słów');
+      $('#end-sub').innerHTML = `Napisałeś/aś <b>${n}</b> ${unit} i zdobyłeś/aś <b>${n}</b> ⭐`;
+    }
     $('#end-words').innerHTML = G.results.map(r =>
       `<div class="end-word ${r.perfect ? 'perfect' : ''}" title="${r.perfect ? 'Bez ani jednej pomyłki!' : ''}">
         <span class="ew-pic">${r.item.color ? `<span class="mini-swatch" style="background:${r.item.color}"></span>` : (r.item.e || (r.item.n !== undefined ? r.item.n : '🔢'))}</span>
@@ -878,6 +1003,10 @@
     const got = albumCats.reduce((n, c) => n + c.items.filter(it => data.collected[itemKey(c, it)]).length, 0);
     const days = Object.keys(st.days).length;
     const cpm = st.ms ? Math.round(st.chars / (st.ms / 60000)) : 0;
+    const mathLines = window.MATH_CATEGORIES.filter(c => st.math[c.id]).map(c => {
+      const m = st.math[c.id];
+      return `${c.icon} ${c.name}: <b>${m.ok}</b>/${m.ok + m.err}`;
+    });
     $('#stats').innerHTML = `
       <div class="stat-grid">
         <div><b>${st.words}</b><span>napisanych słów</span></div>
@@ -886,7 +1015,8 @@
         <div><b>${days}</b><span>${plural(days, 'dzień', 'dni', 'dni')} ćwiczeń</span></div>
         ${data.settings.showSpeed ? `<div><b>${cpm}</b><span>znaków na minutę (średnio)</span></div>` : ''}
       </div>
-      <p><b>Litery do poćwiczenia:</b> ${hard.length ? hard.map(([c, r]) => `<span class="kbd small">${c === ' ' ? '␣' : esc(c)}</span> <small>${Math.round(r * 100)}% błędów</small>`).join(' &nbsp; ') : 'brak – świetnie! 🎉'}</p>`;
+      <p><b>Litery do poćwiczenia:</b> ${hard.length ? hard.map(([c, r]) => `<span class="kbd small">${c === ' ' ? '␣' : esc(c)}</span> <small>${Math.round(r * 100)}% błędów</small>`).join(' &nbsp; ') : 'brak – świetnie! 🎉'}</p>
+      ${mathLines.length ? `<p><b>Liczby (zadania bez pomyłki):</b> ${mathLines.join(' &nbsp; ')}</p>` : ''}`;
   }
   $('#btn-save-custom').onclick = () => {
     store.custom = $('#custom-words').value;

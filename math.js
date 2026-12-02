@@ -1,0 +1,58 @@
+/*
+ * Liczby: zadania matematyczne generowane na bieżąco (tryb „🔢 Liczby”).
+ *
+ * Każda kategoria:
+ *   op      – działanie: '+', '−' albo '×'
+ *   levels  – poziomy trudności: id, nazwa, ikona, przykład pokazywany w menu,
+ *             gen – funkcja losująca parę liczb [a, b] (wynik nigdy nie jest ujemny)
+ *
+ * Zadanie to zwykłe „słowo” do napisania: pl/en = wynik, więc gra pisze go cyfra po cyfrze.
+ */
+(() => {
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  // draw pairs until one fits the rule
+  const draw = (gen, ok) => { for (;;) { const p = gen(); if (ok(p)) return p; } };
+
+  window.MATH_CATEGORIES = [
+    {
+      id: 'add', name: 'Dodawanie', icon: '➕', kind: 'math', op: '+',
+      levels: [
+        { id: 1, name: 'do 10', icon: '🐣', example: '3 + 4', gen: () => draw(() => [rnd(1, 9), rnd(1, 9)], ([a, b]) => a + b <= 10) },
+        { id: 2, name: 'do 20', icon: '🐥', example: '8 + 5', gen: () => draw(() => [rnd(1, 19), rnd(1, 19)], ([a, b]) => a + b > 10 && a + b <= 20) },
+        { id: 3, name: 'do 100', icon: '🦅', example: '34 + 25', gen: () => draw(() => [rnd(2, 98), rnd(2, 98)], ([a, b]) => a + b > 20 && a + b <= 100) },
+      ],
+    },
+    {
+      id: 'sub', name: 'Odejmowanie', icon: '➖', kind: 'math', op: '−',
+      levels: [
+        { id: 1, name: 'do 10', icon: '🐣', example: '9 − 4', gen: () => { const a = rnd(2, 10); return [a, rnd(1, a)]; } },
+        { id: 2, name: 'do 20', icon: '🐥', example: '15 − 7', gen: () => { const a = rnd(11, 20); return [a, rnd(2, a)]; } },
+        { id: 3, name: 'do 100', icon: '🦅', example: '63 − 28', gen: () => { const a = rnd(21, 100); return [a, rnd(2, a)]; } },
+      ],
+    },
+    {
+      id: 'mul', name: 'Mnożenie', icon: '✖️', kind: 'math', op: '×',
+      levels: [
+        { id: 1, name: 'do 5 × 5', icon: '🐣', example: '3 × 4', gen: () => [rnd(1, 5), rnd(1, 5)] },
+        { id: 2, name: 'do 10 × 10', icon: '🦅', example: '7 × 8', gen: () => draw(() => [rnd(2, 10), rnd(2, 10)], ([a, b]) => a > 5 || b > 5) },
+      ],
+    },
+  ];
+
+  const RESULT = { '+': (a, b) => a + b, '−': (a, b) => a - b, '×': (a, b) => a * b };
+
+  // n tasks for one round, without repeating the same task (unless the level has too few)
+  window.makeMathTasks = (cat, levelId, n) => {
+    const level = cat.levels.find(l => l.id === levelId) || cat.levels[0];
+    const out = [], seen = new Set();
+    for (let tries = 0; out.length < n && tries < n * 60; tries++) {
+      const [a, b] = level.gen();
+      const q = `${a} ${cat.op} ${b}`;
+      if (seen.has(q) && tries < n * 50) continue;
+      seen.add(q);
+      const ans = String(RESULT[cat.op](a, b));
+      out.push({ pl: ans, en: ans, math: true, op: cat.op, a, b, q, e: cat.icon });
+    }
+    return out;
+  };
+})();
