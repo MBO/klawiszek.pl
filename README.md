@@ -19,7 +19,7 @@ Rodzeństwo i koledzy mają własne gwiazdki, album i ustawienia. Kliknij imię 
 ### 🎮 Gra
 
 - **Jedno słowo naraz**, dużą, przyjazną czcionką, z obrazkiem (emoji) pokazującym jego znaczenie.
-- **Kategorie:** Zwierzęta, Cyfry, Liczby słowami, Jedzenie, Świat wokół, Kolory, **Zdania** (krótkie zdania) oraz **Moje słowa** (własna lista, dodawana w panelu rodzica).
+- **Kategorie:** Zwierzęta, Cyfry, Liczby słowami, Jedzenie, Świat wokół, Planety i gwiazdy, Kolory, **Zdania** (krótkie zdania) oraz **Moje słowa** (własna lista, dodawana w panelu rodzica).
 - **Poziomy** wyliczają się same: krótkie → średnie → długie słowa, osobny poziom ze słowami z polskimi literami (ą ć ę ł ń ó ś ź ż) i „wszystko”.
 - **Przełącznik PL / EN:** te same obrazki służą do nauki angielskich słówek. „Tryb zgadywania” ukrywa słowo – dziecko musi przypomnieć je sobie z obrazka.
 - **Łagodne błędy.** Nic się nie kasuje i nic nie przepada. Litera się trzęsie, klawiatura ekranowa podświetla właściwy klawisz, rysunek dłoni pokazuje, którego palca użyć, a żółwik tłumaczy to słowami. Przy polskich literach wyjaśnia, jak użyć AltGr.

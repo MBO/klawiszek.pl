@@ -101,6 +101,18 @@ window.CATEGORIES = [
     ],
   },
   {
+    // Nazwy własne (planety, Słońce, Księżyc) piszemy wielką literą, jak w szkole.
+    id: 'space', name: 'Planety i gwiazdy', icon: '🪐', tiers: [4, 6],
+    items: [
+      ['Słońce', 'Sun', '☀️'], ['Merkury', 'Mercury', '🌑'], ['Wenus', 'Venus', '🟡'], ['Ziemia', 'Earth', '🌍'],
+      ['Księżyc', 'Moon', '🌙'], ['Mars', 'Mars', '🔴'], ['Jowisz', 'Jupiter', '🟠'], ['Saturn', 'Saturn', '🪐'],
+      ['Uran', 'Uranus', '🟢'], ['Neptun', 'Neptune', '🔵'], ['Pluton', 'Pluto', '🟤'],
+      ['gwiazda', 'star', '⭐'], ['planeta', 'planet', '🌏'], ['kometa', 'comet', '☄️'], ['asteroida', 'asteroid', '🪨'],
+      ['spadająca gwiazda', 'shooting star', '🌠'], ['galaktyka', 'galaxy', '🌌'], ['Droga Mleczna', 'Milky Way', '💫'],
+      ['czarna dziura', 'black hole', '⚫'], ['Gwiazda Polarna', 'North Star', '🌟'], ['gwiazdozbiór', 'constellation', '✨'],
+    ],
+  },
+  {
     id: 'colors', name: 'Kolory', icon: '🎨', tiers: [4, 6],
     items: [
       { pl: 'czerwony', en: 'red', color: '#e53935' }, { pl: 'zielony', en: 'green', color: '#43a047' },
