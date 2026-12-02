@@ -3,11 +3,11 @@
  * version (and the copy here is refreshed); offline, the last copy is used.
  * Bump VERSION when files are added to or removed from FILES.
  */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'klawiszek-' + VERSION;
 const FILES = [
   './', 'index.html', 'zolwik.html', 'landing.css', 'style.css', 'fonts.css',
-  'fonts/fredoka-latin.woff2', 'fonts/fredoka-latin-ext.woff2',
+  'fonts/baloo2-latin.woff2', 'fonts/baloo2-latin-ext.woff2',
   'klawiszek.js', 'words.js', 'math.js', 'app.js',
   'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'manifest.webmanifest',
 ];

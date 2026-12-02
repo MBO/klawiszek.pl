@@ -85,7 +85,7 @@ dziadek;grandpa;👴
 - `words.js` – listy słów i zdań
 - `math.js` – zadania z matematyki (działania, poziomy, losowanie)
 - `ROADMAP.md` – pomysły na dalszy rozwój i jak je sprawdzić z prawdziwymi ludźmi
-- `fonts/` + `fonts.css` – czcionka Fredoka na własnym serwerze (bez Google Fonts)
+- `fonts/` + `fonts.css` – czcionka Baloo 2 na własnym serwerze (ma wszystkie polskie litery) (bez Google Fonts)
 - `sw.js`, `manifest.webmanifest`, `icon*.png`, `icon.svg`, `apple-touch-icon.png` – działanie offline i instalacja jako aplikacja
 - `CNAME` – domena klawiszek.pl dla GitHub Pages
 
@@ -97,4 +97,4 @@ Strona nie używa ciasteczek, analityki ani zewnętrznych serwerów – i tak po
 
 ## Licencja
 
-Kod i listy słów: [MIT](LICENSE). Czcionka Fredoka: [SIL Open Font License 1.1](fonts/OFL.txt).
+Kod i listy słów: [MIT](LICENSE). Czcionka Baloo 2: [SIL Open Font License 1.1](fonts/OFL.txt).

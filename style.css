@@ -8,7 +8,7 @@
   --L5: #c3a6ff; --L4: #7fd1ff; --L3: #8be09b; --L2: #ffbf69;
   --R2: #ffe066; --R3: #8be09b; --R4: #7fd1ff; --R5: #c3a6ff;
   --L1: #ffb3c7; --R1: #ffb3c7;
-  --font: 'Fredoka', 'Comic Sans MS', 'Trebuchet MS', system-ui, sans-serif;
+  --font: 'Baloo 2', 'Comic Sans MS', 'Trebuchet MS', system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -113,8 +113,8 @@ code { background: #f2f4f8; padding: 1px 5px; border-radius: 5px; }
 .clock-face .cf-rim { fill: #fff; stroke: #5a4fcf; stroke-width: 6; }
 .clock-face .cf-tick { stroke: #c8d0dc; stroke-width: 1.5; }
 .clock-face .cf-tick5 { stroke: #5a4fcf; stroke-width: 3; stroke-linecap: round; }
-.clock-face .cf-num { font: 700 19px Fredoka, sans-serif; fill: #3d3a5c; text-anchor: middle; dominant-baseline: central; }
-.clock-face .cf-mins { font: 600 11px Fredoka, sans-serif; fill: #2f80ed; text-anchor: middle; dominant-baseline: central; }
+.clock-face .cf-num { font: 700 19px 'Baloo 2', sans-serif; fill: #3d3a5c; text-anchor: middle; dominant-baseline: central; }
+.clock-face .cf-mins { font: 600 11px 'Baloo 2', sans-serif; fill: #2f80ed; text-anchor: middle; dominant-baseline: central; }
 .clock-face .cf-hour { stroke: #ff7b54; stroke-width: 9; stroke-linecap: round; }
 .clock-face .cf-minute { stroke: #2f80ed; stroke-width: 5; stroke-linecap: round; }
 .clock-face .cf-pin { fill: #3d3a5c; }

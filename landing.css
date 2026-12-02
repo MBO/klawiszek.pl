@@ -1,7 +1,7 @@
 /* Landing page of klawiszek.pl – same colours and font as the game */
 :root {
   --ink: #33415c; --muted: #7a8699; --go: #3bb273; --go-dark: #2a8f5a; --line: #e3e8f0;
-  --font: 'Fredoka', 'Comic Sans MS', 'Trebuchet MS', system-ui, sans-serif;
+  --font: 'Baloo 2', 'Comic Sans MS', 'Trebuchet MS', system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 html { background: linear-gradient(160deg, #e8f7ff, #fff6e5) fixed; }
