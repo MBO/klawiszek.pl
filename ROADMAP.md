@@ -2,14 +2,20 @@
 
 To lista pomysłów, nie obietnica. Każdy ma obok sposób, jak go **sprawdzić z prawdziwymi ludźmi, zanim trafi do gry** – dzieci, rodzice, nauczyciele. Budujemy tylko to, co się sprawdzi.
 
-Zasady, których się trzymamy: spokojnie, bez pośpiechu i bez kar; prawdziwe słowa zamiast ćwiczeń; dane dziecka zostają na komputerze.
+Zasady, których się trzymamy: spokojnie, bez pośpiechu i bez kar; prawdziwe słowa zamiast ćwiczeń; dane dziecka zostają na urządzeniu – bez analityki, ciasteczek i usług innych firm (czcionka też jest na naszym serwerze).
 
 ## Do obserwacji – już jest w grze
 
-Nowe rzeczy z trybu „🔢 Liczby”. Zanim dobudujemy kolejne, warto popatrzeć, jak dzieci z nich korzystają.
+Gra jest publicznie na **klawiszek.pl**. Zanim dobudujemy kolejne rzeczy, warto popatrzeć, jak dzieci i rodzice korzystają z tych nowych.
 
 | Co | Na co patrzeć |
 |---|---|
+| **Strona klawiszek.pl** (strona główna + gra) | Czy rodzice z linku na Facebooku / w grupie klasowej trafiają do gry? Czy notka o prywatności wystarcza? |
+| **Telefon i tablet** – klawiatura na ekranie, „przyklejany” Shift i AltGr | Czy dzieci rozumieją, że AltGr, a potem A daje „ą”? Czy na telefonie poziomo da się wygodnie grać? |
+| **✏️ Zeszyt** – swobodne pisanie, emotki, czytanie na głos; na komputerze podświetla się naciśnięty klawisz i palec | Czy dzieci wracają do zeszytu? Czy podświetlanie palca pomaga, czy rozprasza? Czy chcą zapisywać kilka kartek? |
+| **Instalacja jak aplikacja i działanie bez internetu (PWA)** | Czy rodzice instalują grę? Czy ktoś pyta „jak to znowu otworzyć?” |
+| **Kopia postępów do pliku** (eksport / import) | Czy ktoś z niej korzysta, np. przy zmianie komputera? |
+| **Czcionka Baloo 2** (wszystkie polskie litery) | Czy jest czytelna dla dzieci, które dopiero uczą się czytać? |
 | **Powtarzanie trudnych zadań** (💡 wracają częściej) | Czy dziecko rzadziej się zacina? Czy powtórki nie nudzą albo nie zniechęcają? |
 | **🧩 Brakująca liczba** | Czy forma „? + 4 = 7” nie jest za trudna na start? Czy podpowiedź z pustymi kółkami jest zrozumiała? |
 | **🕐 Zegar** | Czy podpowiedź z minutami wokół tarczy pomaga? Czy wpisywanie bez dwukropka jest naturalne? Czy w szkole używają już godzin 13–24? |
@@ -23,8 +29,6 @@ Nowe rzeczy z trybu „🔢 Liczby”. Zanim dobudujemy kolejne, warto popatrze�
 | **Żółwik proponuje kolejny poziom** – gdy ostatnie 20 zadań to 90% bez podpowiedzi: „Może spróbujesz poziomu 🐥?” | Dane już są (procenty w albumie); dziecko samo rzadko zmienia poziom, a za łatwe zadania nudzą | Sprawdzić, czy dzieci przyjmują propozycję, czy wolą zostać na łatwym |
 | **Mieszanka** – runda z zadaniami ze wszystkich działań (na poziomach, które dziecko już zna) | Powtórka bez wybierania; bliżej tego, jak wygląda sprawdzian w szkole | Zobaczyć, czy dzieci wybierają ją same, czy wolą jedno działanie |
 | **Dzielenie** (12 : 3) | Ostatnie z czterech działań; tabliczka i podpowiedzi działają tak samo | Zapytać, kiedy dzielenie jest w szkole (zwykle 2–3 klasa) |
-| **Kopia postępów do pliku** (eksport / import) | Wszystko jest w pamięci przeglądarki – wyczyszczenie jej albo inny komputer = utracony album, tabliczki i skarbonka | Zapytać rodziców: „Czy utrata albumu zmartwiłaby dziecko?” |
-| **Działanie bez internetu / instalacja jak aplikacja (PWA)** | Czcionka Fredoka ładuje się z Google Fonts – bez Wi‑Fi gra wygląda inaczej. Ikonka „jak prawdziwa aplikacja” cieszy dzieci | Sprawdzić, czy rodzice pytają „jak to znowu otworzyć?” |
 | **Widok tygodnia dla rodzica** – dni gry, słowa, % bez podpowiedzi | Statystyki już są, ale tylko jako stan „na teraz” | Zapytać, czy rodzice w ogóle zaglądają do panelu; jeśli nie – nie budować |
 
 ## Później – obiecujące, najpierw test z ludźmi
@@ -58,5 +62,5 @@ Nowe rzeczy z trybu „🔢 Liczby”. Zanim dobudujemy kolejne, warto popatrze�
 4. **Bez analityki.** Pasuje do prywatnego charakteru gry; statystyki w panelu rodzica i procenty w albumie wystarczą, by zobaczyć, czego używa się w domu.
 5. **Najmniejsza wersja najpierw** (np. „Wstaw literę” z 20 słowami z ó/u), tydzień używania, potem decyzja.
 
-**Na początek:** popatrzeć na nowe rzeczy z liczb (tabela „Do obserwacji”), dorobić kopię postępów do pliku (album, tabliczki i skarbonka są już cenne dla dziecka) i zrobić mały prototyp „Wstaw literę” jako pierwszy krok do dyktanda.
+**Na początek:** pokazać klawiszek.pl kilku znajomym rodzinom i nauczycielowi, popatrzeć na rzeczy z tabeli „Do obserwacji” (zwłaszcza telefon, tablet i Zeszyt) i zrobić mały prototyp „Wstaw literę” jako pierwszy krok do dyktanda.
 
