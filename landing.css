@@ -39,6 +39,8 @@ main { max-width: 1000px; margin: 0 auto; padding: 0 1rem 2rem; }
 .handy details { border-top: 2px solid var(--line); padding: .45rem 0; }
 .handy summary { cursor: pointer; font-weight: 600; color: var(--go-dark); }
 .handy details p { margin: .3rem 0 .2rem; }
+.handy details ul { margin: .2rem 0; padding-left: 1.2rem; }
+.handy details li { margin: .15rem 0; }
 .install {
   font: inherit; font-weight: 700; font-size: 1.1rem; color: #fff; background: var(--go); border: 0;
   border-radius: 999px; padding: .4em 1.2em; box-shadow: 0 4px 0 var(--go-dark); cursor: pointer;
