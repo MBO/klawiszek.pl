@@ -41,6 +41,12 @@ main { max-width: 1000px; margin: 0 auto; padding: 0 1rem 2rem; }
 .handy details p { margin: .3rem 0 .2rem; }
 .handy details ul { margin: .2rem 0; padding-left: 1.2rem; }
 .handy details li { margin: .15rem 0; }
+.bar-icons { list-style: none; padding-left: 0 !important; }
+.bar-icon {
+  display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
+  width: 2rem; height: 2rem; margin: 0 .2rem; border-radius: 50%; background: #eef1f6; border: 1px solid var(--line);
+}
+.bar-icon svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: #3c4043; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .install {
   font: inherit; font-weight: 700; font-size: 1.1rem; color: #fff; background: var(--go); border: 0;
   border-radius: 999px; padding: .4em 1.2em; box-shadow: 0 4px 0 var(--go-dark); cursor: pointer;
