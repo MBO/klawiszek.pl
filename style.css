@@ -236,6 +236,8 @@ body:not(.no-colors) #fg-R2 { fill: color-mix(in srgb, var(--R2) 45%, #fdebd9); 
 .kbd { display: inline-grid; place-items: center; min-width: 2.2em; height: 2.2em; padding: 0 .4em; background: #fff; border-radius: 10px; box-shadow: 0 3px 0 #b9c3d3, 0 0 0 2px #dfe6f1; font-weight: 600; }
 .kbd.small { min-width: 1.6em; height: 1.6em; font-size: .9em; margin: 0 2px; }
 .kbd.wide { padding: 0 1.2em; }
+.pl-tip { font-size: 1.1rem; line-height: 2.1; margin: .6rem auto 0; max-width: 30rem; }
+.pl-ex { white-space: nowrap; margin: 0 .5rem; }
 .press { font-size: 1.3rem; margin-top: 1rem; animation: breathe 2s ease-in-out infinite; }
 .big-emoji { font-size: 4rem; }
 .bounce { animation: jump 1.2s ease infinite; display: inline-block; }

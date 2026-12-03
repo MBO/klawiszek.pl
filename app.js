@@ -450,6 +450,7 @@
     G.idx = 0; G.results = []; G.newOnes = [];
     const lvl = isMathCat(G.cat) && G.cat.levels.find(l => l.id === curLevel());
     $('#ready-cat').textContent = G.cat.icon + ' ' + G.cat.name + (lvl ? ' ' + lvl.name : '');
+    polishTip();
     $('#screen-game').insertBefore($('.kb-area'), $('#ov-ready'));
     buildHands(); applyVisibility();
     show('game');
@@ -460,6 +461,22 @@
     latch.shift = latch.alt = false; showLatch();
     G.ready = false; G.locked = true;
     $('#ov-ready').classList.add('show');
+  }
+
+  // Round with Polish letters: a reminder on the ready card how to type them (right Alt + letter),
+  // with examples taken from this round's words.
+  const PL_KEYS = { ą: 'A', ć: 'C', ę: 'E', ł: 'L', ń: 'N', ó: 'O', ś: 'S', ź: 'X', ż: 'Z' };
+  function polishTip() {
+    const el = $('#ready-pl');
+    const found = data.lang !== 'pl' || isMathCat(G.cat) ? []
+      : Object.keys(PL_KEYS).filter(ch => G.words.some(w => String(w.pl || '').toLowerCase().includes(ch)));
+    el.hidden = !found.length;
+    if (!found.length) return;
+    const k = t => '<span class="kbd small">' + t + '</span>';
+    el.innerHTML = (TOUCH
+      ? 'W tych słowach są polskie litery. Stuknij ' + k('AltGr') + ', a potem literę:'
+      : 'W tych słowach są polskie litery. Trzymaj <b>prawy Alt</b> i naciśnij literę:')
+      + '<br>' + found.slice(0, 3).map(ch => '<span class="pl-ex">' + k('AltGr') + ' + ' + k(PL_KEYS[ch]) + ' = <b>' + ch + '</b></span>').join(' ');
   }
 
   function applyVisibility() {

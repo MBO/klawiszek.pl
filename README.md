@@ -11,7 +11,7 @@ Wejdź na **https://klawiszek.pl** i kliknij „Zagraj”. Bez reklam, bez konta
 Na własnym komputerze: otwórz `zolwik.html` w Chrome lub Edge – nie trzeba niczego instalować ani uruchamiać serwera.
 (Tryb offline i instalacja jako aplikacja działają tylko przez http(s), np. z dowolnego prostego serwera plików).
 
-W Windows ustaw układ klawiatury **Polski (programisty)**. Polskie litery pisze się wtedy prawym Altem (AltGr) + literą, dokładnie tak, jak pokazuje gra.
+Polskie litery pisze się prawym Altem (AltGr) + literą, tak jak w zwykłym polskim układzie klawiatury. Gdy w rundzie są słowa z polskimi literami, żółwik przypomina o tym przed startem.
 
 ## Co jest w środku
 
