@@ -25,7 +25,7 @@
   <h1>Żółwik Klawiszek</h1>
   <p class="lead">Spokojna nauka pisania na klawiaturze i liczenia dla dzieci 7–10 lat.</p>
   <a class="play" href="zolwik.html">Zagraj ▶</a>
-  <p class="small">Za darmo, bez reklam, bez zakładania konta.</p>
+  <p class="small">Za darmo, bez reklam, bez zakładania konta. <a href="#pod-reka">Jak mieć grę pod ręką?</a></p>
 </header>
 
 <main>
@@ -52,6 +52,51 @@
     </article>
   </section>
 
+  <section class="handy" id="pod-reka">
+    <h2>Jak mieć grę zawsze pod ręką</h2>
+    <p class="small">Dwa sposoby – wybierz jeden. Oba są za darmo i niczego nie wysyłają.</p>
+    <div class="handy-grid">
+      <article>
+        <div class="big">📲</div>
+        <h3>Zainstaluj jak aplikację</h3>
+        <p>Gra dostaje własną ikonkę na pulpicie albo na ekranie głównym, otwiera się w osobnym oknie bez paska adresu i działa także bez internetu.</p>
+        <p id="install-now" hidden><button class="install" type="button">📲 Zainstaluj teraz</button></p>
+        <p id="installed" hidden><b>Gotowe!</b> Ikonka żółwika jest już na urządzeniu.</p>
+        <details data-dev="desktop">
+          <summary>Komputer – Chrome lub Edge</summary>
+          <p>Otwórz grę i kliknij ikonkę instalacji po prawej stronie paska adresu (ekran ze strzałką). Jeśli jej nie ma, otwórz menu przeglądarki (⋮ albo …) i wybierz opcję ze słowem „Zainstaluj”.</p>
+          <p class="small">Firefox i Safari na komputerze nie zawsze to potrafią – wtedy najprościej dodać zakładkę.</p>
+        </details>
+        <details data-dev="android">
+          <summary>Telefon i tablet z Androidem</summary>
+          <p>W Chrome otwórz menu ⋮ i wybierz „Zainstaluj aplikację” albo „Dodaj do ekranu głównego”.</p>
+        </details>
+        <details data-dev="ios">
+          <summary>iPhone i iPad</summary>
+          <p>W Safari stuknij przycisk Udostępnij (kwadrat ze strzałką w górę), potem „Do ekranu początkowego” i „Dodaj”.</p>
+          <p class="small">Uwaga: na iPhonie i iPadzie gra z ekranu początkowego ma osobne postępy niż w Safari. Jeśli dziecko już grało w Safari, przenieś postępy przez plik: Panel rodzica → „Kopia postępów” → „Zapisz do pliku”, a potem wczytaj ten plik w grze na ekranie początkowym.</p>
+        </details>
+      </article>
+      <article>
+        <div class="big">⭐</div>
+        <h3>Albo dodaj zakładkę</h3>
+        <p>Gra otwiera się wtedy w zwykłej przeglądarce, jak każda strona. Najlepiej dodaj zakładkę, będąc już <a href="zolwik.html">w grze</a> – kliknięcie otworzy od razu menu żółwika.</p>
+        <details data-dev="desktop">
+          <summary>Komputer</summary>
+          <p>Naciśnij <kbd>Ctrl</kbd> + <kbd>D</kbd> (na Macu <kbd>⌘</kbd> + <kbd>D</kbd>) i zapisz zakładkę na „Pasku zakładek” – będzie zawsze widać ją pod paskiem adresu. Pasek zakładek włącza się skrótem <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd>.</p>
+        </details>
+        <details data-dev="android">
+          <summary>Telefon i tablet z Androidem</summary>
+          <p>W Chrome otwórz menu ⋮ i stuknij gwiazdkę ☆ na górze menu. Zakładki znajdziesz potem w tym samym menu.</p>
+        </details>
+        <details data-dev="ios">
+          <summary>iPhone i iPad</summary>
+          <p>W Safari stuknij przycisk Udostępnij (kwadrat ze strzałką w górę) i wybierz „Dodaj zakładkę” albo „Dodaj do ulubionych”.</p>
+        </details>
+      </article>
+    </div>
+  </section>
+
   <section class="parents" id="dla-rodzicow">
     <h2>Dla rodziców i nauczycieli</h2>
     <ul>
@@ -73,5 +118,24 @@
 </footer>
 
 <script src="klawiszek.js"></script>
+<script>
+// Open the tips for this device, and offer a one-click install where the browser allows it.
+(() => {
+  const ua = navigator.userAgent;
+  const dev = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios'
+    : /Android/.test(ua) ? 'android' : 'desktop';
+  document.querySelectorAll('details[data-dev="' + dev + '"]').forEach(d => { d.open = true; });
+  let offer = null;
+  const now = document.getElementById('install-now'), done = document.getElementById('installed');
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; now.hidden = false; });
+  now.querySelector('button').addEventListener('click', async () => {
+    if (!offer) return;
+    offer.prompt();
+    await offer.userChoice.catch(() => {});
+    offer = null; now.hidden = true;
+  });
+  window.addEventListener('appinstalled', () => { now.hidden = true; done.hidden = false; });
+})();
+</script>
 </body>
 </html>

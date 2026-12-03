@@ -28,6 +28,26 @@ main { max-width: 1000px; margin: 0 auto; padding: 0 1rem 2rem; }
 .cards p { margin: 0; }
 .big { font-size: 2.4rem; }
 .parents { margin-top: 1.5rem; }
+
+.handy { margin-top: 1.5rem; }
+.handy > h2 { margin: .2rem 0 0; font-weight: 600; text-align: center; }
+.handy > .small { text-align: center; margin: 0 0 .8rem; }
+.handy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+.handy-grid article { background: #fff; border-radius: 22px; padding: 1.2rem 1.3rem; box-shadow: 0 4px 0 var(--line); }
+.handy-grid h3 { margin: .2rem 0 .4rem; font-weight: 600; font-size: 1.35rem; }
+.handy-grid p { margin: .4rem 0; }
+.handy details { border-top: 2px solid var(--line); padding: .45rem 0; }
+.handy summary { cursor: pointer; font-weight: 600; color: var(--go-dark); }
+.handy details p { margin: .3rem 0 .2rem; }
+.install {
+  font: inherit; font-weight: 700; font-size: 1.1rem; color: #fff; background: var(--go); border: 0;
+  border-radius: 999px; padding: .4em 1.2em; box-shadow: 0 4px 0 var(--go-dark); cursor: pointer;
+}
+.install:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--go-dark); }
+kbd {
+  font: inherit; font-size: .9em; background: #f4f6fa; border: 1px solid var(--line); border-bottom-width: 3px;
+  border-radius: 6px; padding: 0 .35em;
+}
 .parents li { margin: .4rem 0; }
 
 footer { text-align: center; padding: 1rem 1rem 2.5rem; }
