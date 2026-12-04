@@ -2,8 +2,10 @@
  * Offline support for klawiszek.pl. Network first: when online the player always gets the newest
  * version (and the copy here is refreshed); offline, the last copy is used.
  * Bump VERSION when files are added to or removed from FILES.
+ * Every fetch asks the server first ('no-cache'): GitHub Pages lets the browser keep files for
+ * 10 minutes, so right after a deploy it could pair a new page with an old app.js.
  */
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CACHE = 'klawiszek-' + VERSION;
 const FILES = [
   './', 'index.html', 'zolwik.html', 'landing.css', 'style.css', 'fonts.css',
@@ -13,7 +15,7 @@ const FILES = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
@@ -24,7 +26,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(req).then(res => {
+    fetch(req, { cache: 'no-cache' }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || (req.mode === 'navigate' ? caches.match('index.html') : Response.error())))
