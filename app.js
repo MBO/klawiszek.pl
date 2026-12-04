@@ -24,6 +24,7 @@
       fingerColors: true, hands: true, sound: true, speak: true,
       upper: false, translation: true, guess: false, breakMin: 20, showSpeed: false,
       requireShift: false,
+      kbLayout: 'auto',       // auto | pc | mac – which keyboard is drawn and named in the hints
       voice: { pl: '', en: '' }, // voice name chosen by the parent; '' = automatic
     },
     stats: { words: 0, keys: 0, errors: 0, perChar: {}, ms: 0, chars: 0, days: {}, math: {}, mathRecent: {}, piggy: 0 },
@@ -122,8 +123,13 @@
     [['ShiftLeft', 'Shift', 2.3], ['KeyZ', 'Z'], ['KeyX', 'X'], ['KeyC', 'C'], ['KeyV', 'V'], ['KeyB', 'B'], ['KeyN', 'N'], ['KeyM', 'M'], ['Comma', ','], ['Period', '.'], ['Slash', '/'], ['ShiftRight', 'Shift', 2.7]],
     [['ControlLeft', 'Ctrl', 1.5], ['MetaLeft', '⊞', 1.2], ['AltLeft', 'Alt', 1.3], ['Space', 'spacja', 6.7], ['AltRight', 'AltGr', 1.8], ['ControlRight', 'Ctrl', 1.5]],
   ];
+  // Mac: fn, control, option, command around the space bar; Enter is "return"
+  const MAC_BOTTOM = [['Fn', 'fn', 1.1], ['ControlLeft', 'control', 1.4], ['AltLeft', '⌥ option', 1.5], ['MetaLeft', '⌘ cmd', 1.7], ['Space', 'spacja', 5.2], ['MetaRight', '⌘ cmd', 1.7], ['AltRight', '⌥ option', 1.5]];
+  const rowsFor = mac => mac ? [ROWS[0], ROWS[1], ROWS[2].map(k => k[0] === 'Enter' ? ['Enter', 'return', 2.2] : k), ROWS[3], MAC_BOTTOM] : ROWS;
   const FINGER = {};
   const assign = (f, codes) => codes.split(' ').forEach(c => { FINGER[c] = f; });
+  // ⌘ keys are pressed with the thumbs on a Mac; the Windows key with the little finger
+  const setLayoutFingers = mac => { FINGER.MetaLeft = mac ? 'L1' : 'L5'; FINGER.MetaRight = 'R1'; FINGER.Fn = 'L5'; };
   assign('L5', 'Backquote Digit1 Tab KeyQ CapsLock KeyA ShiftLeft KeyZ ControlLeft MetaLeft');
   assign('L4', 'Digit2 KeyW KeyS KeyX');
   assign('L3', 'Digit3 KeyE KeyD KeyC');
@@ -145,6 +151,12 @@
   // a phone or tablet without a mouse: the on-screen keyboard is the way to type
   const TOUCH = !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
   if (TOUCH) document.body.classList.add('touch');
+  // Apple devices (a Mac, an iPad – which says it is a Mac – or an iPhone) get the Mac keyboard:
+  // ⌘ and ⌥ option keys, Polish letters with the right Option. The parent panel can change it.
+  const APPLE = /Mac|iPhone|iPad|iPod/.test(navigator.platform || '') || /Macintosh|Mac OS X|iPhone|iPad|iPod/.test(navigator.userAgent || '');
+  const isMacKb = () => data.settings.kbLayout === 'mac' || (data.settings.kbLayout !== 'pc' && APPLE);
+  // the key for Polish letters, as named in the hints (name) and drawn on the keys (key)
+  const ALT = () => isMacKb() ? { name: 'prawy Option', key: '⌥ option', sym: '⌥' } : { name: 'prawy Alt', key: 'AltGr', sym: 'AltGr' };
 
   // What must be pressed to type character c?  -> { code, altgr, shift, base }
   function keyFor(c) {
@@ -166,7 +178,10 @@
     kb.classList.toggle('digits-only', !!digitsOnly);
     const alt = {}; Object.entries(DIACRITICS).forEach(([d, b]) => { alt['Key' + b.toUpperCase()] = d; });
     const showAlt = code => alt[code] && polish;
-    const rows = digitsOnly ? [ROWS[0].filter(([code]) => code.startsWith('Digit'))] : ROWS;
+    const mac = isMacKb();
+    setLayoutFingers(mac);
+    kb.classList.toggle('mac', mac);
+    const rows = digitsOnly ? [ROWS[0].filter(([code]) => code.startsWith('Digit'))] : rowsFor(mac);
     rows.forEach(row => {
       const r = document.createElement('div');
       r.className = 'kb-row';
@@ -476,11 +491,11 @@
       : Object.keys(PL_KEYS).filter(ch => G.words.some(w => String(w.pl || '').toLowerCase().includes(ch)));
     el.hidden = !found.length;
     if (!found.length) return;
-    const k = t => '<span class="kbd small">' + t + '</span>';
+    const k = t => '<span class="kbd small">' + t + '</span>', A = ALT();
     el.innerHTML = (TOUCH
-      ? 'W tych słowach są polskie litery. Stuknij ' + k('AltGr') + ', a potem literę:'
-      : 'W tych słowach są polskie litery. Trzymaj <b>prawy Alt</b> i naciśnij literę:')
-      + '<br>' + found.slice(0, 3).map(ch => '<span class="pl-ex">' + k('AltGr') + ' + ' + k(PL_KEYS[ch]) + ' = <b>' + ch + '</b></span>').join(' ');
+      ? 'W tych słowach są polskie litery. Stuknij ' + k(A.key) + ', a potem literę:'
+      : 'W tych słowach są polskie litery. Trzymaj <b>' + A.name + '</b> i naciśnij literę:')
+      + '<br>' + found.slice(0, 3).map(ch => '<span class="pl-ex">' + k(A.key) + ' + ' + k(PL_KEYS[ch]) + ' = <b>' + ch + '</b></span>').join(' ');
   }
 
   function applyVisibility() {
@@ -805,9 +820,10 @@
     const shiftSide = FINGER[kf.code][0] === 'L' ? 'prawy' : 'lewy';
     if (kf.altgr) {
       const base = kf.base.toUpperCase();
-      if (kf.shift) return `Wielkie „<b>${esc(c)}</b>”: przytrzymaj <b>Shift</b> i <b>prawy Alt</b>, potem naciśnij <b>${base}</b>.`;
+      const A = ALT();
+      if (kf.shift) return `Wielkie „<b>${esc(c)}</b>”: przytrzymaj <b>Shift</b> i <b>${A.name}</b>, potem naciśnij <b>${base}</b>.`;
       const pre = pressed && pressed.toLowerCase() === kf.base ? 'Prawie! To polska litera. ' : '';
-      return `${pre}Przytrzymaj <b>prawy Alt</b> (AltGr) kciukiem i naciśnij <b>${base}</b> – wyjdzie „<b>${esc(shown)}</b>”.`;
+      return `${pre}Przytrzymaj <b>${A.name}</b> (${A.sym}) kciukiem i naciśnij <b>${base}</b> – wyjdzie „<b>${esc(shown)}</b>”.`;
     }
     if (kf.shift && isLetter(c)) {
       const pre = pressed && pressed === c.toLowerCase() ? 'Prawie! Potrzebna wielka litera. ' : '';
@@ -822,9 +838,10 @@
     if (!kf) return `Szukamy znaku „<b>${esc(shown)}</b>”.`;
     if (kf.altgr) {
       const base = kf.base.toUpperCase();
-      if (kf.shift) return `Wielkie „<b>${esc(c)}</b>”: dotknij <b>Shift</b> i <b>AltGr</b>, a potem <b>${base}</b>.`;
+      const A = ALT();
+      if (kf.shift) return `Wielkie „<b>${esc(c)}</b>”: dotknij <b>Shift</b> i <b>${A.key}</b>, a potem <b>${base}</b>.`;
       const pre = pressed && pressed.toLowerCase() === kf.base ? 'Prawie! To polska litera. ' : '';
-      return `${pre}Dotknij <b>AltGr</b>, a potem <b>${base}</b> – wyjdzie „<b>${esc(shown)}</b>”.`;
+      return `${pre}Dotknij <b>${A.key}</b>, a potem <b>${base}</b> – wyjdzie „<b>${esc(shown)}</b>”.`;
     }
     if (kf.shift && isLetter(c)) {
       const pre = pressed && pressed === c.toLowerCase() ? 'Prawie! Potrzebna wielka litera. ' : '';
@@ -1154,7 +1171,7 @@
     if (down) {
       // AltGr on Windows also sends a left Ctrl: that one is not really pressed
       if (code === 'AltRight') unlight('ControlLeft');
-      const hold = /^(Shift|Alt|Control)/.test(code);
+      const hold = /^(Shift|Alt|Control|Meta)/.test(code);
       lit.set(code, setTimeout(() => { lit.delete(code); renderLit(); }, hold ? 5000 : 500));
     }
     renderLit();
@@ -1387,6 +1404,7 @@
     { k: 'name', label: 'Imię', type: 'text' },
     { k: 'avatar', label: 'Zwierzątko gracza', type: 'select', opts: AVATARS.map(a => [a, a]) },
     { k: 'keyboard', label: 'Klawiatura na ekranie', type: 'select', opts: [['always', 'zawsze pokazuj następny klawisz'], ['error', 'podpowiadaj tylko po błędzie'], ['hidden', 'ukryta (po 3 błędach i tak pomoże)']] },
+    { k: 'kbLayout', label: 'Układ klawiatury', type: 'select', opts: [['auto', `automatycznie (to urządzenie: ${APPLE ? 'Mac' : 'Windows / PC'})`], ['pc', 'Windows / PC (AltGr)'], ['mac', 'Mac, iPad, iPhone (⌘ i ⌥ option)']] },
     { k: 'fingerColors', label: 'Kolorowe strefy palców na klawiaturze', type: 'bool' },
     { k: 'hands', label: 'Pokazuj dłonie z podpowiedzią palca', type: 'bool' },
     { k: 'sound', label: 'Dźwięki', type: 'bool' },

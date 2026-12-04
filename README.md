@@ -11,7 +11,7 @@ Wejdź na **https://klawiszek.pl** i kliknij „Zagraj”. Bez reklam, bez konta
 Na własnym komputerze: otwórz `zolwik.html` w Chrome lub Edge – nie trzeba niczego instalować ani uruchamiać serwera.
 (Tryb offline i instalacja jako aplikacja działają tylko przez http(s), np. z dowolnego prostego serwera plików).
 
-Polskie litery pisze się prawym Altem (AltGr) + literą, tak jak w zwykłym polskim układzie klawiatury. Gdy w rundzie są słowa z polskimi literami, żółwik przypomina o tym przed startem.
+Polskie litery pisze się prawym Altem (AltGr) + literą w Windows, a prawym Option (⌥) + literą na Macu – tak jak w zwykłym polskim układzie klawiatury. Na Macu, iPadzie i iPhonie gra sama pokazuje klawiaturę Maca (⌘, ⌥ option); w panelu rodzica można to zmienić („Układ klawiatury”). Gdy w rundzie są słowa z polskimi literami, żółwik przypomina o tym przed startem.
 
 ## Co jest w środku
 
@@ -20,7 +20,7 @@ Rodzeństwo i koledzy mają własne gwiazdki, album i ustawienia. Kliknij imię 
 
 ### 📱 Telefon i tablet
 Na ekranie dotykowym klawiatura na ekranie zawsze jest widoczna i działa jak prawdziwa: dotknij klawisza, żeby go „nacisnąć”.
-**Shift i AltGr się „zatrzaskują”** – dotknij AltGr, potem A, a wyjdzie „ą” (ta sama kolejność co na prawdziwej klawiaturze).
+**Shift i AltGr (⌥ option na iPadzie i iPhonie) się „zatrzaskują”** – dotknij AltGr, potem A, a wyjdzie „ą” (ta sama kolejność co na prawdziwej klawiaturze).
 Rysunki dłoni są wtedy ukryte, a podpowiedzi mówią „dotknij” zamiast o palcach. Najwygodniej poziomo – a docelowo na komputerze z klawiaturą.
 Grę można też zainstalować jak aplikację („Dodaj do ekranu głównego”) i grać bez internetu.
 
@@ -36,7 +36,7 @@ Na górze menu przełącznik trybu: **🔤 Litery** (pisanie słów) albo **🔢
 - **Po kolei od Słońca** (w kategorii Planety i gwiazdy): Słońce i wszystkie planety Układu Słonecznego w kolejności, a żółwik mówi, która to planeta od Słońca.
 - **Po kolei od 1 do 10** (w kategorii Liczby słowami): od „jeden” do „dziesięć”, po polsku albo po angielsku. Inne kategorie mogą dostać taki poziom przez pola `order`, `orderName` i `orderTip` w `words.js`.
 - **Przełącznik PL / EN:** te same obrazki służą do nauki angielskich słówek. „Tryb zgadywania” ukrywa słowo – dziecko musi przypomnieć je sobie z obrazka.
-- **Łagodne błędy.** Nic się nie kasuje i nic nie przepada. Litera się trzęsie, klawiatura ekranowa podświetla właściwy klawisz, rysunek dłoni pokazuje, którego palca użyć, a żółwik tłumaczy to słowami. Przy polskich literach wyjaśnia, jak użyć AltGr.
+- **Łagodne błędy.** Nic się nie kasuje i nic nie przepada. Litera się trzęsie, klawiatura ekranowa podświetla właściwy klawisz, rysunek dłoni pokazuje, którego palca użyć, a żółwik tłumaczy to słowami. Przy polskich literach wyjaśnia, jak użyć AltGr (na Macu: Option).
 - **Kolorowe strefy palców** na klawiaturze oraz kreseczki na klawiszach F i J – jako pomoc dla chętnych (można je wyłączyć w panelu rodzica).
 - **Nagrody bez presji:** gwiazdka za każde słowo, konfetti, album z naklejkami, który się zapełnia (kliknij naklejkę, aby usłyszeć słowo po polsku i po angielsku), oraz ✨ za słowa napisane bez błędu.
 
@@ -58,7 +58,7 @@ Miejsce do pisania czegokolwiek, bez zadań, gwiazdek i błędów. Duże litery 
 
 ### Wspólne
 
-- **Czytanie na głos:** korzysta z polskich i angielskich głosów wbudowanych w przeglądarkę – i tylko z głosu w danym języku. Jeśli przeglądarka nie ma np. angielskiego głosu, gra nie czyta po angielsku (zamiast czytać z polskim akcentem) i mówi o tym w menu. W panelu rodzica można wybrać głos dla każdego języka (jeśli przeglądarka ma ich kilka), jest przycisk „Test” i opis, jak dodać brakujący głos w Windows.
+- **Czytanie na głos:** korzysta z polskich i angielskich głosów wbudowanych w przeglądarkę – i tylko z głosu w danym języku. Jeśli przeglądarka nie ma np. angielskiego głosu, gra nie czyta po angielsku (zamiast czytać z polskim akcentem) i mówi o tym w menu. W panelu rodzica można wybrać głos dla każdego języka (jeśli przeglądarka ma ich kilka), jest przycisk „Test” i opis, jak dodać brakujący głos w Windows i na Macu.
 - **Przypomnienie o przerwie** (co 10–30 minut, do ustawienia).
 - **Panel rodzica** (chroniony prostym pytaniem z tabliczki mnożenia): ustawienia, dokładność, litery sprawiające trudność, opcjonalne tempo pisania (widoczne tylko dla rodzica), własne słowa, zerowanie postępów.
 

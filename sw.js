@@ -3,7 +3,7 @@
  * version (and the copy here is refreshed); offline, the last copy is used.
  * Bump VERSION when files are added to or removed from FILES.
  */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = 'klawiszek-' + VERSION;
 const FILES = [
   './', 'index.html', 'zolwik.html', 'landing.css', 'style.css', 'fonts.css',
