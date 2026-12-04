@@ -81,6 +81,12 @@ code { background: #f2f4f8; padding: 1px 5px; border-radius: 5px; }
 .polish-seg { margin-top: .7rem; }
 .polish-seg button { font-size: 1.05rem; }
 .polish-seg.hidden { display: none; }
+.guess-seg { display: flex; margin-top: .6rem; }
+.guess-seg button { font-size: 1.05rem; }
+.guess-seg small { color: var(--muted); font-size: .8em; }
+.guess-seg.hidden { display: none; }
+.end-guess { margin: .8rem auto 0; max-width: 32rem; background: #fff8e6; border-radius: 18px; padding: .7rem 1rem; }
+.end-guess p { margin: 0 0 .5rem; font-size: 1.15rem; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 
 /* ---------- game ---------- */

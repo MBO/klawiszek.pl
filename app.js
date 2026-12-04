@@ -16,13 +16,14 @@
   const PROFILE_DEFAULTS = {
     stars: 0, collected: {},
     lang: 'pl', category: 'animals', level: 1, polish: false, roundLen: 10,
+    guess: false, // "🤔 Zgaduję": only the picture, the child recalls the word (chosen in the menu)
     mode: 'words', mathCategory: 'numbers', mathLevel: 1, // mode: words (letters) | math (numbers)
     mathFacts: {}, // 'mul:3:4' -> mistakes on the last try (0, 1, or 2 = needed the hint): fills the number tables
     notebook: '', notebookSize: 1, // "Zeszyt": the child's own free text and its font size (0.6–1.6)
     settings: {
       keyboard: 'always',     // always | error | hidden
       fingerColors: true, hands: true, sound: true, speak: true,
-      upper: false, translation: true, guess: false, breakMin: 20, showSpeed: false,
+      upper: false, translation: true, breakMin: 20, showSpeed: false,
       requireShift: false,
       kbLayout: 'auto',       // auto | pc | mac – which keyboard is drawn and named in the hints
       voice: { pl: '', en: '' }, // voice name chosen by the parent; '' = automatic
@@ -35,10 +36,13 @@
   // a saved profile with defaults for any field it doesn't have yet
   function withDefaults(p) {
     const base = newProfile();
-    return Object.assign(base, p, {
+    const out = Object.assign(base, p, {
       settings: Object.assign(base.settings, p.settings),
       stats: Object.assign(base.stats, p.stats),
     });
+    // guessing used to be a parent setting; now the child picks it in the menu
+    if ('guess' in out.settings) { if (p.guess === undefined) out.guess = !!out.settings.guess; delete out.settings.guess; }
+    return out;
   }
   // the shared save with this game's part filled in: every player (also one created in another game) gets progress here
   function loadStore() {
@@ -409,6 +413,8 @@
     // Polish letters switch: English words and numbers have none, so it is only shown for Polish words
     $('#polish-seg').classList.toggle('hidden', data.lang !== 'pl' || math);
     $$('#polish-seg button').forEach(b => b.classList.toggle('on', (b.dataset.polish === '1') === !!data.polish));
+    $('#guess-seg').classList.toggle('hidden', !canGuess(cat));
+    $$('#guess-seg button').forEach(b => b.classList.toggle('on', (b.dataset.guess === '1') === !!data.guess));
     const playable = isMathCat(cat) ? cat.levels.some(l => l.id === curLevel()) : pool(cat, curLevel(), data.lang, data.polish).length > 0;
     // fewer words than the round length: say the round will be shorter (each word comes once)
     const have = isMathCat(cat) || curLevel() === ORDERED ? Infinity : pool(cat, curLevel(), data.lang, data.polish).length;
@@ -422,6 +428,9 @@
   $('#mode-seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; data.mode = b.dataset.mode; save(); renderMenu(); };
   $('#lang-seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; data.lang = b.dataset.lang; save(); renderMenu(); };
   $('#polish-seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; data.polish = b.dataset.polish === '1'; save(); renderMenu(); };
+  $('#guess-seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; data.guess = b.dataset.guess === '1'; save(); renderMenu(); };
+  // guessing needs a picture to guess from: not for sentences, and numbers hide the answer anyway
+  const canGuess = cat => !isMathCat(cat) && cat.kind !== 'sentence' && !isMath();
   $('#len-seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; data.roundLen = +b.dataset.len; save(); renderMenu(); };
   $('#btn-start').onclick = () => startRound();
   $('#btn-album').onclick = openAlbum;
@@ -440,6 +449,7 @@
   function startRound() {
     G.cat = currentCat();
     G.ordered = curLevel() === ORDERED && !!G.cat.order;
+    G.guess = !!data.guess && canGuess(G.cat); // fixed for the whole round
     if (isMathCat(G.cat)) {
       // practise the gaps: tasks from the number table that needed the hint, had a mistake or were
       // never tried come up more often (at most half of a round are "💡" ones, so it stays fun)
@@ -728,7 +738,7 @@
       : kind === 'sentence' ? pick(['Całe zdanie! Spokojnie, słowo po słowie 🐢', 'Pamiętaj o spacji między słowami 👍', 'Na końcu zdania jest kropka.'])
       : pick(START_MSG));
     updateKeyHints();
-    if (!silent) speakCurrent();
+    if (!silent && !G.guess) speakCurrent(); // guessing: the word is read only once it is typed
   }
   const START_MSG = ['Nie ma pośpiechu 🙂', 'Powoli i dokładnie – tak piszą mistrzowie!', 'Patrz na ekran, palce same znajdą drogę 👀', 'Masz mnóstwo czasu 🐢', 'Spokojnie, krok po kroku.'];
   const OK_MSG = ['Brawo!', 'Super!', 'Pięknie!', 'Świetnie!', 'Ekstra!', 'Tak trzymaj!', 'Wspaniale!', 'Mistrzowsko!'];
@@ -740,7 +750,7 @@
   function renderWord() {
     const up = data.settings.upper && !caseMatters(); // when Shift is required, show real capitals
     const math = !!G.item.math;
-    const guess = data.settings.guess || math;
+    const guess = G.guess || math;
     const revealAt = math ? MATH_REVEAL_AT : 1; // a hidden character is shown after this many mistakes on it
     const w = $('#word');
     w.innerHTML = '';
@@ -1094,10 +1104,21 @@
     $('#end-new').innerHTML = !G.newOnes.length ? ''
       : isMathCat(G.cat) ? `<p class="new-stickers">🎁 ${newLabel(G.cat)}: ${G.newOnes.map(i => esc(i.q)).join(', ')}</p>`
       : `<p class="new-stickers">🎁 Nowe naklejki w albumie: ${G.newOnes.map(i => i.e || (i.color ? '🎨' : '🔢')).join(' ')}</p>`;
+    // a round without a single mistake: invite (never push) to try the same words by guessing
+    $('#end-guess').hidden = !(!G.guess && canGuess(G.cat) && n >= 3 && G.results.every(r => r.perfect));
     sndWord();
     setTimeout(() => confetti(true), 200);
   }
   $('#btn-again').onclick = startRound;
+  // the same words again, now by guessing (and guessing stays on in the menu for the next rounds)
+  $('#btn-guess').onclick = () => {
+    data.guess = true; save();
+    const items = G.results.map(r => r.item);
+    G.guess = true;
+    G.words = G.ordered ? items : shuffle(items.slice());
+    buildKeyboard(data.lang === 'pl', false);
+    beginGame();
+  };
   $('#btn-menu').onclick = toMenu;
 
   // ---------------------------------------------------------------- confetti
@@ -1421,7 +1442,6 @@
     { k: 'upper', label: 'Pokazuj słowa WIELKIMI LITERAMI', type: 'bool' },
     { k: 'requireShift', label: 'Wymagaj Shift przy wielkich literach', type: 'bool' },
     { k: 'translation', label: 'Pokazuj tłumaczenie (PL ↔ EN) pod obrazkiem', type: 'bool' },
-    { k: 'guess', label: 'Tryb zgadywania – ukryj słowo, zostaw obrazek', type: 'bool' },
     { k: 'breakMin', label: 'Przypomnienie o przerwie', type: 'select', num: true, opts: [[0, 'wyłączone'], [10, 'co 10 minut'], [15, 'co 15 minut'], [20, 'co 20 minut'], [30, 'co 30 minut']] },
     { k: 'showSpeed', label: 'Pokazuj tempo pisania w statystykach (tylko tutaj)', type: 'bool' },
   ];

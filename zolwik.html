@@ -57,6 +57,10 @@
         <button data-polish="0">bez polskich liter</button>
         <button data-polish="1"><b>ą ę ż</b> z polskimi literami</button>
       </div>
+      <div class="seg guess-seg" id="guess-seg">
+        <button data-guess="0">👀 Przepisuję</button>
+        <button data-guess="1">🤔 Zgaduję <small>tylko obrazek</small></button>
+      </div>
     </div>
 
     <div class="panel row-panel">
@@ -146,6 +150,10 @@
     <p id="end-sub"></p>
     <div class="end-words" id="end-words"></div>
     <div id="end-new"></div>
+    <div class="end-guess" id="end-guess" hidden>
+      <p>🐢 Znasz te słowa! Spróbujesz je <b>zgadnąć</b> – tylko z obrazka? 🤔</p>
+      <button class="btn go" id="btn-guess">🤔 Zgaduję!</button>
+    </div>
     <div class="end-actions">
       <button class="btn big go" id="btn-again">Jeszcze raz ▶</button>
       <button class="btn big soft" id="btn-menu">Menu</button>
@@ -216,7 +224,7 @@
         <li>10–15 minut dziennie daje więcej niż godzina raz w tygodniu.</li>
         <li>Klawiatura na ekranie i kolorowe strefy palców to tylko pomoc – dziecko może pisać, jak mu wygodnie. Gdy już dobrze zna klawiaturę, zmień „Klawiatura na ekranie” na <i>tylko po błędzie</i>.</li>
         <li>Rodzeństwo i koledzy: każdy gracz ma własne postępy. Przełączanie – kliknij imię w prawym górnym rogu menu.</li>
-        <li>„Tryb zgadywania” + angielski = nauka słówek: dziecko widzi tylko obrazek i musi przypomnieć sobie słowo.</li>
+        <li><b>🤔 Zgaduję</b> (w menu dziecka, przy „Jakie słowa?”) + „po angielsku” = nauka słówek: dziecko widzi tylko obrazek i musi przypomnieć sobie słowo. Po rundzie bez błędów żółwik sam to proponuje.</li>
       </ul>
       <button class="btn danger" id="btn-reset">Wyzeruj postępy</button>
     </div>

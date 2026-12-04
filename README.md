@@ -35,7 +35,7 @@ Na górze menu przełącznik trybu: **🔤 Litery** (pisanie słów) albo **🔢
 - **Polskie litery – włącz/wyłącz:** przełącznik „bez polskich liter / z polskimi literami (ą ę ż)” decyduje, czy na każdym poziomie pojawiają się słowa z ą ć ę ł ń ó ś ź ż. Widoczny tylko przy pisaniu po polsku.
 - **Po kolei od Słońca** (w kategorii Planety i gwiazdy): Słońce i wszystkie planety Układu Słonecznego w kolejności, a żółwik mówi, która to planeta od Słońca.
 - **Po kolei od 1 do 10** (w kategorii Liczby słowami): od „jeden” do „dziesięć”, po polsku albo po angielsku. Inne kategorie mogą dostać taki poziom przez pola `order`, `orderName` i `orderTip` w `words.js`.
-- **Przełącznik PL / EN:** te same obrazki służą do nauki angielskich słówek. „Tryb zgadywania” ukrywa słowo – dziecko musi przypomnieć je sobie z obrazka.
+- **Przełącznik PL / EN:** te same obrazki służą do nauki angielskich słówek. Przełącznik **👀 Przepisuję / 🤔 Zgaduję** w menu ukrywa słowo – dziecko musi przypomnieć je sobie z obrazka (słowo jest czytane dopiero po napisaniu). Po rundzie bez ani jednej pomyłki żółwik zaprasza do zgadywania tych samych słów.
 - **Łagodne błędy.** Nic się nie kasuje i nic nie przepada. Litera się trzęsie, klawiatura ekranowa podświetla właściwy klawisz, rysunek dłoni pokazuje, którego palca użyć, a żółwik tłumaczy to słowami. Przy polskich literach wyjaśnia, jak użyć AltGr (na Macu: Option).
 - **Kolorowe strefy palców** na klawiaturze oraz kreseczki na klawiszach F i J – jako pomoc dla chętnych (można je wyłączyć w panelu rodzica).
 - **Nagrody bez presji:** gwiazdka za każde słowo, konfetti, album z naklejkami, który się zapełnia (kliknij naklejkę, aby usłyszeć słowo po polsku i po angielsku), oraz ✨ za słowa napisane bez błędu.
