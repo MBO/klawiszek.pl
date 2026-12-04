@@ -54,6 +54,10 @@ window.CATEGORIES = [
   },
   {
     id: 'numwords', name: 'Liczby słowami', icon: '🧮', tiers: [4, 6], kind: 'numwords',
+    // Poziom „Po kolei”: liczymy od jednego do dziesięciu.
+    order: ['jeden', 'dwa', 'trzy', 'cztery', 'pięć', 'sześć', 'siedem', 'osiem', 'dziewięć', 'dziesięć'],
+    orderName: 'Po kolei od 1 do 10', orderIcon: '🔢',
+    orderTip: i => i === 0 ? 'Liczymy po kolei od 1 do 10 🧮' : i === 9 ? 'Ostatnia liczba – dziesięć! 🎉' : `Co jest po ${i}? 🧮`,
     items: [
       { pl: 'zero', en: 'zero', n: 0 }, { pl: 'jeden', en: 'one', n: 1 }, { pl: 'dwa', en: 'two', n: 2 },
       { pl: 'trzy', en: 'three', n: 3 }, { pl: 'cztery', en: 'four', n: 4 }, { pl: 'pięć', en: 'five', n: 5 },

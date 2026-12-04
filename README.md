@@ -33,7 +33,8 @@ Na górze menu przełącznik trybu: **🔤 Litery** (pisanie słów) albo **🔢
 - **Kategorie:** Zwierzęta, Liczby słowami, Jedzenie, Świat wokół, Planety i gwiazdy, Kolory, **Zdania** (krótkie zdania) oraz **Moje słowa** (własna lista, dodawana w panelu rodzica).
 - **Poziomy** wyliczają się same z długości słowa: krótkie → średnie → długie i „wszystko”.
 - **Polskie litery – włącz/wyłącz:** przełącznik „bez polskich liter / z polskimi literami (ą ę ż)” decyduje, czy na każdym poziomie pojawiają się słowa z ą ć ę ł ń ó ś ź ż. Widoczny tylko przy pisaniu po polsku.
-- **Po kolei od Słońca** (w kategorii Planety i gwiazdy): Słońce i wszystkie planety Układu Słonecznego w kolejności, a żółwik mówi, która to planeta od Słońca. Inne kategorie mogą dostać taki poziom przez pola `order`, `orderName` i `orderTip` w `words.js`.
+- **Po kolei od Słońca** (w kategorii Planety i gwiazdy): Słońce i wszystkie planety Układu Słonecznego w kolejności, a żółwik mówi, która to planeta od Słońca.
+- **Po kolei od 1 do 10** (w kategorii Liczby słowami): od „jeden” do „dziesięć”, po polsku albo po angielsku. Inne kategorie mogą dostać taki poziom przez pola `order`, `orderName` i `orderTip` w `words.js`.
 - **Przełącznik PL / EN:** te same obrazki służą do nauki angielskich słówek. „Tryb zgadywania” ukrywa słowo – dziecko musi przypomnieć je sobie z obrazka.
 - **Łagodne błędy.** Nic się nie kasuje i nic nie przepada. Litera się trzęsie, klawiatura ekranowa podświetla właściwy klawisz, rysunek dłoni pokazuje, którego palca użyć, a żółwik tłumaczy to słowami. Przy polskich literach wyjaśnia, jak użyć AltGr.
 - **Kolorowe strefy palców** na klawiaturze oraz kreseczki na klawiszach F i J – jako pomoc dla chętnych (można je wyłączyć w panelu rodzica).

@@ -395,6 +395,11 @@
     $('#polish-seg').classList.toggle('hidden', data.lang !== 'pl' || math);
     $$('#polish-seg button').forEach(b => b.classList.toggle('on', (b.dataset.polish === '1') === !!data.polish));
     const playable = isMathCat(cat) ? cat.levels.some(l => l.id === curLevel()) : pool(cat, curLevel(), data.lang, data.polish).length > 0;
+    // fewer words than the round length: say the round will be shorter (each word comes once)
+    const have = isMathCat(cat) || curLevel() === ORDERED ? Infinity : pool(cat, curLevel(), data.lang, data.polish).length;
+    const short = have > 0 && have < data.roundLen;
+    $('#len-note').hidden = !short;
+    if (short) $('#len-note').textContent = `Tu ${have === 1 ? 'jest' : have < 5 ? 'są' : 'jest'} ${have} ${cat.kind === 'sentence' ? plural(have, 'zdanie', 'zdania', 'zdań') : plural(have, 'słowo', 'słowa', 'słów')} – każde będzie raz.`;
     $('#btn-start').disabled = !playable && !firstAvail;
     if (!playable && firstAvail) { setLevel(firstAvail); save(); renderMenu(); }
   }
@@ -437,9 +442,8 @@
       const p = shuffle(pool(G.cat, curLevel(), data.lang, data.polish).slice());
       // new (not yet collected) words first, so the album keeps growing
       p.sort((a, b) => (!!data.collected[itemKey(G.cat, a)]) - (!!data.collected[itemKey(G.cat, b)]));
-      const words = [];
-      while (words.length < data.roundLen && p.length) words.push(...p.slice(0, data.roundLen - words.length));
-      G.words = shuffle(words);
+      // each word once: a short list gives a shorter round (a repeated word brings no new sticker)
+      G.words = shuffle(p.slice(0, data.roundLen));
     }
     if (!G.words.length) return; // nothing to play (the start button is disabled then, but Enter still lands here)
     buildKeyboard(data.lang === 'pl' && !isMath(), isMath());
