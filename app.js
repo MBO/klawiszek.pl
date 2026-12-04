@@ -505,7 +505,8 @@
     el.innerHTML = (TOUCH
       ? 'W tych słowach są polskie litery. Stuknij ' + k(A.key) + ', a potem literę:'
       : 'W tych słowach są polskie litery. Trzymaj <b>' + A.name + '</b> i naciśnij literę:')
-      + '<br>' + found.slice(0, 3).map(ch => '<span class="pl-ex">' + k(A.key) + ' + ' + k(PL_KEYS[ch]) + ' = <b>' + ch + '</b></span>').join(' ');
+      // guessing: a general example, so the tip doesn't give away letters of the hidden words
+      + '<br>' + (G.guess ? ['ą'] : found.slice(0, 3)).map(ch => '<span class="pl-ex">' + k(A.key) + ' + ' + k(PL_KEYS[ch]) + ' = <b>' + ch + '</b></span>').join(' ');
   }
 
   function applyVisibility() {
@@ -789,8 +790,8 @@
     clearKeyHints();
     const s = data.settings;
     if (G.pos >= G.target.length) return;
-    if (G.item.math && G.errHere < MATH_REVEAL_AT) {
-      // don't give the answer away: no key or finger hints until the digit is revealed
+    if ((G.item.math && G.errHere < MATH_REVEAL_AT) || (G.guess && G.errHere < 1)) {
+      // don't give the answer away: no key or finger hints until the digit (or, when guessing, the letter) is revealed
       $('#keyboard').classList.toggle('hidden', s.keyboard === 'hidden' && !TOUCH);
       return;
     }
