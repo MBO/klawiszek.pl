@@ -349,8 +349,10 @@
   // ---------------------------------------------------------------- menu
   function renderMenu() {
     if (!store.current) return;
-    $('#menu-stars').textContent = data.stars;
-    $('#btn-player').innerHTML = `<span class="pl-avatar">${player().avatar}</span> ${esc(player().name)} <small>▾</small>`;
+    const pb = $('#btn-player');
+    pb.innerHTML = `<span class="pl-avatar">${player().avatar}</span> ${esc(player().name)}`
+      + ` <span class="pl-stars">· ⭐ <b>${data.stars}</b></span> <small>▾</small>`;
+    pb.setAttribute('aria-label', `${player().name}, ${data.stars} ${plural(data.stars, 'gwiazdka', 'gwiazdki', 'gwiazdek')} – zmień gracza`);
     const math = isMath();
     $('#hello').innerHTML = `Cześć, <b>${esc(player().name)}</b>! 👋 ${math ? 'Co dziś liczymy?' : 'Co dziś piszemy?'}`;
     $$('#mode-seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === (math ? 'math' : 'words')));

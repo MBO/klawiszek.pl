@@ -328,6 +328,15 @@ textarea { width: 100%; font: 1rem/1.4 ui-monospace, Consolas, monospace; border
 .btn.player { display: inline-flex; align-items: center; gap: .35rem; }
 .pl-avatar { font-size: 1.5rem; line-height: 1; }
 .btn.player small { color: var(--muted); }
+.pl-stars { color: #b8860b; white-space: nowrap; }
+.bar-sep { align-self: stretch; width: 2px; margin: .3rem .2rem; background: var(--line); border-radius: 2px; }
+.btn.icon-btn { padding: .6rem .75rem; line-height: 1; }
+@media (max-width: 600px) {
+  #screen-menu .topbar { padding: .7rem .8rem; }
+  #screen-menu .top-actions { flex-wrap: nowrap; gap: .4rem; margin-left: auto; }
+  .btn.place { padding: .6rem .75rem; }
+  .btn.place .lbl { display: none; }
+}
 .game-player { font-size: 1.8rem; }
 .wide-card { max-width: 760px !important; }
 .prof-list { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: center; margin: .5rem 0 1rem; }
