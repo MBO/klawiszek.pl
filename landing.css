@@ -22,6 +22,16 @@ h1 { font-size: clamp(2.2rem, 7vw, 3.6rem); margin: .4rem 0; font-weight: 700; }
 .play:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--go-dark); }
 
 main { max-width: 1000px; margin: 0 auto; padding: 0 1rem 2rem; }
+.games { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.game {
+  display: grid; grid-template-columns: auto 1fr; column-gap: 1rem; align-items: center;
+  background: #fff; border-radius: 22px; padding: 1rem 1.3rem; box-shadow: 0 4px 0 var(--line);
+  color: var(--ink); text-decoration: none; transition: transform .1s;
+}
+.game:hover { transform: translateY(-2px); }
+.game-icon { grid-row: span 2; font-size: 3rem; line-height: 1; }
+.game b { font-size: 1.4rem; }
+.game.soon { opacity: .6; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
 .cards article, .parents { background: #fff; border-radius: 22px; padding: 1.2rem 1.3rem; box-shadow: 0 4px 0 var(--line); }
 .cards h2, .parents h2 { margin: .2rem 0 .4rem; font-weight: 600; }

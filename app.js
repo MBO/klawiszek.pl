@@ -8,8 +8,8 @@
   //   games.zolwik = { custom: '…', players: { id: progress } }, where progress has the shape of PROFILE_DEFAULTS.
   // New fields only need a default there; a change in meaning needs a new version in klawiszek.js.
   const GAME = 'zolwik';
-  const DIACRITICS = { 'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ó': 'o', 'ś': 's', 'ź': 'x', 'ż': 'z' };
-  const HAS_DIACRITIC = /[ąćęłńóśźż]/i;
+  // how the keyboard types (Polish letters, symbols, Mac or PC) is shared by all games: keys.js
+  const { DIACRITICS, HAS_DIACRITIC, SYMBOL_CODES, SHIFT_SYMBOLS, IGNORE, TOUCH, APPLE, isLetter } = window.KlawiszekKeys;
   const AVATARS = ['🐱', '🐶', '🦊', '🐼', '🐸', '🦄', '🐯', '🐰', '🐨', '🦁', '🐧', '🐙', '🐝', '🦖', '🐬', '🦉'];
 
   // ---------------------------------------------------------------- storage (one profile per child)
@@ -148,32 +148,18 @@
     L5: 'mały palec lewej ręki', L4: 'palec serdeczny lewej ręki', L3: 'palec środkowy lewej ręki', L2: 'palec wskazujący lewej ręki', L1: 'kciuk lewej ręki',
     R5: 'mały palec prawej ręki', R4: 'palec serdeczny prawej ręki', R3: 'palec środkowy prawej ręki', R2: 'palec wskazujący prawej ręki', R1: 'kciuk prawej ręki',
   };
-  const SYMBOL_CODES = { ' ': 'Space', '-': 'Minus', '=': 'Equal', ',': 'Comma', '.': 'Period', ';': 'Semicolon', "'": 'Quote', '/': 'Slash', '`': 'Backquote', '[': 'BracketLeft', ']': 'BracketRight' };
-  const SHIFT_SYMBOLS = { '!': 'Digit1', '?': 'Slash', ':': 'Semicolon', '"': 'Quote', '_': 'Minus', '+': 'Equal', '(': 'Digit9', ')': 'Digit0' };
-  const isLetter = c => c.toLowerCase() !== c.toUpperCase();
   const caseMatters = () => data.settings.requireShift;
-  // a phone or tablet without a mouse: the on-screen keyboard is the way to type
-  const TOUCH = !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+  // on a phone or tablet without a mouse the on-screen keyboard is the way to type
   if (TOUCH) document.body.classList.add('touch');
-  // Apple devices (a Mac, an iPad – which says it is a Mac – or an iPhone) get the Mac keyboard:
-  // ⌘ and ⌥ option keys, Polish letters with the right Option. The parent panel can change it.
-  const APPLE = /Mac|iPhone|iPad|iPod/.test(navigator.platform || '') || /Macintosh|Mac OS X|iPhone|iPad|iPod/.test(navigator.userAgent || '');
+  // Apple devices get the Mac keyboard: ⌘ and ⌥ option keys, Polish letters with the right Option.
+  // The parent panel can change it.
   const isMacKb = () => data.settings.kbLayout === 'mac' || (data.settings.kbLayout !== 'pc' && APPLE);
   // the key for Polish letters, as named in the hints (name) and drawn on the keys (key)
   const ALT = () => isMacKb() ? { name: 'prawy Option', key: '⌥ option', sym: '⌥' } : { name: 'prawy Alt', key: 'AltGr', sym: 'AltGr' };
 
   // What must be pressed to type character c?  -> { code, altgr, shift, base }
-  function keyFor(c) {
-    const lc = c.toLowerCase();
-    const shift = isLetter(c) && c !== lc && caseMatters();
-    if (DIACRITICS[lc]) return { code: 'Key' + DIACRITICS[lc].toUpperCase(), altgr: true, shift, base: DIACRITICS[lc] };
-    if (/[a-z]/.test(lc)) return { code: 'Key' + lc.toUpperCase(), shift };
-    if (/[0-9]/.test(c)) return { code: 'Digit' + c };
-    if (SYMBOL_CODES[c]) return { code: SYMBOL_CODES[c] };
-    if (SHIFT_SYMBOLS[c]) return { code: SHIFT_SYMBOLS[c], shift: true };
-    return null;
-  }
-  const matches = (expected, key) => (isLetter(expected) && !caseMatters()) ? key.toLowerCase() === expected.toLowerCase() : key === expected;
+  const keyFor = c => window.KlawiszekKeys.keyFor(c, caseMatters());
+  const matches = (expected, key) => window.KlawiszekKeys.matches(expected, key, caseMatters());
 
   // polish: show Polish letters on the AltGr keys; digitsOnly: just the number row 1–0 (numbers mode)
   function buildKeyboard(polish, digitsOnly) {
@@ -865,8 +851,6 @@
   }
 
   // ---------------------------------------------------------------- typing
-  const IGNORE = new Set(['Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'CapsLock', 'Dead', 'Process', 'Unidentified', 'NumLock', 'Fn', 'OS', 'ContextMenu']);
-
   document.addEventListener('keydown', e => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) {
       if (e.key === 'Enter') {

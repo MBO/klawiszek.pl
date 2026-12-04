@@ -1,0 +1,236 @@
+/*
+ * Zając – wspólne części wszystkich trybów (Phaser 3): zapis, dźwięki, słowa, rysunki, przyciski,
+ * odliczanie i tablica wyników.
+ *
+ * Nowy tryb to jeden plik z klasą sceny Phasera i wywołaniem:
+ *   Zajac.addMode({ id: 'race', name: 'Wyścig', icon: '🏁', desc: '…', scene: RaceScene })
+ * Menu (menu.js) samo pokaże go jako kafelek, a start.js doda jego scenę do gry.
+ *
+ * Zapis (klawiszek.js): games.zajac = { players: { id: { cat, polish, modes: { <id trybu>: { best, runs, … } } } } }
+ */
+(() => {
+  const Z = window.Zajac = {
+    W: 1280, H: 720, GROUND: 600,
+    FONT: '"Baloo 2", "Comic Sans MS", sans-serif',
+    INK: '#33415c', MUTED: '#7a8699', GOOD: '#2a8f5a', BAD: '#ff6b6b',
+    // emoji zająca i żółwia w Windows patrzą w lewo – odwracamy, żeby biegły w prawo
+    FACE: -1,
+    CATS: ['animals', 'food', 'world'],
+    modes: [],
+    addMode(def) { this.modes.push(def); },
+  };
+  const { W, H, GROUND, FONT, INK } = Z;
+  const Keys = window.KlawiszekKeys;
+
+  // ---------- zapis ----------
+  const K = window.Klawiszek;
+  let guest = null;   // gość: wyniki tylko do zamknięcia strony
+  Z.player = () => {
+    const s = K.load();
+    const p = s.players[s.current];
+    const g = (s.games.zajac && s.games.zajac.players) || {};
+    const me = Object.assign({ cat: 'animals', polish: false, modes: {} }, p ? g[s.current] : guest);
+    return { name: p ? p.name : null, avatar: p ? p.avatar : '🙂', me };
+  };
+  Z.save = me => {
+    const s = K.load();
+    if (!s.players[s.current]) { guest = me; return; }
+    s.games.zajac = Object.assign({ players: {} }, s.games.zajac);
+    s.games.zajac.players[s.current] = me;
+    K.save(s);
+  };
+  // dane jednego trybu, np. rekord
+  Z.modeData = (me, id) => (me.modes[id] = Object.assign({ runs: 0, best: null }, me.modes[id]));
+
+  // ---------- klawiatura: wspólne zasady z keys.js ----------
+  // znak z naciśnięcia albo null; wielkość liter nie ma tu znaczenia
+  Z.typed = e => Keys.typed(e);
+  Z.same = (want, key) => Keys.matches(want, key, false);
+
+  // ---------- dźwięki (bez plików) ----------
+  Z.Sfx = (() => {
+    let ctx = null, on = true;
+    function tone(f, d = 0.08, type = 'sine', v = 0.07, when = 0) {
+      if (!on) return;
+      try {
+        ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+        const t = ctx.currentTime + when, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + d + 0.02);
+      } catch (e) { /* bez dźwięku */ }
+    }
+    return {
+      key: i => tone(500 + i * 35, 0.07, 'triangle', 0.06),
+      word: () => [660, 880, 1175].forEach((f, i) => tone(f, 0.14, 'sine', 0.07, i * 0.06)),
+      jump: () => { tone(400, 0.12, 'sine', 0.06); tone(700, 0.12, 'sine', 0.05, 0.06); },
+      bad: () => tone(150, 0.2, 'square', 0.035),
+      bump: () => tone(90, 0.3, 'sawtooth', 0.05),
+      count: () => tone(440, 0.15, 'sine', 0.08),
+      go: () => tone(880, 0.35, 'sine', 0.08),
+      win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.3, 'triangle', 0.08, i * 0.1)),
+      toggle() { on = !on; return on; },
+      get on() { return on; },
+    };
+  })();
+
+  // ---------- słowa ----------
+  Z.pickWords = (catId, polish, target, maxLen = 7) => {
+    const cat = window.CATEGORIES.find(c => c.id === catId) || window.CATEGORIES[0];
+    const pool = cat.items
+      .map(it => Array.isArray(it) ? { w: it[0], e: it[2] } : { w: it.pl, e: it.e })
+      .filter(x => x.w && x.e && x.w.length >= 3 && x.w.length <= maxLen && !/\s/.test(x.w) && (polish || !Keys.HAS_DIACRITIC.test(x.w)));
+    Phaser.Utils.Array.Shuffle(pool);
+    const out = [];
+    let n = 0;
+    for (const x of pool) { if (n >= target) break; out.push(x); n += x.w.length; }
+    return out;
+  };
+  Z.secs = t => t.toFixed(1).replace('.', ',') + ' s';
+
+  // ---------- obrazki rysowane w kodzie ----------
+  Z.makeTextures = scene => {
+    if (scene.textures.exists('ground')) return;
+    const g = scene.make.graphics({ add: false });
+    // wzgórza: koła zawinięte na brzegach, żeby pas się powtarzał bez szwu
+    const hills = (key, color, w, h, bumps) => {
+      g.clear(); g.fillStyle(color, 1);
+      bumps.forEach(([x, r]) => [-w, 0, w].forEach(dx => g.fillCircle(x + dx, h + r * 0.35, r)));
+      g.fillRect(0, h - 4, w, 4);
+      g.generateTexture(key, w, h);
+    };
+    hills('hillsFar', 0xa8e6b4, 1024, 260, [[80, 230], [420, 280], [760, 210], [980, 250]]);
+    hills('hillsNear', 0x6fcf87, 1024, 200, [[150, 170], [480, 140], [700, 190], [960, 150]]);
+    g.clear();
+    [[90, 1], [330, 0.8], [520, 1.15], [800, 0.9]].forEach(([x, s]) => {
+      g.fillStyle(0x8b5a2b, 1); g.fillRect(x - 8 * s, 200 - 70 * s, 16 * s, 70 * s);
+      g.fillStyle(0x3bb273, 1); g.fillCircle(x, 200 - 95 * s, 48 * s); g.fillCircle(x - 30 * s, 200 - 70 * s, 34 * s); g.fillCircle(x + 30 * s, 200 - 70 * s, 34 * s);
+    });
+    g.generateTexture('trees', 1024, 200);
+    g.clear(); g.fillStyle(0xffffff, 0.95);
+    [[140, 70, 1], [520, 50, 0.7], [820, 95, 1.2]].forEach(([x, y, s]) => {
+      g.fillEllipse(x, y, 140 * s, 50 * s); g.fillEllipse(x - 40 * s, y + 8 * s, 90 * s, 40 * s); g.fillEllipse(x + 45 * s, y + 10 * s, 100 * s, 38 * s);
+    });
+    g.generateTexture('clouds', 1024, 160);
+    g.clear();
+    g.fillStyle(0xe0a96d, 1); g.fillRect(0, 0, 256, 140);
+    g.fillStyle(0xc98a4b, 1); [[30, 60], [110, 95], [190, 50], [230, 110], [70, 120]].forEach(([x, y]) => g.fillEllipse(x, y, 22, 10));
+    g.fillStyle(0x3bb273, 1); g.fillRect(0, 0, 256, 22);
+    for (let x = 0; x < 256; x += 16) g.fillTriangle(x, 22, x + 8, 32, x + 16, 22);
+    g.generateTexture('ground', 256, 140);
+    g.clear();
+    g.fillStyle(0x8b5a2b, 1); g.fillRect(52, 60, 12, 70);
+    g.fillStyle(0xf4d19b, 1); g.fillRoundedRect(4, 4, 108, 72, 14);
+    g.lineStyle(5, 0x8b5a2b, 1); g.strokeRoundedRect(4, 4, 108, 72, 14);
+    g.generateTexture('sign', 116, 130);
+    g.clear();
+    g.fillStyle(0x6b4a2b, 1); g.fillRect(0, 0, 10, 200);
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 7; c++) { g.fillStyle((r + c) % 2 ? 0x33415c : 0xffffff, 1); g.fillRect(10 + c * 14, 6 + r * 14, 14, 14); }
+    g.generateTexture('flag', 110, 200);
+    // płotek: dwa słupki i dwie biało-czerwone belki
+    g.clear();
+    g.fillStyle(0x8b5a2b, 1); g.fillRect(6, 10, 10, 70); g.fillRect(74, 10, 10, 70);
+    [14, 42].forEach(y => { for (let i = 0; i < 4; i++) { g.fillStyle(i % 2 ? 0xff6b6b : 0xffffff, 1); g.fillRect(i * 22.5, y, 22.5, 14); } });
+    g.lineStyle(2, 0x8b5a2b, 1); g.strokeRect(0, 14, 90, 14); g.strokeRect(0, 42, 90, 14);
+    g.generateTexture('hurdle', 90, 80);
+    g.clear(); g.fillStyle(0xffffff, 1); g.fillCircle(8, 8, 8); g.generateTexture('dot', 16, 16);
+    g.destroy();
+  };
+
+  // niebo, słońce, wzgórza – wspólne dla wszystkich scen
+  Z.scenery = scene => {
+    Z.makeTextures(scene);
+    const sky = scene.add.graphics().setScrollFactor(0).setDepth(-20);
+    sky.fillGradientStyle(0x7fd1ff, 0x7fd1ff, 0xe8f7ff, 0xe8f7ff, 1); sky.fillRect(0, 0, W, H);
+    scene.add.circle(1060, 120, 60, 0xffe066).setScrollFactor(0).setDepth(-19);
+    const layer = (key, y, f, depth) => {
+      const t = scene.add.tileSprite(0, y, W, scene.textures.get(key).getSourceImage().height, key)
+        .setOrigin(0, 1).setScrollFactor(0).setDepth(depth);
+      t.f = f; return t;
+    };
+    const layers = [
+      layer('clouds', 260, 0.1, -18), layer('hillsFar', GROUND + 10, 0.2, -17),
+      layer('hillsNear', GROUND + 10, 0.4, -16), layer('trees', GROUND + 6, 0.65, -15),
+      layer('ground', H + 20, 1, -5),
+    ];
+    // przesuwa warstwy za kamerą (dalsze wolniej); chmury płyną same
+    return () => layers.forEach(l => { l.tilePositionX = scene.cameras.main.scrollX * l.f + (l.f === 0.1 ? scene.time.now * 0.01 : 0); });
+  };
+
+  // emoji jako postać (zając, żółw). Pod obrazkiem emoji jest pusty pas (różny w każdym systemie),
+  // więc mierzymy, gdzie naprawdę kończą się łapy: y to linia łap, a te stoją SINK px w trawie.
+  const SINK = 14;
+  Z.emoji = (scene, x, y, e, size) => {
+    const t = scene.add.text(x, y, e, { fontSize: size }).setPadding(12, Math.round(size * 0.3), 12, 12).setScale(Z.FACE, 1);
+    const c = t.canvas, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let top = -1, bottom = -1;
+    for (let i = 3; i < d.length; i += 4) if (d[i] > 40) { const row = Math.floor((i >> 2) / c.width); if (top < 0) top = row; bottom = row; }
+    if (bottom < 0) { top = 0; bottom = c.height - 1; }   // nic nie widać (brak emoji?) – cały prostokąt
+    t.setOrigin(0.5, Math.min(1, (bottom + 1 - SINK) / c.height));
+    t.tall = bottom - top + 1 - SINK;   // od linii łap do czubka uszu
+    return t;
+  };
+  Z.text = (scene, x, y, s, size, opts = {}) => scene.add.text(x, y, s, Object.assign({ fontFamily: FONT, fontSize: size, fontStyle: '700', color: INK, align: 'center' }, opts)).setOrigin(0.5).setPadding(8);
+
+  // zaokrąglony przycisk; klik albo klawisz
+  Z.button = (scene, x, y, w, h, label, onClick, opts = {}) => {
+    const c = scene.add.container(x, y).setScrollFactor(0).setDepth(opts.depth || 50);
+    const bg = scene.add.graphics();
+    const draw = sel => {
+      bg.clear();
+      bg.fillStyle(0x000000, 0.12); bg.fillRoundedRect(-w / 2, -h / 2 + 5, w, h, 18);
+      bg.fillStyle(sel ? (opts.selColor || 0x3bb273) : (opts.color || 0xffffff), 1); bg.fillRoundedRect(-w / 2, -h / 2, w, h, 18);
+    };
+    draw(opts.selected);
+    const t = scene.add.text(0, 0, label, { fontFamily: FONT, fontSize: opts.size || 30, fontStyle: '700', color: opts.selected ? '#fff' : INK, align: 'center', lineSpacing: -6 }).setOrigin(0.5).setPadding(6);
+    c.add([bg, t]);
+    c.setSize(w, h).setInteractive({ useHandCursor: true })
+      .on('pointerover', () => scene.tweens.add({ targets: c, scale: 1.05, duration: 100 }))
+      .on('pointerout', () => scene.tweens.add({ targets: c, scale: 1, duration: 100 }))
+      .on('pointerdown', onClick);
+    c.select = sel => { draw(sel); t.setColor(sel ? '#fff' : INK); };
+    c.label = t;
+    return c;
+  };
+
+  // 3, 2, 1, Start!
+  Z.countdown = (scene, onGo) => {
+    const big = scene.add.text(W / 2, H / 2, '', { fontFamily: FONT, fontSize: 160, fontStyle: '800', color: '#ffffff', stroke: INK, strokeThickness: 12 })
+      .setOrigin(0.5).setScrollFactor(0).setDepth(60).setPadding(20);
+    ['3', '2', '1', 'Start!'].forEach((s, i) => scene.time.delayedCall(i * 700 + 300, () => {
+      big.setText(s).setScale(1.6).setAlpha(1);
+      scene.tweens.add({ targets: big, scale: 1, duration: 300, ease: 'Back.easeOut' });
+      if (i < 3) { Z.Sfx.count(); return; }
+      Z.Sfx.go(); onGo();
+      scene.tweens.add({ targets: big, alpha: 0, delay: 300, duration: 300 });
+    }));
+  };
+
+  // tablica na mecie: tytuł, gwiazdki, linijki tekstu; Enter – jeszcze raz, Esc – menu
+  Z.results = (scene, { title, stars, lines }) => {
+    const fix = o => o.setScrollFactor(0).setDepth(70);
+    const box = fix(scene.add.container(W / 2, H / 2 + 20));
+    const bg = scene.add.graphics();
+    bg.fillStyle(0x000000, 0.15); bg.fillRoundedRect(-330, -200, 660, 420, 30);
+    bg.fillStyle(0xffffff, 1); bg.fillRoundedRect(-330, -210, 660, 420, 30);
+    const sizes = [30, 24, 20];
+    box.add([bg, Z.text(scene, 0, -160, title, 52, { fontStyle: '800' }), Z.text(scene, 0, -90, '⭐'.repeat(stars) + '☆'.repeat(3 - stars), 54, { color: '#ffbf00' }),
+      ...lines.map((s, i) => Z.text(scene, 0, -25 + i * 45, s, sizes[i] || 20, i ? { color: Z.MUTED, fontStyle: '400' } : {}))]);
+    box.setScale(0.6).setAlpha(0);
+    scene.tweens.add({ targets: box, scale: 1, alpha: 1, duration: 350, ease: 'Back.easeOut' });
+    const again = Z.button(scene, W / 2 - 130, H / 2 + 160, 230, 64, 'Jeszcze raz ⏎', () => scene.scene.restart(scene.opts), { size: 26, selected: true, depth: 71 });
+    const menu = Z.button(scene, W / 2 + 130, H / 2 + 160, 230, 64, 'Menu (Esc)', () => scene.scene.start('menu'), { size: 26, depth: 71 });
+    [again, menu].forEach(b => { b.setAlpha(0); scene.tweens.add({ targets: b, alpha: 1, delay: 250, duration: 250 }); });
+    scene.canRestart = true;
+  };
+  Z.confetti = (scene, x, y) => {
+    const p = scene.add.particles(0, 0, 'dot', { speed: { min: 120, max: 320 }, scale: { start: 0.8, end: 0 }, lifespan: 700, tint: [0xffe066, 0xff9f1c, 0x8be09b, 0x7fd1ff], emitting: false, gravityY: 300 }).setDepth(6);
+    return (n, px = x, py = y) => p.explode(n, px, py);
+  };
+
+  // klawiatura w scenie: zdejmowana sama, gdy scena się kończy
+  Z.listenKeys = (scene, handler) => {
+    window.addEventListener('keydown', handler);
+    scene.events.once('shutdown', () => window.removeEventListener('keydown', handler));
+  };
+})();

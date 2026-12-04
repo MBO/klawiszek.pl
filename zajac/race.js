@@ -1,0 +1,230 @@
+/*
+ * Tryb „Wyścig”: zając biegnie, kiedy dziecko pisze – każda dobra litera to kawałek trasy.
+ * Ścigamy się z Żółwikiem (stałe, spokojne tempo) i z duchem – własnym najlepszym biegiem.
+ * Pomyłka nie cofa zająca, ale się potyka; gwiazdki są za dokładność, nie za szybkość.
+ *
+ * Zapis trybu: { best: { time, track }, runs }, track – ułamek trasy co STEP sekund (z tego jedzie duch).
+ */
+(() => {
+  const Z = window.Zajac;
+  const { W, H, GROUND, INK, MUTED, GOOD, BAD, FACE, Sfx } = Z;
+  const PX = 72, X0 = 260;
+  const TARGET = 46;         // ile liter ma trasa (mniej więcej)
+  const TURTLE_PACE = 1.1;   // Żółwik: sekund na literę
+  const STEP = 0.2;          // co ile sekund zapisujemy ślad ducha
+
+  class Race extends Phaser.Scene {
+    constructor() { super('race'); }
+    create(opts) {
+      this.opts = opts;
+      this.me = Z.player().me;
+      this.data_ = Z.modeData(this.me, 'race');
+      this.words = Z.pickWords(opts.cat, opts.polish, TARGET);
+      this.total = this.words.reduce((n, w) => n + w.w.length, 0);
+      this.finishX = X0 + this.total * PX;
+      this.turtleTime = this.total * TURTLE_PACE;
+      Object.assign(this, { wi: 0, ci: 0, typed: 0, mistakes: 0, started: false, done: false, canRestart: false, elapsed: 0, track: [0], nextSample: STEP, hits: [] });
+
+      const cam = this.cameras.main;
+      cam.setBounds(0, 0, this.finishX + 700, H);
+      this.scroll = Z.scenery(this);
+
+      // start, tabliczki ze słowami, meta
+      this.add.rectangle(X0, GROUND + 6, 8, 40, 0xffffff).setOrigin(0.5, 1);
+      let pos = 0;
+      this.signs = this.words.map(w => {
+        const x = X0 + (pos + w.w.length / 2) * PX;
+        pos += w.w.length;
+        this.add.image(x, GROUND + 4, 'sign').setOrigin(0.5, 1).setDepth(-4);
+        return this.add.text(x, GROUND - 92, w.e, { fontSize: 44 }).setOrigin(0.5).setPadding(8).setDepth(-3);
+      });
+      this.add.image(this.finishX, GROUND + 6, 'flag').setOrigin(0, 1).setDepth(-4);
+      Z.text(this, this.finishX + 60, GROUND - 210, 'META', 36, { fontStyle: '800' });
+
+      // biegacze, każdy na swoim torze: duch z tyłu, zając, Żółwik z przodu
+      const runner = (emoji, size, y, depth, label, color, below) => {
+        const r = Z.emoji(this, X0, y, emoji, size).setDepth(depth);
+        r.baseY = y;
+        r.tag = Z.text(this, X0, 0, label, 20, { color, backgroundColor: '#ffffffcc' }).setPadding(8, 2).setDepth(depth);
+        r.tagBelow = below;
+        return r;
+      };
+      this.turtle = runner('🐢', 64, GROUND + 60, 7, 'Żółwik', GOOD, true);
+      if (this.data_.best) this.ghost = runner('🐇', 84, GROUND - 14, 2, 'Twój rekord', MUTED).setAlpha(0.35);
+      this.hare = runner('🐇', 96, GROUND, 5, 'Ty', INK);
+      this.hare.phase = 0;
+      cam.startFollow(this.hare, true, 0.12, 0.12, -300, 0);
+
+      this.dust = this.add.particles(0, 0, 'dot', { speed: { min: 20, max: 80 }, angle: { min: 180, max: 260 }, scale: { start: 0.9, end: 0 }, alpha: { start: 0.7, end: 0 }, lifespan: 500, tint: 0xd9b38c, emitting: false }).setDepth(4);
+      this.sparks = Z.confetti(this);
+
+      this.buildHud();
+      this.showWord();
+      Z.countdown(this, () => { this.started = true; });
+      Z.listenKeys(this, e => this.onKey(e));
+    }
+
+    buildHud() {
+      const fix = o => o.setScrollFactor(0).setDepth(40);
+      const panel = fix(this.add.graphics());
+      panel.fillStyle(0x000000, 0.1); panel.fillRoundedRect(W / 2 - 400, 26, 800, 150, 26);
+      panel.fillStyle(0xffffff, 0.95); panel.fillRoundedRect(W / 2 - 400, 20, 800, 150, 26);
+      this.hudEmoji = fix(this.add.text(W / 2 - 320, 95, '', { fontSize: 76 }).setOrigin(0.5).setPadding(10));
+      this.hudNext = fix(this.add.text(W / 2 + 385, 160, '', { fontFamily: Z.FONT, fontSize: 20, color: MUTED }).setOrigin(1, 1).setPadding(4));
+      this.letters = [];
+      // mini-trasa: kto gdzie jest
+      const bar = fix(this.add.graphics());
+      bar.fillStyle(0xffffff, 0.8); bar.fillRoundedRect(W / 2 - 300, 196, 600, 14, 7);
+      this.mini = {};
+      const dot = (k, e, a) => { this.mini[k] = fix(this.add.text(W / 2 - 300, 203, e, { fontSize: 26 }).setOrigin(0.5).setPadding(6).setScale(FACE, 1).setAlpha(a)); };
+      fix(this.add.text(W / 2 + 312, 203, '🏁', { fontSize: 26 }).setOrigin(0.5).setPadding(6));
+      dot('turtle', '🐢', 1);
+      if (this.ghost) dot('ghost', '🐇', 0.4);
+      dot('hare', '🐇', 1);
+      this.timer = fix(this.add.text(W - 30, 30, '⏱ 0,0 s', { fontFamily: Z.FONT, fontSize: 34, fontStyle: '800', color: INK }).setOrigin(1, 0).setPadding(6));
+      if (this.data_.best) fix(this.add.text(W - 30, 78, `rekord ${Z.secs(this.data_.best.time)}`, { fontFamily: Z.FONT, fontSize: 22, color: MUTED }).setOrigin(1, 0).setPadding(4));
+      this.missText = fix(this.add.text(30, 30, '', { fontFamily: Z.FONT, fontSize: 26, fontStyle: '700', color: INK }).setPadding(6));
+      fix(this.add.text(30, H - 40, 'Esc – menu', { fontFamily: Z.FONT, fontSize: 18, color: '#ffffff' }).setPadding(4));
+    }
+
+    showWord() {
+      this.letters.forEach(l => l.destroy());
+      const w = this.words[this.wi];
+      this.hudEmoji.setText(w.e);
+      this.tweens.add({ targets: this.hudEmoji, scale: { from: 0.4, to: 1 }, duration: 250, ease: 'Back.easeOut' });
+      const next = this.words[this.wi + 1];
+      this.hudNext.setText(next ? `potem: ${next.e}` : 'ostatnie słowo! 🏁');
+      const style = { fontFamily: Z.FONT, fontSize: 80, fontStyle: '800', color: INK };
+      this.letters = [...w.w].map(ch => this.add.text(0, 95, ch, style).setOrigin(0.5).setPadding(8).setScrollFactor(0).setDepth(41));
+      const gap = 4, width = this.letters.reduce((s, l) => s + l.width - 16 + gap, -gap);
+      let x = W / 2 + 40 - width / 2;
+      this.letters.forEach(l => { l.x = x + (l.width - 16) / 2; l.homeX = l.x; x += l.width - 16 + gap; });
+      this.markCurrent();
+    }
+    markCurrent() {
+      this.letters.forEach((l, i) => {
+        l.setColor(i < this.ci ? GOOD : i === this.ci ? INK : '#b8c2d1');
+        l.setScale(i === this.ci ? 1.12 : 1);
+      });
+    }
+
+    onKey(e) {
+      if (e.key === 'Escape') { this.scene.start('menu'); return; }
+      if (this.done) {
+        if (e.key === 'Enter' && this.canRestart) { e.preventDefault(); this.scene.restart(this.opts); }
+        return;
+      }
+      const key = Z.typed(e);
+      if (!this.started || !key) return;
+      e.preventDefault();
+      if (Z.same(this.words[this.wi].w[this.ci], key)) this.good(); else this.bad();
+    }
+
+    good() {
+      const l = this.letters[this.ci];
+      l.setColor(GOOD);
+      this.tweens.add({ targets: l, y: { from: 75, to: 95 }, duration: 160, ease: 'Back.easeOut' });
+      Sfx.key(this.ci);
+      this.ci++; this.typed++;
+      this.hits.push(this.elapsed);
+      if (this.ci < this.words[this.wi].w.length) { this.markCurrent(); return; }
+      Sfx.word();
+      const sign = this.signs[this.wi];
+      this.sparks(24, sign.x, sign.y);
+      this.tweens.add({ targets: sign, scale: 1.6, yoyo: true, duration: 180 });
+      this.hare.bigHop = 1;
+      this.wi++; this.ci = 0;
+      if (this.wi >= this.words.length) this.finish(); else this.showWord();
+    }
+
+    bad() {
+      this.mistakes++;
+      Sfx.bad();
+      const l = this.letters[this.ci];
+      l.setColor(BAD);
+      this.tweens.add({ targets: l, x: { from: l.homeX - 10, to: l.homeX }, duration: 260, ease: 'Elastic.easeOut', onComplete: () => this.markCurrent() });
+      // zając się potyka
+      this.tweens.add({ targets: this.hare, angle: { from: -25, to: 0 }, duration: 400, ease: 'Bounce.easeOut' });
+      const star = this.add.text(this.hare.x, this.hare.y - 110, '💫', { fontSize: 40 }).setOrigin(0.5).setPadding(6).setDepth(6);
+      this.tweens.add({ targets: star, y: star.y - 40, alpha: 0, duration: 700, onComplete: () => star.destroy() });
+      this.cameras.main.shake(120, 0.004);
+      this.missText.setText(`💫 pomyłki: ${this.mistakes}`);
+    }
+
+    finish() {
+      this.done = true;
+      this.track.push(1);
+      const time = this.elapsed, d = this.data_;
+      const record = !d.best || time < d.best.time;
+      const firstRun = !d.best;
+      const stars = this.mistakes === 0 ? 3 : this.mistakes <= 3 ? 2 : 1;
+      d.runs++;
+      if (record) d.best = { time: +time.toFixed(2), track: this.track };
+      Z.save(this.me);
+      Sfx.win();
+      for (let i = 0; i < 4; i++) this.time.delayedCall(400 + i * 150, () =>
+        this.sparks(40, this.finishX + Phaser.Math.Between(-80, 160), GROUND - Phaser.Math.Between(150, 300)));
+      this.time.delayedCall(1100, () => Z.results(this, {
+        title: record && !firstRun ? '🏆 Nowy rekord!' : 'Meta! 🏁',
+        stars,
+        lines: [
+          `Czas: ${Z.secs(time)}   ·   Pomyłki: ${this.mistakes}`,
+          time < this.turtleTime ? 'Żółwik został w tyle! 🐢💨' : 'Żółwik był szybszy – spróbuj jeszcze raz! 🐢',
+          stars < 3 ? 'Gwiazdki są za dokładność – mniej pomyłek, więcej gwiazdek.' : 'Bez pomyłek – brawo!',
+        ],
+      }));
+    }
+
+    // gdzie jest duch po t sekundach (ułamek trasy)
+    ghostAt(t) {
+      const tr = this.data_.best.track, i = t / STEP, a = Math.floor(i);
+      if (a >= tr.length - 1) return 1;
+      return tr[a] + (tr[a + 1] - tr[a]) * (i - a);
+    }
+
+    update(_, dms) {
+      const dt = dms / 1000;
+      this.scroll();
+      const len = this.finishX - X0;
+
+      if (this.started && !this.done) {
+        this.elapsed += dt;
+        this.timer.setText('⏱ ' + Z.secs(this.elapsed));
+        while (this.elapsed >= this.nextSample) { this.track.push(+(this.typed / this.total).toFixed(3)); this.nextSample += STEP; }
+      }
+      const t = this.elapsed, hare = this.hare;
+
+      // zając goni swoje miejsce na trasie; podskakuje, gdy biegnie
+      const gap = X0 + this.typed * PX - hare.x;
+      hare.x += gap * (1 - Math.exp(-dt * 7));
+      if (Math.abs(gap) > 3 || hare.bigHop) {
+        hare.phase += dt * 16;
+        if (hare.phase >= Math.PI) { hare.phase -= Math.PI; hare.bigHop = 0; this.dust.explode(5, hare.x - 20, GROUND - 4); }
+        hare.y = GROUND - Math.sin(hare.phase) * (hare.bigHop ? 70 : 26);
+      } else { hare.phase = 0; hare.y += (GROUND - hare.y) * 0.3; }
+      // przy szybkim pisaniu (ponad 2 litery na sekundę) zając zostawia więcej kurzu
+      while (this.hits.length && this.hits[0] < t - 3) this.hits.shift();
+      if (this.started && !this.done && this.hits.length / 3 > 2 && Math.random() < 0.3) this.dust.explode(1, hare.x - 30, GROUND - 6);
+
+      const tf = this.started ? Math.min(1, t / this.turtleTime) : 0;
+      this.turtle.x = X0 + tf * len;
+      this.turtle.y = this.turtle.baseY - (tf < 1 && this.started ? Math.abs(Math.sin(t * 5)) * 4 : 0);
+      let gf = 0;
+      if (this.ghost) {
+        gf = this.started ? this.ghostAt(t) : 0;
+        this.ghost.x = X0 + gf * len;
+        this.ghost.y = this.ghost.baseY - (gf < 1 && this.started ? Math.abs(Math.sin(t * 14)) * 18 : 0);
+      }
+      [this.turtle, this.ghost, hare].forEach(r => {
+        if (!r) return;
+        r.tag.x = r.x;
+        r.tag.y = r.tagBelow ? r.y + 32 : r.y - r.tall - 14 - (r === this.ghost ? 34 : 0);
+      });
+
+      const mini = (k, f) => { if (this.mini[k]) this.mini[k].x = W / 2 - 300 + f * 600; };
+      mini('turtle', tf); mini('ghost', gf); mini('hare', Math.min(1, (hare.x - X0) / len));
+    }
+  }
+
+  Z.addMode({ id: 'race', name: 'Wyścig', icon: '🏁', desc: 'Wyprzedź Żółwika!', scene: Race });
+})();

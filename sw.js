@@ -10,7 +10,7 @@ const CACHE = 'klawiszek-' + VERSION;
 const FILES = [
   './', 'index.html', 'zolwik.html', 'landing.css', 'style.css', 'fonts.css',
   'fonts/baloo2-latin.woff2', 'fonts/baloo2-latin-ext.woff2',
-  'klawiszek.js', 'words.js', 'math.js', 'app.js',
+  'klawiszek.js', 'keys.js', 'games.js', 'words.js', 'math.js', 'app.js',
   'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'manifest.webmanifest',
 ];
 

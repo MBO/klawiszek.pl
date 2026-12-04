@@ -29,6 +29,9 @@
 </header>
 
 <main>
+  <!-- kafelki gier z listy w games.js -->
+  <nav class="games" id="games" aria-label="Gry"></nav>
+
   <section class="cards" aria-label="Co jest w grze">
     <article>
       <div class="big">🔤</div>
@@ -123,6 +126,23 @@
 </footer>
 
 <script src="klawiszek.js"></script>
+<script src="games.js"></script>
+<script>
+// a tile for every game in games.js
+(() => {
+  const nav = document.getElementById('games');
+  window.KLAWISZEK_GAMES.forEach(g => {
+    const tile = document.createElement(g.ready ? 'a' : 'div');
+    tile.className = 'game' + (g.ready ? '' : ' soon');
+    if (g.ready) tile.href = g.page;
+    const icon = document.createElement('span'); icon.className = 'game-icon'; icon.textContent = g.icon;
+    const name = document.createElement('b'); name.textContent = g.name;
+    const desc = document.createElement('span'); desc.textContent = g.ready ? g.desc : 'Wkrótce!';
+    tile.append(icon, name, desc);
+    nav.append(tile);
+  });
+})();
+</script>
 <script>
 // Open the tips for this device, and offer a one-click install where the browser allows it.
 (() => {
