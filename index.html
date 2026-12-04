@@ -29,9 +29,6 @@
 </header>
 
 <main>
-  <!-- kafelki gier z listy w games.js -->
-  <nav class="games" id="games" aria-label="Gry"></nav>
-
   <section class="cards" aria-label="Co jest w grze">
     <article>
       <div class="big">🔤</div>
@@ -53,6 +50,13 @@
       <h2>Komputer, tablet, telefon</h2>
       <p>Najlepiej na komputerze z prawdziwą klawiaturą – z Windows albo na Macu. Na tablecie i telefonie pisze się na klawiaturze na ekranie – dobry start przed laptopem.</p>
     </article>
+  </section>
+
+  <!-- pozostałe gry z games.js (Żółwik jest wyżej, w nagłówku) -->
+  <section class="more-games" id="more-games" aria-labelledby="more-games-h" hidden>
+    <h2 id="more-games-h">Gdy już znasz klawiaturę</h2>
+    <p class="small">Zaczynamy od żółwika, ale do innych gier można wejść od razu – bez odblokowywania.</p>
+    <nav class="games" id="games" aria-label="Inne gry"></nav>
   </section>
 
   <section class="handy" id="pod-reka">
@@ -128,10 +132,12 @@
 <script src="klawiszek.js"></script>
 <script src="games.js"></script>
 <script>
-// a tile for every game in games.js
+// a tile for every game in games.js except the home game (Żółwik, in the header)
 (() => {
   const nav = document.getElementById('games');
-  window.KLAWISZEK_GAMES.forEach(g => {
+  const more = window.KLAWISZEK_GAMES.filter(g => !g.home);
+  document.getElementById('more-games').hidden = !more.length;
+  more.forEach(g => {
     const tile = document.createElement(g.ready ? 'a' : 'div');
     tile.className = 'game' + (g.ready ? '' : ' soon');
     if (g.ready) tile.href = g.page;

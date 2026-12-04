@@ -336,7 +336,7 @@
   function renderMenu() {
     if (!store.current) return;
     const pb = $('#btn-player');
-    pb.innerHTML = `<span class="pl-avatar">${player().avatar}</span> ${esc(player().name)}`
+    pb.innerHTML = `<span class="pl-avatar">${player().avatar}</span> <span class="pl-name">${esc(player().name)}</span>`
       + ` <span class="pl-stars">· ⭐ <b>${data.stars}</b></span> <small>▾</small>`;
     pb.setAttribute('aria-label', `${player().name}, ${data.stars} ${plural(data.stars, 'gwiazdka', 'gwiazdki', 'gwiazdek')} – zmień gracza`);
     const math = isMath();
@@ -423,6 +423,7 @@
   $('#btn-start').onclick = () => startRound();
   $('#btn-album').onclick = openAlbum;
   $('#btn-notebook').onclick = () => openNotebook();
+  $('#btn-games').onclick = () => openGames();
   $('#btn-parent').onclick = () => openGate();
   $('#btn-player').onclick = () => openProfiles();
   $$('[data-back]').forEach(b => { b.onclick = toMenu; });
@@ -859,7 +860,7 @@
       }
       return;
     }
-    if ($('#ov-profiles.show') || $('#ov-gate.show')) {
+    if ($('#ov-profiles.show') || $('#ov-gate.show') || $('#ov-games.show')) {
       if (e.key === 'Escape' && store.current) closeOverlays();
       return;
     }
@@ -1337,6 +1338,25 @@
       speak(mathSolved({ a, b, op: cat.op, pl: String(RES[cat.op](a, b)) }), data.lang);
     };
   }
+
+  // ---------------------------------------------------------------- other games (games.js)
+  // Żółwik is home: the other games are always open, with nothing to unlock first – a child who
+  // already types (or plays on a new computer, without the save) can go straight there.
+  function openGames() {
+    const list = $('#games-list');
+    list.innerHTML = '';
+    (window.KLAWISZEK_GAMES || []).filter(g => !g.home).forEach(g => {
+      const t = document.createElement(g.ready ? 'a' : 'div');
+      t.className = 'game-tile' + (g.ready ? '' : ' soon');
+      if (g.ready) t.href = g.page;
+      t.innerHTML = `<span class="gt-icon">${g.icon}</span><b></b><small></small>`;
+      t.querySelector('b').textContent = g.name;
+      t.querySelector('small').textContent = g.ready ? g.desc : 'Wkrótce!';
+      list.appendChild(t);
+    });
+    $('#ov-games').classList.add('show');
+  }
+  $('#games-close').onclick = closeOverlays;
 
   // ---------------------------------------------------------------- profiles (siblings & friends)
   let newAvatar = AVATARS[0];

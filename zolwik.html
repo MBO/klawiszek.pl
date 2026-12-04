@@ -21,6 +21,7 @@
     <div class="top-actions">
       <button class="btn soft place" id="btn-notebook" title="Zeszyt – piszę, co chcę" aria-label="Zeszyt">✏️<span class="lbl"> Zeszyt</span></button>
       <button class="btn soft place" id="btn-album" title="Album" aria-label="Album">📒<span class="lbl"> Album</span></button>
+      <button class="btn soft place" id="btn-games" title="Inne gry" aria-label="Inne gry">🎮<span class="lbl"> Inne gry</span></button>
       <span class="bar-sep" aria-hidden="true"></span>
       <button class="btn soft player" id="btn-player" title="Zmień gracza"></button>
       <button class="btn soft icon-btn" id="btn-parent" title="Dla rodzica" aria-label="Dla rodzica">🔧</button>
@@ -257,10 +258,21 @@
   </div>
 </div>
 
+<!-- other games on klawiszek.pl (games.js); always open, Żółwik stays home -->
+<div class="overlay" id="ov-games">
+  <div class="card wide-card">
+    <h2>Inne gry 🎮</h2>
+    <p>Gdy już znasz klawiaturę, spróbuj czegoś szybszego. Żółwik zawsze tu na ciebie czeka&nbsp;🐢</p>
+    <div class="games-list" id="games-list"></div>
+    <div class="end-actions"><button class="btn soft small" id="games-close">Zamknij</button></div>
+  </div>
+</div>
+
 <div id="confetti"></div>
 
 <script src="klawiszek.js"></script>
 <script src="keys.js"></script>
+<script src="games.js"></script>
 <script src="words.js"></script>
 <script src="math.js"></script>
 <script src="app.js"></script>

@@ -5,7 +5,7 @@
  * Every fetch asks the server first ('no-cache'): GitHub Pages lets the browser keep files for
  * 10 minutes, so right after a deploy it could pair a new page with an old app.js.
  */
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = 'klawiszek-' + VERSION;
 const FILES = [
   './', 'index.html', 'zolwik.html', 'landing.css', 'style.css', 'fonts.css',

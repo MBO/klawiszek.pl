@@ -334,8 +334,16 @@ textarea { width: 100%; font: 1rem/1.4 ui-monospace, Consolas, monospace; border
 @media (max-width: 600px) {
   #screen-menu .topbar { padding: .7rem .8rem; }
   #screen-menu .top-actions { flex-wrap: nowrap; gap: .4rem; margin-left: auto; }
-  .btn.place { padding: .6rem .75rem; }
+  .btn.place { padding: .6rem .6rem; }
   .btn.place .lbl { display: none; }
+  /* with three places the player chip must give way: no ▾, a long name ends in … */
+  .btn.player small { display: none; }
+  .pl-name { display: inline-block; vertical-align: bottom; max-width: 4.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .btn.player { gap: .25rem; padding-left: .7rem; padding-right: .7rem; }
+}
+@media (max-width: 400px) {
+  /* the smallest phones: the avatar alone says who is playing (the name stays in aria-label) */
+  .pl-name { display: none; }
 }
 .game-player { font-size: 1.8rem; }
 .wide-card { max-width: 760px !important; }
@@ -345,6 +353,13 @@ textarea { width: 100%; font: 1rem/1.4 ui-monospace, Consolas, monospace; border
 .prof.on { border-color: var(--go); background: #e9f9f0; }
 .prof b { font-size: 1.25rem; font-weight: 600; }
 .prof small { color: var(--muted); }
+.games-list { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: center; margin: .5rem 0 1rem; }
+.game-tile { border: 3px solid var(--line); background: #fff; border-radius: 20px; padding: .8rem 1.2rem; display: flex; flex-direction: column; align-items: center; width: 240px; color: var(--ink); text-decoration: none; transition: transform .15s; }
+.game-tile:hover { transform: translateY(-3px); border-color: var(--go); }
+.game-tile.soon { opacity: .6; }
+.gt-icon { font-size: 3rem; line-height: 1.1; }
+.game-tile b { font-size: 1.3rem; font-weight: 600; }
+.game-tile small { color: var(--muted); font-size: .95rem; line-height: 1.3; }
 .prof-av { font-size: 3rem; line-height: 1.2; }
 .prof-av.small { font-size: 1.8rem; }
 .prof-form { display: none; flex-direction: column; align-items: center; gap: .8rem; margin-top: .5rem; }
