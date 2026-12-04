@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wyścig z Zającem – Klawiszek</title>
+<meta name="description" content="Wyścig z Zającem – szybsza gra do nauki pisania dla dzieci, które znają już klawiaturę.">
+<meta name="theme-color" content="#7fd1ff">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #bfe9ff; overflow: hidden; }
+  #game { width: 100vw; height: 100vh; }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; font: 700 32px 'Baloo 2', sans-serif; color: #33415c; }
+</style>
+</head>
+<body>
+<div id="loading">🐇 Zając się rozgrzewa…</div>
+<div id="game"></div>
+<!-- Prototyp: Phaser z CDN. Przed wydaniem trzeba go skopiować do repozytorium (tryb offline, sw.js). -->
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
+<script src="words.js"></script>
+<script src="klawiszek.js"></script>
+<script src="zajac.js"></script>
+</body>
+</html>
