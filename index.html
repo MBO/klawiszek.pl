@@ -145,6 +145,10 @@
     const name = document.createElement('b'); name.textContent = g.name;
     const desc = document.createElement('span'); desc.textContent = g.ready ? g.desc : 'Wkrótce!';
     tile.append(icon, name, desc);
+    if (g.ready && g.keyboard) {
+      const kb = document.createElement('span'); kb.className = 'game-kb'; kb.textContent = '⌨️ Tylko z prawdziwą klawiaturą (także podłączoną do tabletu)';
+      tile.append(kb);
+    }
     nav.append(tile);
   });
 })();

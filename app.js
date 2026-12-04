@@ -1352,6 +1352,13 @@
       t.innerHTML = `<span class="gt-icon">${g.icon}</span><b></b><small></small>`;
       t.querySelector('b').textContent = g.name;
       t.querySelector('small').textContent = g.ready ? g.desc : 'Wkrótce!';
+      // on a phone or tablet: say up front that this game has no on-screen keyboard (it is not locked)
+      if (g.ready && g.keyboard && TOUCH) {
+        const k = document.createElement('span');
+        k.className = 'gt-kb';
+        k.textContent = '⌨️ Potrzebna prawdziwa klawiatura';
+        t.appendChild(k);
+      }
       list.appendChild(t);
     });
     $('#ov-games').classList.add('show');

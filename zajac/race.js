@@ -60,7 +60,7 @@
 
       this.buildHud();
       this.showWord();
-      Z.countdown(this, () => { this.started = true; });
+      Z.ready(this, () => { this.started = true; });
       Z.listenKeys(this, e => this.onKey(e));
     }
 

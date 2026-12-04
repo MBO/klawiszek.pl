@@ -35,6 +35,7 @@ main { max-width: 1000px; margin: 0 auto; padding: 0 1rem 2rem; }
 .game-icon { grid-row: span 2; font-size: 3rem; line-height: 1; }
 .game b { font-size: 1.4rem; }
 .game.soon { opacity: .6; }
+.game-kb { grid-column: 2; font-size: .9rem; color: var(--muted); }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
 .cards article, .parents { background: #fff; border-radius: 22px; padding: 1.2rem 1.3rem; box-shadow: 0 4px 0 var(--line); }
 .cards h2, .parents h2 { margin: .2rem 0 .4rem; font-weight: 600; }

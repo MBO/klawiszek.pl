@@ -206,6 +206,38 @@
     }));
   };
 
+  // Przed startem: „naciśnij spację”. Dziecko kładzie palce na klawiszach i zaczyna, kiedy chce,
+  // a spacja przy okazji pokazuje, że jest prawdziwa klawiatura. Na ekranie dotykowym bez klawiatury
+  // nie da się tu zacząć, więc mówimy wprost, czego potrzeba, i zostawiamy drogę do menu.
+  Z.ready = (scene, onGo) => {
+    const fix = o => o.setScrollFactor(0).setDepth(65);
+    const touch = Keys.TOUCH;
+    const box = fix(scene.add.container(W / 2, H / 2 + 10));
+    const bg = scene.add.graphics();
+    const h = touch ? 250 : 190;
+    bg.fillStyle(0x000000, 0.15); bg.fillRoundedRect(-330, -h / 2 + 8, 660, h, 30);
+    bg.fillStyle(0xffffff, 1); bg.fillRoundedRect(-330, -h / 2, 660, h, 30);
+    const parts = touch ? [
+      Z.text(scene, 0, -80, '⌨️ Potrzebna klawiatura', 40, { fontStyle: '800' }),
+      Z.text(scene, 0, -22, 'Tu piszemy na prawdziwej klawiaturze.\nPodłącz ją i naciśnij spację.', 24, { fontStyle: '400', lineSpacing: 4 }),
+    ] : [
+      Z.text(scene, 0, -45, 'Gotowe? Naciśnij spację', 44, { fontStyle: '800' }),
+      Z.text(scene, 0, 20, 'Połóż palce na klawiszach – zaczynamy, kiedy chcesz 🙂', 22, { color: Z.MUTED, fontStyle: '400' }),
+    ];
+    box.add([bg, ...parts]);
+    scene.tweens.add({ targets: parts[0], scale: 1.05, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const menu = touch ? Z.button(scene, W / 2, H / 2 + 105, 220, 58, '← Menu', () => scene.scene.start('menu'), { size: 24, depth: 66 }) : null;
+    const onKey = e => {
+      if (e.key !== ' ' || e.repeat) return;
+      e.preventDefault();
+      window.removeEventListener('keydown', onKey);
+      box.destroy(); if (menu) menu.destroy();
+      Z.countdown(scene, onGo);
+    };
+    window.addEventListener('keydown', onKey);
+    scene.events.once('shutdown', () => window.removeEventListener('keydown', onKey));
+  };
+
   // tablica na mecie: tytuł, gwiazdki, linijki tekstu; Enter – jeszcze raz, Esc – menu
   Z.results = (scene, { title, stars, lines }) => {
     const fix = o => o.setScrollFactor(0).setDepth(70);
