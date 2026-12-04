@@ -1214,25 +1214,34 @@
   // ---------------------------------------------------------------- album
   let albumCat = 'animals';
   function openAlbum() {
-    // in numbers mode, open on the number table of the current operation
-    if (isMath()) albumCat = currentCat().id;
+    // open on the stickers (or number table) of what the child is practising now
+    if (currentCat().kind !== 'sentence') albumCat = currentCat().id;
+    else if (isMath() !== !!window.MATH_CATEGORIES.find(c => c.id === albumCat)) albumCat = '';
     renderAlbum();
     show('album');
   }
   function renderAlbum() {
     const tabs = $('#album-tabs');
-    const wordCats = allCategories().filter(c => c.kind !== 'sentence');
-    const cats = isMath() ? [...window.MATH_CATEGORIES, ...wordCats] : [...wordCats, ...window.MATH_CATEGORIES];
+    // two groups in the same order as the menu (Cyfry belong to Liczby); the current mode comes first
+    const letters = allCategories().filter(c => c.kind !== 'sentence' && c.kind !== 'digits');
+    const numbers = [...window.CATEGORIES.filter(c => c.kind === 'digits'), ...window.MATH_CATEGORIES];
+    const groups = [['🔤 Litery', letters], ['🔢 Liczby', numbers]];
+    if (isMath()) groups.reverse();
+    const cats = [...groups[0][1], ...groups[1][1]];
     if (!cats.find(c => c.id === albumCat)) albumCat = cats[0].id;
     tabs.innerHTML = '';
-    cats.forEach(c => {
+    groups.forEach(([title, list]) => {
+      tabs.insertAdjacentHTML('beforeend', `<span class="tab-group">${title}</span>`);
+      list.forEach(c => addTab(c));
+    });
+    function addTab(c) {
       const [got, all] = hasTable(c) ? tableProgress(c) : isMathCat(c) ? [0, 0] : [c.items.filter(it => data.collected[itemKey(c, it)]).length, c.items.length];
       const b = document.createElement('button');
       b.className = 'tab' + (c.id === albumCat ? ' on' : '');
       b.innerHTML = `${c.icon} ${c.name} <small>${c.op === 'money' ? '🐷 ' + (window.moneyText(data.stats.piggy) || '0 zł') : got + '/' + all}</small>`;
       b.onclick = () => { albumCat = c.id; renderAlbum(); };
       tabs.appendChild(b);
-    });
+    }
     const grid = $('#album-grid');
     grid.innerHTML = '';
     const mathCat = window.MATH_CATEGORIES.find(c => c.id === albumCat);

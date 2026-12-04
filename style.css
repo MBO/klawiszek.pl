@@ -262,6 +262,7 @@ body:not(.no-colors) #fg-R2 { fill: color-mix(in srgb, var(--R2) 45%, #fdebd9); 
 .tab { border: 3px solid var(--line); background: #fff; border-radius: 14px; padding: .4rem .9rem; font-size: 1.05rem; }
 .tab.on { border-color: var(--go); background: #e9f9f0; }
 .tab small { color: var(--muted); }
+.tab-group { flex-basis: 100%; font-weight: 700; color: var(--muted); margin-top: .3rem; }
 .album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: .8rem; padding: 1rem 1.5rem; }
 .sticker { background: #fff; border: 3px dashed #d5dce8; border-radius: 18px; padding: .6rem; display: flex; flex-direction: column; align-items: center; gap: .1rem; min-height: 130px; }
 .sticker.got { border: 3px solid #ffe08a; box-shadow: 0 4px 0 #f1dc8f; transform: rotate(-1deg); }
