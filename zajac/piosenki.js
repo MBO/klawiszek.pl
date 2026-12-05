@@ -49,6 +49,12 @@ window.Zajac.SONGS = [
     ['g g g h h h j j j', '1.5 .5 2 1.5 .5 2 1.5 .5 2', 'Glo- ri- a, glo- ri- a, glo- ri- a'],
     ['h g h f d s a', '1 1 1 1 2 2 4', 'in ex- cel- sis De- e- o!'],
   ] },
+  { id: 'dzisiaj', shelf: 'swieta', title: 'Dzisiaj w Betlejem', icon: '🌠', low: -3, lines: [
+    ['f f a f g h h g h j', '1 .5 .5 .5 .5 1 .5 .5 .5 .5', 'Dzi- siaj w~Be- tle- jem, dzi- siaj w~Be- tle- jem'],
+    ['k l k j h g', '.5 .5 1 1 1 2', 'we- so- ła no- wi- na,'],
+    ['f f a f g h h g h j', '1 .5 .5 .5 .5 1 .5 .5 .5 .5', 'że Pan- na czy- sta, że Pan- na czy- sta'],
+    ['k l k j h g', '.5 .5 1 1 1 2', 'po- ro- dzi- ła Sy- na.'],
+  ] },
   { id: 'dzwonki', shelf: 'swieta', title: 'Dzwonią dzwonki sań', icon: '🛷', lines: [
     ['d d d d d d d g a s d', '1 1 2 1 1 2 1 1 1.5 .5 4'],
     ['f f f f f d d d d d s s d s g', '1 1 1.5 .5 1 1 1 .5 .5 1 1 1 1 2 2'],
@@ -61,15 +67,37 @@ window.Zajac.SONGS = [
     ['g d d f s s a d g', '1 1 1 1 1 1 .5 .5 2', 'Wlazł ko- tek na pło- tek i mru- ga,'],
     ['g d d f s s a d a', '1 1 1 1 1 1 .5 .5 2', 'ład- na to pio- sen- ka nie- dłu- ga.'],
   ] },
+  { id: 'kurki', shelf: 'dzieci', title: 'Były sobie kurki trzy', icon: '🐥', lines: [
+    ['a a g g h h g', '1 1 1 1 1 1 2'],
+    ['f f d d s s a', '1 1 1 1 1 1 2'],
+    ['g g f f d d s s', '1 1 1 1 1 1 1 1'],
+    ['g g f f d d s s', '1 1 1 1 1 1 1 1'],
+    ['a a g g h h g', '1 1 1 1 1 1 2'],
+    ['f f d d s s a', '1 1 1 1 1 1 2']
+  ] },
   { id: 'janie', shelf: 'dzieci', title: 'Panie Janie', icon: '🔔', low: -3, lines: [
     ['f g h f f g h f', '1 1 1 1 1 1 1 1', 'Pa- nie Ja- nie, pa- nie Ja- nie,'],
     ['h j k h j k', '1 1 2 1 1 2', 'ra- no wstań, ra- no wstań,'],
     ['k l k j h f k l k j h f', '.5 .5 .5 .5 1 1 .5 .5 .5 .5 1 1', 'wszyst- kie dzwo- ny bi- ją, wszyst- kie dzwo- ny bi- ją,'],
     ['f a f f a f', '1 1 2 1 1 2', 'bim bam bom, bim bam bom!'],
   ] },
-  { id: 'baranek', shelf: 'dzieci', title: 'Baranek Mary', icon: '🐑', lines: [
+  { id: 'misie', shelf: 'dzieci', title: 'Jadą, jadą misie', icon: '🧸', low: -3, lines: [
+    ['f f d f g a g k h g f', '1 1 1 1 2 2 2 2 1 1 2', 'Ja- dą, ja- dą mi- sie. Tra la la- la- la'],
+    ['f f d f g a g k h g f', '1 1 1 1 2 2 2 2 1 1 2', 'Śmie- ją im się py- sie. Tra la la- la- la'],
+    ['j h g j h g f d f g a f h k', '1 1 1 1 1 1 2 1 1 1 1 1 1 2', 'Przy- je- cha- ły do la- su, Na- ro- bi- ły ha- ła- su'],
+    ['j h g j h g f d f g a h g f', '1 1 1 1 1 1 2 1 1 1 1 1 1 2', 'Przy- je- cha- ły do bo- ru, Na- ro- bi- ły ru- mo- ru'],
+  ] },
+  { id: 'baranek', shelf: 'dzieci', title: 'Owieczka Mary', icon: '🐑', lines: [
     ['d s a s d d d s s s d g g', '1 1 1 1 1 1 2 1 1 2 1 1 2'],
     ['d s a s d d d d s s d s a', '1 1 1 1 1 1 1 1 1 1 1 1 4'],
+  ] },
+  { id: 'niedzwiedz', shelf: 'dzieci', title: 'Stary niedźwiedź mocno śpi', icon: '🐻', lines: [
+    ['a d d d f s a', '1 1 1 1 2 2 4', 'Sta- ry niedź- wiedź moc- no śpi.'],
+    ['d g g g k h g', '1 1 1 1 2 2 4', 'Sta- ry niedź- wiedź moc- no śpi.'],
+    ['k j k l k j', '1 1 1 1 3 1', 'My się go bo- i- my,'],
+    ['l k j h g d', '1 1 1 1 2 2', 'na pal- cach cho- dzi- my,'],
+    ['a d d d f s g', '1 1 1 1 2 2 4', 'Jak się zbu- dzi to nas zje'],
+    ['a d d d f s a', '1 1 1 1 2 2 4', 'Jak się zbu- dzi to nas zje'],
   ] },
   { id: 'most', shelf: 'dzieci', title: 'Most londyński', icon: '🌉', lines: [
     ['g h g f d f g s d f d f g', '1.5 .5 1 1 1 1 2 1 1 2 1 1 2'],

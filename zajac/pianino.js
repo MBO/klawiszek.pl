@@ -58,7 +58,8 @@
   // ---------- instrument: marimba z samych oscylatorów ----------
   function voice(f, { v = 0.16, len = 1, when = 0 } = {}) {
     const ctx = Sfx.ctx();
-    if (!ctx) return;
+    if (!ctx || !(f > 0)) return;
+    if (!Number.isFinite(len)) len = 1;   // literówka w długości nuty (piosenki.js) nie psuje dźwięku
     const t = ctx.currentTime + when;
     const part = (mul, type, vol, decay) => {
       const o = ctx.createOscillator(), g = ctx.createGain();
@@ -82,7 +83,7 @@
     song.lines.forEach(([keys, durs, words], line) => {
       const ks = keys.split(' '), ds = durs.split(' ').map(Number);
       const ws = words ? words.split(' ') : ks.map(k => tun.names[KEYS.indexOf(k)]);
-      if (ks.length !== ds.length || ks.length !== ws.length) console.warn('Pianino: linijka nie pasuje', song.id, line);
+      if (ks.length !== ds.length || ks.length !== ws.length || ds.some(d => !(d > 0))) console.warn('Pianino: linijka nie pasuje', song.id, line);
       ks.forEach((k, i) => { notes.push({ k: KEYS.indexOf(k), b, dur: ds[i], syl: ws[i], line }); b += ds[i]; });
     });
     return notes;
