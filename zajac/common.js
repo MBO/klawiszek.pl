@@ -102,6 +102,15 @@
       count: () => tone(440, 0.15, 'sine', 0.08),
       go: () => tone(880, 0.35, 'sine', 0.08),
       win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.3, 'triangle', 0.08, i * 0.1)),
+      // wspólny kontekst dla trybów z własnym instrumentem (pianino); null, gdy dźwięk wyłączony
+      ctx() {
+        if (!on) return null;
+        try {
+          ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+          if (ctx.state === 'suspended') ctx.resume();
+          return ctx;
+        } catch (e) { return null; }
+      },
       toggle() { on = !on; return on; },
       get on() { return on; },
     };

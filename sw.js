@@ -6,13 +6,13 @@
  * 10 minutes, so right after a deploy it could pair a new page with an old app.js. GitHub's CDN
  * ignores that request, so the pages also add the deploy time to their own files (?v=…, loadOwn).
  */
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = 'klawiszek-' + VERSION;
 const FILES = [
   './', 'index.html', 'zolwik.html', 'landing.css', 'style.css', 'fonts.css',
   'fonts/baloo2-latin.woff2', 'fonts/baloo2-latin-ext.woff2',
   'klawiszek.js', 'keys.js', 'games.js', 'words.js', 'math.js', 'app.js',
-  'zajac.html', 'zajac/common.js', 'zajac/menu.js', 'zajac/race.js', 'zajac/skoki.js', 'zajac/start.js',
+  'zajac.html', 'zajac/common.js', 'zajac/menu.js', 'zajac/race.js', 'zajac/skoki.js', 'zajac/pianino.js', 'zajac/start.js',
   'vendor/phaser/phaser.min.js',
   'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'manifest.webmanifest',
 ];
