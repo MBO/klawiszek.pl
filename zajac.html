@@ -6,8 +6,6 @@
 <title>Zając Klawiszek – szybsze pisanie</title>
 <meta name="description" content="Wyścig z Zającem – szybsza gra do nauki pisania dla dzieci, które znają już klawiaturę.">
 <meta name="theme-color" content="#7fd1ff">
-<!-- gra jeszcze w testach (preview w games.js): bez wyszukiwarek; usunąć razem z preview -->
-<meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script>
 // Our own scripts and styles get this deploy's time (?v=…): GitHub's CDN keeps each file up to 10 minutes on its
@@ -30,7 +28,7 @@ loadOwn('fonts.css');
 <div id="game"></div>
 <!-- Prototyp: Phaser z CDN. Przed wydaniem trzeba go skopiować do repozytorium (tryb offline, sw.js). -->
 <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
-<script>loadOwn('words.js', 'klawiszek.js', 'keys.js', 'zajac/common.js', 'zajac/menu.js',
+<script>loadOwn('words.js', 'klawiszek.js', 'games.js', 'keys.js', 'zajac/common.js', 'zajac/menu.js',
   // tryby: jeden plik na tryb; kolejność = kolejność kafelków w menu
   'zajac/race.js', 'zajac/skoki.js', 'zajac/start.js');</script>
 </body>

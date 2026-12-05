@@ -12,11 +12,12 @@
  *              włączony podgląd. Włączenie: dowolna strona z ?podglad (np. zolwik.html?podglad),
  *              wyłączenie: ?podglad=0. Zapamiętuje się w tej przeglądarce (localStorage).
  *              Strona gry działa dla każdego, kto zna adres – podgląd tylko jej nie pokazuje.
+ *              To samo działa dla trybów w grze: Zajac.addMode({ …, preview: true }) – patrz zajac/common.js.
  */
 window.KLAWISZEK_GAMES = [
   { id: 'zolwik', name: 'Żółwik Klawiszek', icon: '🐢', page: 'zolwik.html', ready: true, home: true,
     desc: 'Spokojnie, we własnym tempie: słowa, liczby i naklejki.' },
-  { id: 'zajac', name: 'Zając Klawiszek', icon: '🐇', page: 'zajac.html', ready: true, keyboard: true, preview: true,
+  { id: 'zajac', name: 'Zając Klawiszek', icon: '🐇', page: 'zajac.html', ready: true, keyboard: true,
     desc: 'Szybciej! Wyścigi i skoki dla tych, co znają już klawiaturę.' },
 ];
 

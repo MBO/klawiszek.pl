@@ -5,6 +5,7 @@
  * Nowy tryb to jeden plik z klasą sceny Phasera i wywołaniem:
  *   Zajac.addMode({ id: 'race', name: 'Wyścig', icon: '🏁', desc: '…', scene: RaceScene })
  * Menu (menu.js) samo pokaże go jako kafelek, a start.js doda jego scenę do gry.
+ * Tryb w testach: addMode({ …, preview: true }) – widać go tylko przy włączonym podglądzie (?podglad).
  *
  * Zapis (klawiszek.js): games.zajac = { players: { id: { cat, polish, modes: { <id trybu>: { best, runs, … } } } } }
  */
@@ -17,7 +18,8 @@
     FACE: -1,
     CATS: ['animals', 'food', 'world'],
     modes: [],
-    addMode(def) { this.modes.push(def); },
+    // tryb z preview: true jest jeszcze w testach – jest w menu tylko przy włączonym podglądzie (?podglad, games.js)
+    addMode(def) { if (!def.preview || window.KLAWISZEK_PREVIEW) this.modes.push(def); },
   };
   const { W, H, GROUND, FONT, INK } = Z;
   const Keys = window.KlawiszekKeys;
