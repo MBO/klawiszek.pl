@@ -86,8 +86,7 @@
       this.ghostRun = recent.length ? recent.reduce((a, b) => (b.time < a.time ? b : a)) : null;
       Object.assign(this, { wi: 0, ci: 0, typed: 0, mistakes: 0, started: false, done: false, canRestart: false, elapsed: 0, track: [0], nextSample: STEP, hits: [], gaps: [], lastHit: 0 });
 
-      const cam = this.cameras.main;
-      cam.setBounds(0, 0, this.finishX + 700, H);
+      Z.camera(this);   // śledzenie zająca – niżej, gdy już jest
       this.scroll = Z.scenery(this);
 
       // start, tabliczki ze słowami, meta
@@ -96,10 +95,10 @@
       this.signs = this.words.map(w => {
         const x = X0 + (pos + w.w.length / 2) * PX;
         pos += w.w.length;
-        this.add.image(x, GROUND + 4, 'sign').setOrigin(0.5, 1).setDepth(-4);
+        Z.image(this, x, GROUND + 4, 'sign').setOrigin(0.5, 1).setDepth(-4);
         return Z.icon(this, x, GROUND - Z.SIGN_MID, w.e, 44).setDepth(-3);
       });
-      this.add.image(this.finishX, GROUND + 6, 'flag').setOrigin(0, 1).setDepth(-4);
+      Z.image(this, this.finishX, GROUND + 6, 'flag').setOrigin(0, 1).setDepth(-4);
       Z.text(this, this.finishX + 60, GROUND - 210, 'META', 36, { fontStyle: '800' });
 
       // biegacze, każdy na swoim torze: duch z tyłu, zając, Żółwik z przodu
@@ -114,7 +113,7 @@
       if (this.ghostRun) this.ghost = runner('🐇', 84, GROUND - 14, 2, 'Ostatnio najlepszy', MUTED).setAlpha(0.35);
       this.hare = runner('🐇', 96, GROUND, 5, 'Ty', INK);
       this.hare.phase = 0;
-      cam.startFollow(this.hare, true, 0.12, 0.12, -300, 0);
+      Z.camera(this, { width: this.finishX + 700, follow: this.hare, lerp: 0.12, offsetX: -300 });
 
       this.dust = this.add.particles(0, 0, 'dot', { speed: { min: 20, max: 80 }, angle: { min: 180, max: 260 }, scale: { start: 0.9, end: 0 }, alpha: { start: 0.7, end: 0 }, lifespan: 500, tint: 0xd9b38c, emitting: false }).setDepth(4);
       this.sparks = Z.confetti(this);

@@ -76,10 +76,10 @@
       this.hurdles = [];
       let x = X0 + 500;
       this.words.forEach((w, wi) => {
-        this.add.image(x - WORD_GAP / 2 - 40, GROUND + 4, 'sign').setOrigin(0.5, 1).setDepth(-4);
+        Z.image(this, x - WORD_GAP / 2 - 40, GROUND + 4, 'sign').setOrigin(0.5, 1).setDepth(-4);
         Z.icon(this, x - WORD_GAP / 2 - 40, GROUND - Z.SIGN_MID, w.e, 44).setDepth(-3);
         [...w.w].forEach((ch, ci) => {
-          const fence = this.add.image(x, GROUND + 6, 'hurdle').setOrigin(0.5, 1).setDepth(3);
+          const fence = Z.image(this, x, GROUND + 6, 'hurdle').setOrigin(0.5, 1).setDepth(3);
           const bubble = this.add.circle(x, GROUND - 120, 38, 0xffffff).setDepth(3).setStrokeStyle(4, 0xe3e8f0);
           const letter = Z.text(this, x, GROUND - 122, ch, 54, { fontStyle: '800' }).setDepth(3);
           this.hurdles.push({ x, ch, wi, last: ci === w.w.length - 1, fence, bubble, letter, bumped: false });
@@ -88,9 +88,9 @@
         x += WORD_GAP;
       });
       this.finishX = x;
-      this.add.image(this.finishX, GROUND + 6, 'flag').setOrigin(0, 1).setDepth(-4);
+      Z.image(this, this.finishX, GROUND + 6, 'flag').setOrigin(0, 1).setDepth(-4);
       Z.text(this, this.finishX + 60, GROUND - 210, 'META', 36, { fontStyle: '800' });
-      this.cameras.main.setBounds(0, 0, this.finishX + 700, H);
+      Z.camera(this);   // śledzenie zająca – niżej, gdy już jest
 
       // duch biegnie trochę z tyłu, za płotkami; nad nim podpis
       if (this.ghostRun) {
@@ -99,7 +99,7 @@
       }
       this.hare = Z.emoji(this, X0, GROUND, '🐇', 96).setDepth(5);
       this.hare.phase = 0;
-      this.cameras.main.startFollow(this.hare, true, 0.15, 0.15, -350, 0);
+      Z.camera(this, { width: this.finishX + 700, follow: this.hare, lerp: 0.15, offsetX: -350 });
       this.sparks = Z.confetti(this);
       this.dust = this.add.particles(0, 0, 'dot', { speed: { min: 20, max: 80 }, angle: { min: 180, max: 260 }, scale: { start: 0.9, end: 0 }, alpha: { start: 0.7, end: 0 }, lifespan: 500, tint: 0xd9b38c, emitting: false }).setDepth(4);
       // smugi stoją w miejscu na trasie, a zając ucieka do przodu – wyglądają jak wiatr za nim

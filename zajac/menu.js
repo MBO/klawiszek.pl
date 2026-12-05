@@ -9,6 +9,7 @@
   class Menu extends Phaser.Scene {
     constructor() { super('menu'); }
     create() {
+      Z.camera(this);
       this.scroll = Z.scenery(this);
       const { name, avatar, me } = Z.player();
       this.me = me;

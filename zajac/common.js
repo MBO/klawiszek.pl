@@ -22,6 +22,30 @@
   const { W, H, GROUND, FONT, INK } = Z;
   const Keys = window.KlawiszekKeys;
 
+  // ---------- ostrość na dużych i gęstych ekranach ----------
+  // Gra „myśli” w W×H (1280×720), ale płótno ma S razy więcej pikseli (start.js wybiera S z miejsca
+  // na ekranie i gęstości pikseli). Kamera powiększa świat S razy, napisy i emoji rysują się w S razy
+  // większej rozdzielczości, a obrazki z makeTextures są rysowane S razy większe i pomniejszane.
+  // Tryby piszą dalej w 1280×720; z kamery korzystają tylko przez Z.camera.
+  Z.S = 1;
+  const addText = Phaser.GameObjects.GameObjectFactory.prototype.text;
+  Phaser.GameObjects.GameObjectFactory.prototype.text = function (x, y, text, style) {
+    return addText.call(this, x, y, text, Object.assign({ resolution: Z.S }, style));
+  };
+  // Kamera powiększa od lewego górnego rogu, więc wszystko z setScrollFactor(0) zostaje tam, gdzie było.
+  // Phaser liczy granice i śledzenie tak, jakby powiększał od środka – stąd poprawki o (S − 1) · pół ekranu.
+  //   width  – szerokość świata (granice kamery); bez niej kamera stoi w miejscu
+  //   follow – kogo śledzić; offsetX jak w startFollow przy zwykłej kamerze (ujemne: postać bardziej z lewej)
+  Z.camera = (scene, { width, follow, lerp = 0.12, offsetX = 0 } = {}) => {
+    const cam = scene.cameras.main, S = Z.S;
+    cam.setOrigin(0, 0).setZoom(S);
+    if (width) cam.setBounds((S - 1) * W / 2, (S - 1) * H / 2, width, H);
+    if (follow) cam.startFollow(follow, true, lerp, lerp, offsetX + W / 2, 0);
+    return cam;
+  };
+  // obrazek z makeTextures we właściwym rozmiarze
+  Z.image = (scene, x, y, key) => scene.add.image(x, y, key).setScale(1 / Z.S);
+
   // ---------- zapis ----------
   const K = window.Klawiszek;
   let guest = null;   // gość: wyniki tylko do zamknięcia strony
@@ -92,7 +116,10 @@
   // ---------- obrazki rysowane w kodzie ----------
   Z.makeTextures = scene => {
     if (scene.textures.exists('ground')) return;
-    const g = scene.make.graphics({ add: false });
+    // rysujemy w 1280×720, ale tekstura ma S razy więcej pikseli (Z.image i scenery pomniejszają z powrotem)
+    const S = Z.S, g = scene.make.graphics({ add: false }).setScale(S);
+    const generate = g.generateTexture.bind(g);
+    g.generateTexture = (key, w, h) => generate(key, Math.ceil(w * S), Math.ceil(h * S));
     // wzgórza: koła zawinięte na brzegach, żeby pas się powtarzał bez szwu
     const hills = (key, color, w, h, bumps) => {
       g.clear(); g.fillStyle(color, 1);
@@ -134,7 +161,9 @@
     [14, 42].forEach(y => { for (let i = 0; i < 4; i++) { g.fillStyle(i % 2 ? 0xff6b6b : 0xffffff, 1); g.fillRect(i * 22.5, y, 22.5, 14); } });
     g.lineStyle(2, 0x8b5a2b, 1); g.strokeRect(0, 14, 90, 14); g.strokeRect(0, 42, 90, 14);
     g.generateTexture('hurdle', 90, 80);
-    g.clear(); g.fillStyle(0xffffff, 1); g.fillCircle(8, 8, 8); g.generateTexture('dot', 16, 16);
+    // kropka dla cząsteczek: zwykłej wielkości (ich rozmiar ustawiają same emitery)
+    g.setScale(1);
+    g.clear(); g.fillStyle(0xffffff, 1); g.fillCircle(8, 8, 8); generate('dot', 16, 16);
     g.destroy();
   };
 
@@ -145,8 +174,8 @@
     sky.fillGradientStyle(0x7fd1ff, 0x7fd1ff, 0xe8f7ff, 0xe8f7ff, 1); sky.fillRect(0, 0, W, H);
     scene.add.circle(1060, 120, 60, 0xffe066).setScrollFactor(0).setDepth(-19);
     const layer = (key, y, f, depth) => {
-      const t = scene.add.tileSprite(0, y, W, scene.textures.get(key).getSourceImage().height, key)
-        .setOrigin(0, 1).setScrollFactor(0).setDepth(depth);
+      const t = scene.add.tileSprite(0, y, W, scene.textures.get(key).getSourceImage().height / Z.S, key)
+        .setOrigin(0, 1).setScrollFactor(0).setDepth(depth).setTileScale(1 / Z.S);
       t.f = f; return t;
     };
     const layers = [
@@ -154,8 +183,9 @@
       layer('hillsNear', GROUND + 10, 0.4, -16), layer('trees', GROUND + 6, 0.65, -15),
       layer('ground', H + 20, 1, -5),
     ];
-    // przesuwa warstwy za kamerą (dalsze wolniej); chmury płyną same
-    return () => layers.forEach(l => { l.tilePositionX = scene.cameras.main.scrollX * l.f + (l.f === 0.1 ? scene.time.now * 0.01 : 0); });
+    // przesuwa warstwy za kamerą (dalsze wolniej); chmury płyną same.
+    // tilePositionX liczy się w pikselach tekstury, a te są S razy gęstsze – stąd × Z.S
+    return () => layers.forEach(l => { l.tilePositionX = (scene.cameras.main.scrollX * l.f + (l.f === 0.1 ? scene.time.now * 0.01 : 0)) * Z.S; });
   };
 
   // emoji jako postać (zając, żółw). Pod obrazkiem emoji jest pusty pas (różny w każdym systemie),
@@ -167,8 +197,10 @@
     let top = -1, bottom = -1;
     for (let i = 3; i < d.length; i += 4) if (d[i] > 40) { const row = Math.floor((i >> 2) / c.width); if (top < 0) top = row; bottom = row; }
     if (bottom < 0) { top = 0; bottom = c.height - 1; }   // nic nie widać (brak emoji?) – cały prostokąt
-    t.setOrigin(0.5, Math.min(1, (bottom + 1 - SINK) / c.height));
-    t.tall = bottom - top + 1 - SINK;   // od linii łap do czubka uszu
+    // płótno napisu ma Z.S razy więcej pikseli niż gra
+    const r = t.style.resolution || 1;
+    t.setOrigin(0.5, Math.min(1, (bottom + 1 - SINK * r) / c.height));
+    t.tall = (bottom - top + 1) / r - SINK;   // od linii łap do czubka uszu (w pikselach gry)
     return t;
   };
   // emoji jako obrazek na tabliczce: środek tego, co naprawdę narysowane, trafia w (x, y)
