@@ -56,6 +56,12 @@
     const me = Object.assign({ cat: 'animals', polish: false, modes: {} }, p ? g[s.current] : guest);
     return { name: p ? p.name : null, avatar: p ? p.avatar : '🙂', me };
   };
+  // podpis zająca w grze: zwierzątko i imię gracza (jak w Żółwiku), gość – po prostu „Ty”
+  Z.who = () => {
+    const { name, avatar } = Z.player();
+    if (!name) return { label: 'Ty', icon: '🐇' };
+    return { label: `${avatar} ${name.length > 12 ? name.slice(0, 11) + '…' : name}`, icon: avatar };
+  };
   Z.save = me => {
     const s = K.load();
     if (!s.players[s.current]) { guest = me; return; }

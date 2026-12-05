@@ -92,13 +92,16 @@
       Z.text(this, this.finishX + 60, GROUND - 210, 'META', 36, { fontStyle: '800' });
       Z.camera(this);   // śledzenie zająca – niżej, gdy już jest
 
-      // duch biegnie trochę z tyłu, za płotkami; nad nim podpis
+      // duch biegnie trochę z tyłu, za płotkami; podpis pod nim (o rząd niżej niż podpis zająca)
       if (this.ghostRun) {
         this.ghost = Z.emoji(this, X0, GROUND - 14, '🐇', 84).setDepth(2).setAlpha(0.35);
         this.ghost.tag = Z.text(this, X0, 0, 'Twój zwykły bieg', 20, { color: MUTED, backgroundColor: '#ffffffcc' }).setPadding(8, 2).setDepth(2);
       }
       this.hare = Z.emoji(this, X0, GROUND, '🐇', 96).setDepth(5);
       this.hare.phase = 0;
+      // kto biegnie: zwierzątko i imię pod łapami – nad zającem są już litery na płotkach
+      this.who = Z.who();
+      this.hare.tag = Z.text(this, X0, GROUND + 30, this.who.label, 20, { color: INK, backgroundColor: '#ffffffcc' }).setPadding(8, 2).setDepth(5);
       Z.camera(this, { width: this.finishX + 700, follow: this.hare, lerp: 0.15, offsetX: -350 });
       this.sparks = Z.confetti(this);
       this.dust = this.add.particles(0, 0, 'dot', { speed: { min: 20, max: 80 }, angle: { min: 180, max: 260 }, scale: { start: 0.9, end: 0 }, alpha: { start: 0.7, end: 0 }, lifespan: 500, tint: 0xd9b38c, emitting: false }).setDepth(4);
@@ -131,8 +134,8 @@
         const track = fix(this.add.graphics());
         track.fillStyle(0xffffff, 0.8); track.fillRoundedRect(W / 2 - 200, 134, 400, 10, 5);
         fix(this.add.text(W / 2 + 214, 139, '🏁', { fontSize: 22 }).setOrigin(0.5).setPadding(6));
-        const dot = a => fix(this.add.text(W / 2 - 200, 139, '🐇', { fontSize: 24 }).setOrigin(0.5).setPadding(6).setScale(Z.FACE, 1).setAlpha(a));
-        this.mini = { ghost: dot(0.4), hare: dot(1) };
+        const dot = (a, e) => fix(this.add.text(W / 2 - 200, 139, e, { fontSize: 24 }).setOrigin(0.5).setPadding(6).setScale(Z.FACE, 1).setAlpha(a));
+        this.mini = { ghost: dot(0.4, '🐇'), hare: dot(1, this.who.icon) };   // ty – twoje zwierzątko
       }
       Z.exitButton(this);
     }
@@ -233,7 +236,7 @@
       const base = GROUND - 14;
       if (h && moving) g.y = base - Math.sin((x - h.x + JUMP / 2) / JUMP * Math.PI) * 140;
       else g.y = base - (moving ? Math.abs(Math.sin(this.elapsed * 14)) * 14 : 0);
-      g.tag.x = g.x; g.tag.y = GROUND + 30;   // pod nogami – nad zającem są już litery na płotkach
+      g.tag.x = g.x; g.tag.y = GROUND + 64;   // pod nogami, rząd niżej niż podpis zająca
     }
 
     update(_, dms) {
@@ -306,6 +309,7 @@
         }
       }
 
+      hare.tag.x = hare.x;
       if (this.mini) {
         const len = this.finishX - X0, at = x => W / 2 - 200 + Phaser.Math.Clamp((x - X0) / len, 0, 1) * 400;
         this.mini.ghost.x = at(this.ghost.x); this.mini.hare.x = at(hare.x);

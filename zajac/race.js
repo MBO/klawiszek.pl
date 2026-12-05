@@ -111,7 +111,8 @@
       };
       this.turtle = runner('🐢', 64, GROUND + 60, 7, 'Żółwik', GOOD, true);
       if (this.ghostRun) this.ghost = runner('🐇', 84, GROUND - 14, 2, 'Ostatnio najlepszy', MUTED).setAlpha(0.35);
-      this.hare = runner('🐇', 96, GROUND, 5, 'Ty', INK);
+      this.who = Z.who();
+      this.hare = runner('🐇', 96, GROUND, 5, this.who.label, INK);
       this.hare.phase = 0;
       Z.camera(this, { width: this.finishX + 700, follow: this.hare, lerp: 0.12, offsetX: -300 });
 
@@ -140,7 +141,7 @@
       fix(this.add.text(W / 2 + 312, 203, '🏁', { fontSize: 26 }).setOrigin(0.5).setPadding(6));
       dot('turtle', '🐢', 1);
       if (this.ghost) dot('ghost', '🐇', 0.4);
-      dot('hare', '🐇', 1);
+      dot('hare', this.who.icon, 1);   // ty: twoje zwierzątko – od razu widać, która kropka to ty, a która duch
       this.timer = fix(this.add.text(W - 30, 30, '⏱ 0,0 s', { fontFamily: Z.FONT, fontSize: 34, fontStyle: '800', color: INK }).setOrigin(1, 0).setPadding(6));
       if (this.data_.best) fix(this.add.text(W - 30, 78, `rekord ${Z.secs(this.data_.best.time)}`, { fontFamily: Z.FONT, fontSize: 22, color: MUTED }).setOrigin(1, 0).setPadding(4));
       fix(this.add.text(W - 30, this.data_.best ? 106 : 78, `🐢 ${Math.round(60 / this.turtleSpl)} liter/min`, { fontFamily: Z.FONT, fontSize: 20, color: MUTED }).setOrigin(1, 0).setPadding(4));
