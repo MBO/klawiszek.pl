@@ -1,28 +1,79 @@
 /*
  * Tryb „Wyścig”: zając biegnie, kiedy dziecko pisze – każda dobra litera to kawałek trasy.
- * Ścigamy się z Żółwikiem (stałe, spokojne tempo) i z duchem – własnym najlepszym biegiem.
  * Pomyłka nie cofa zająca, ale się potyka; gwiazdki są za dokładność, nie za szybkość.
  *
- * Zapis trybu: { best: { time, track }, runs }, track – ułamek trasy co STEP sekund (z tego jedzie duch).
+ * Dwóch rywali, każdy z innych danych:
+ *   Żółwik – rozgrywający: twoje zwykłe tempo, trochę wolniej. Biegnie równo przez cały wyścig
+ *            (żadnego doganiania ani czekania). Piszesz jak zwykle – wygrywasz o włos.
+ *   duch   – twój najlepszy bieg z ostatnich RECENT: pokazuje, czy idziesz do przodu. Stary
+ *            szczęśliwy rekord sam wypada z listy, więc niczego nie trzeba kasować.
+ *
+ * Zapis trybu: { runs, best: { time } – rekord wszech czasów (tylko liczba),
+ *   recent: { basic|pl: [{ spl, time, track }] } – ostatnie biegi, osobno z polskimi literami i bez,
+ *   turtle: { basic|pl: spl } – tempo Żółwika w ostatnim wyścigu }
+ * spl – sekundy na literę; track – ułamek trasy co STEP sekund (z tego jedzie duch).
  */
 (() => {
   const Z = window.Zajac;
   const { W, H, GROUND, INK, MUTED, GOOD, BAD, FACE, Sfx } = Z;
   const PX = 72, X0 = 260;
   const TARGET = 46;         // ile liter ma trasa (mniej więcej)
-  const TURTLE_PACE = 1.1;   // Żółwik: sekund na literę
   const STEP = 0.2;          // co ile sekund zapisujemy ślad ducha
+  const RECENT = 5;          // tyle ostatnich biegów pamiętamy
+
+  // ---------- tempo Żółwika (sekundy na literę: więcej = wolniej) ----------
+  const TURTLE = {
+    share: 0.9,        // 90% twojej zwykłej szybkości (mediana ostatnich biegów)
+    cap: 0.95,         // nigdy szybciej niż 95% twojego najlepszego z ostatnich – zawsze do pobicia
+    step: 0.1,         // po jednym wyścigu tempo zmienia się najwyżej o 10%
+    slowest: 3,        // 20 liter na minutę – wolniej tylko wtedy, gdy dziecko też pisze wolniej
+    fromZolwik: 0.8,   // bez wyścigów: 80% średniej szybkości z gry Żółwik (spokojne pisanie)
+    fresh: 2,          // nowy gracz bez żadnych danych: 30 liter na minutę
+  };
+  const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  // średnia szybkość z Żółwika (stats.ms / stats.chars), jeśli dziecko już tam pisało
+  function zolwikSpl() {
+    const s = window.Klawiszek.load();
+    const p = s.games.zolwik && s.games.zolwik.players && s.games.zolwik.players[s.current];
+    const st = p && p.stats;
+    return st && st.chars >= 20 && st.ms > 0 ? st.ms / 1000 / st.chars : null;
+  }
+  // tempo na najbliższy wyścig: z ostatnich biegów (albo z Żółwika, albo powoli), wygładzone i z limitami
+  function turtlePace(d, key) {
+    const recent = d.recent[key] || [];
+    let spl;
+    if (recent.length) spl = median(recent.map(r => r.spl)) / TURTLE.share;
+    else { const z = zolwikSpl(); spl = z ? z / TURTLE.fromZolwik : TURTLE.fresh; }
+    // wygładzamy dopiero od drugiego wyścigu: po pierwszym tempo Żółwika było tylko zgadywane,
+    // więc od razu przeskakuje do tego, jak dziecko naprawdę biega
+    const prev = d.turtle[key];
+    if (prev && recent.length >= 2) spl = Math.min(prev * (1 + TURTLE.step), Math.max(prev * (1 - TURTLE.step), spl));
+    spl = Math.min(spl, TURTLE.slowest);
+    // na końcu, bo to najważniejsze: Żółwika zawsze da się pokonać – także gdy dziecko pisze wolniej
+    // niż „najwolniejszy” Żółwik
+    if (recent.length) spl = Math.max(spl, Math.min(...recent.map(r => r.spl)) / TURTLE.cap);
+    return spl;
+  }
+
+  Z.turtlePace = turtlePace;   // także do sprawdzania i (kiedyś) do panelu rodzica
 
   class Race extends Phaser.Scene {
     constructor() { super('race'); }
     create(opts) {
       this.opts = opts;
       this.me = Z.player().me;
-      this.data_ = Z.modeData(this.me, 'race');
+      const d = this.data_ = Z.modeData(this.me, 'race');
+      d.recent = d.recent || {}; d.turtle = d.turtle || {};
+      if (d.best) delete d.best.track;   // starszy zapis: duch był rekordem wszech czasów
+      this.key = opts.polish ? 'pl' : 'basic';
       this.words = Z.pickWords(opts.cat, opts.polish, TARGET);
       this.total = this.words.reduce((n, w) => n + w.w.length, 0);
       this.finishX = X0 + this.total * PX;
-      this.turtleTime = this.total * TURTLE_PACE;
+      this.turtleSpl = turtlePace(d, this.key);
+      this.turtleTime = this.total * this.turtleSpl;
+      // duch: najlepszy z ostatnich biegów (z polskimi literami albo bez – tak jak teraz)
+      const recent = d.recent[this.key] || [];
+      this.ghostRun = recent.length ? recent.reduce((a, b) => (b.time < a.time ? b : a)) : null;
       Object.assign(this, { wi: 0, ci: 0, typed: 0, mistakes: 0, started: false, done: false, canRestart: false, elapsed: 0, track: [0], nextSample: STEP, hits: [] });
 
       const cam = this.cameras.main;
@@ -50,7 +101,7 @@
         return r;
       };
       this.turtle = runner('🐢', 64, GROUND + 60, 7, 'Żółwik', GOOD, true);
-      if (this.data_.best) this.ghost = runner('🐇', 84, GROUND - 14, 2, 'Twój rekord', MUTED).setAlpha(0.35);
+      if (this.ghostRun) this.ghost = runner('🐇', 84, GROUND - 14, 2, 'Ostatnio najlepszy', MUTED).setAlpha(0.35);
       this.hare = runner('🐇', 96, GROUND, 5, 'Ty', INK);
       this.hare.phase = 0;
       cam.startFollow(this.hare, true, 0.12, 0.12, -300, 0);
@@ -83,6 +134,7 @@
       dot('hare', '🐇', 1);
       this.timer = fix(this.add.text(W - 30, 30, '⏱ 0,0 s', { fontFamily: Z.FONT, fontSize: 34, fontStyle: '800', color: INK }).setOrigin(1, 0).setPadding(6));
       if (this.data_.best) fix(this.add.text(W - 30, 78, `rekord ${Z.secs(this.data_.best.time)}`, { fontFamily: Z.FONT, fontSize: 22, color: MUTED }).setOrigin(1, 0).setPadding(4));
+      fix(this.add.text(W - 30, this.data_.best ? 106 : 78, `🐢 ${Math.round(60 / this.turtleSpl)} liter/min`, { fontFamily: Z.FONT, fontSize: 20, color: MUTED }).setOrigin(1, 0).setPadding(4));
       this.missText = fix(this.add.text(30, 30, '', { fontFamily: Z.FONT, fontSize: 26, fontStyle: '700', color: INK }).setPadding(6));
       fix(this.add.text(30, H - 40, 'Esc – menu', { fontFamily: Z.FONT, fontSize: 18, color: '#ffffff' }).setPadding(4));
     }
@@ -154,22 +206,32 @@
     finish() {
       this.done = true;
       this.track.push(1);
-      const time = this.elapsed, d = this.data_;
+      const time = this.elapsed, d = this.data_, key = this.key;
       const record = !d.best || time < d.best.time;
       const firstRun = !d.best;
+      const calibrating = !(d.recent[key] || []).length;   // pierwszy wyścig w tym trybie: Żółwik się uczy
+      const beatTurtle = time < this.turtleTime;
+      const beatGhost = !!this.ghostRun && time < this.ghostRun.time;
       const stars = this.mistakes === 0 ? 3 : this.mistakes <= 3 ? 2 : 1;
       d.runs++;
-      if (record) d.best = { time: +time.toFixed(2), track: this.track };
+      if (record) d.best = { time: +time.toFixed(2) };
+      d.recent[key] = [...(d.recent[key] || []), { spl: +(time / this.total).toFixed(3), time: +time.toFixed(2), track: this.track }].slice(-RECENT);
+      d.turtle[key] = this.turtleSpl;
+      // jak pobiegnie Żółwik następnym razem (mniej sekund na literę = szybciej)
+      const next = turtlePace(d, key);
+      const faster = next < this.turtleSpl * 0.98, slower = next > this.turtleSpl * 1.02;
       Z.save(this.me);
       Sfx.win();
       for (let i = 0; i < 4; i++) this.time.delayedCall(400 + i * 150, () =>
         this.sparks(40, this.finishX + Phaser.Math.Between(-80, 160), GROUND - Phaser.Math.Between(150, 300)));
       this.time.delayedCall(1100, () => Z.results(this, {
-        title: record && !firstRun ? '🏆 Nowy rekord!' : 'Meta! 🏁',
+        title: record && !firstRun ? '🏆 Nowy rekord!' : beatGhost ? '🚀 Szybciej niż ostatnio!' : 'Meta! 🏁',
         stars,
         lines: [
           `Czas: ${Z.secs(time)}   ·   Pomyłki: ${this.mistakes}`,
-          time < this.turtleTime ? 'Żółwik został w tyle! 🐢💨' : 'Żółwik był szybszy – spróbuj jeszcze raz! 🐢',
+          calibrating ? 'Żółwik już wie, jak biegasz – dopasuje tempo 🐢'
+            : beatTurtle ? (faster ? 'Żółwik w tyle! 🐢💨 Teraz trochę potrenuje.' : 'Żółwik został w tyle! 🐢💨')
+            : (slower ? 'Żółwik był szybszy – następnym razem zwolni 🐢' : 'Żółwik był szybszy – spróbuj jeszcze raz! 🐢'),
           stars < 3 ? 'Gwiazdki są za dokładność – mniej pomyłek, więcej gwiazdek.' : 'Bez pomyłek – brawo!',
         ],
       }));
@@ -177,7 +239,7 @@
 
     // gdzie jest duch po t sekundach (ułamek trasy)
     ghostAt(t) {
-      const tr = this.data_.best.track, i = t / STEP, a = Math.floor(i);
+      const tr = this.ghostRun.track, i = t / STEP, a = Math.floor(i);
       if (a >= tr.length - 1) return 1;
       return tr[a] + (tr[a + 1] - tr[a]) * (i - a);
     }
