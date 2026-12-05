@@ -424,6 +424,8 @@
   $('#btn-album').onclick = openAlbum;
   $('#btn-notebook').onclick = () => openNotebook();
   $('#btn-games').onclick = () => openGames();
+  // no other games to show (e.g. all still in preview): no button, the bar looks as before
+  $('#btn-games').hidden = !(window.KLAWISZEK_GAMES || []).some(g => !g.home);
   $('#btn-parent').onclick = () => openGate();
   $('#btn-player').onclick = () => openProfiles();
   $$('[data-back]').forEach(b => { b.onclick = toMenu; });
