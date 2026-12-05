@@ -332,13 +332,18 @@
   const pick = a => a[Math.floor(Math.random() * a.length)];
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
+  // who is playing and their stars, in one chip: "🐱 Ola · ⭐ 12" (the menu's switcher and the game's top bar)
+  const playerChip = () => `<span class="pl-avatar">${player().avatar}</span> <span class="pl-name">${esc(player().name)}</span>`
+    + ` <span class="pl-stars"><span class="pl-dot">· </span>⭐ <b>${data.stars}</b></span>`;
+  const playerLabel = () => `${player().name}, ${data.stars} ${plural(data.stars, 'gwiazdka', 'gwiazdki', 'gwiazdek')}`;
+  const renderGameChip = () => { $('#game-player').innerHTML = playerChip(); };
+
   // ---------------------------------------------------------------- menu
   function renderMenu() {
     if (!store.current) return;
     const pb = $('#btn-player');
-    pb.innerHTML = `<span class="pl-avatar">${player().avatar}</span> <span class="pl-name">${esc(player().name)}</span>`
-      + ` <span class="pl-stars">· ⭐ <b>${data.stars}</b></span> <small>▾</small>`;
-    pb.setAttribute('aria-label', `${player().name}, ${data.stars} ${plural(data.stars, 'gwiazdka', 'gwiazdki', 'gwiazdek')} – zmień gracza`);
+    pb.innerHTML = playerChip() + ' <small>▾</small>';
+    pb.setAttribute('aria-label', playerLabel() + ' – zmień gracza');
     const math = isMath();
     $('#hello').innerHTML = `Cześć, <b>${esc(player().name)}</b>! 👋 ${math ? 'Co dziś liczymy?' : 'Co dziś piszemy?'}`;
     $$('#mode-seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === (math ? 'math' : 'words')));
@@ -475,8 +480,7 @@
     buildHands(); applyVisibility();
     show('game');
     renderProgress();
-    $('#game-stars').textContent = data.stars;
-    $('#game-player').textContent = player().avatar;
+    renderGameChip();
     showWord(true);
     latch.shift = latch.alt = false; showLatch();
     G.ready = false; G.locked = true;
@@ -1032,7 +1036,7 @@
     G.results.push({ item: G.item, text: !math || G.item.op === 'clock' || G.item.op === 'money' ? G.target
       : G.item.op === 'miss' ? G.item.q.replace('?', G.target) : `${G.item.q} = ${G.target}`, perfect: G.errWord === 0 });
     if (isNew) G.newOnes.push(G.item);
-    $('#game-stars').textContent = data.stars;
+    renderGameChip();
     $('#word').classList.add('celebrate');
     sndWord();
     confetti(G.errWord === 0);
