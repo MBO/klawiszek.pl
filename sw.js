@@ -3,7 +3,8 @@
  * version (and the copy here is refreshed); offline, the last copy is used.
  * Bump VERSION when files are added to or removed from FILES.
  * Every fetch asks the server first ('no-cache'): GitHub Pages lets the browser keep files for
- * 10 minutes, so right after a deploy it could pair a new page with an old app.js.
+ * 10 minutes, so right after a deploy it could pair a new page with an old app.js. GitHub's CDN
+ * ignores that request, so the pages also add the deploy time to their own files (?v=…, loadOwn).
  */
 const VERSION = 'v6';
 const CACHE = 'klawiszek-' + VERSION;
@@ -27,7 +28,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
     fetch(req, { cache: 'no-cache' }).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+      // kept under the plain address: pages ask for app.js?v=<deploy>, and one copy per file is enough offline
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req.url.split('?')[0], copy)); }
       return res;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || (req.mode === 'navigate' ? caches.match('index.html') : Response.error())))
   );

@@ -15,8 +15,16 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="landing.css">
+<script>
+// Our own scripts and styles get this deploy's time (?v=…): GitHub's CDN keeps each file up to 10 minutes on its
+// own timer, so right after a deploy a new page could otherwise start with an older app.js. Same snippet in every page.
+const KLAWISZEK_V = document.lastModified.replace(/\D/g, '');
+function loadOwn(...files) {
+  document.write(files.map(f => f.endsWith('.css') ? `<link rel="stylesheet" href="${f}?v=${KLAWISZEK_V}">`
+    : `<script src="${f}?v=${KLAWISZEK_V}"><\/script>`).join(''));
+}
+loadOwn('fonts.css', 'landing.css');
+</script>
 </head>
 <body>
 
@@ -129,8 +137,7 @@
   <p class="small">Czcionka Baloo 2 (SIL Open Font License).</p>
 </footer>
 
-<script src="klawiszek.js"></script>
-<script src="games.js"></script>
+<script>loadOwn('klawiszek.js', 'games.js');</script>
 <script>
 // a tile for every game in games.js except the home game (Żółwik, in the header)
 (() => {

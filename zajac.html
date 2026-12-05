@@ -9,7 +9,16 @@
 <!-- gra jeszcze w testach (preview w games.js): bez wyszukiwarek; usunąć razem z preview -->
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="fonts.css">
+<script>
+// Our own scripts and styles get this deploy's time (?v=…): GitHub's CDN keeps each file up to 10 minutes on its
+// own timer, so right after a deploy a new page could otherwise start with an older app.js. Same snippet in every page.
+const KLAWISZEK_V = document.lastModified.replace(/\D/g, '');
+function loadOwn(...files) {
+  document.write(files.map(f => f.endsWith('.css') ? `<link rel="stylesheet" href="${f}?v=${KLAWISZEK_V}">`
+    : `<script src="${f}?v=${KLAWISZEK_V}"><\/script>`).join(''));
+}
+loadOwn('fonts.css');
+</script>
 <style>
   html, body { margin: 0; height: 100%; background: #bfe9ff; overflow: hidden; }
   #game { width: 100vw; height: 100vh; }
@@ -21,14 +30,8 @@
 <div id="game"></div>
 <!-- Prototyp: Phaser z CDN. Przed wydaniem trzeba go skopiować do repozytorium (tryb offline, sw.js). -->
 <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
-<script src="words.js"></script>
-<script src="klawiszek.js"></script>
-<script src="keys.js"></script>
-<script src="zajac/common.js"></script>
-<script src="zajac/menu.js"></script>
-<!-- tryby: jeden plik na tryb; kolejność = kolejność kafelków w menu -->
-<script src="zajac/race.js"></script>
-<script src="zajac/skoki.js"></script>
-<script src="zajac/start.js"></script>
+<script>loadOwn('words.js', 'klawiszek.js', 'keys.js', 'zajac/common.js', 'zajac/menu.js',
+  // tryby: jeden plik na tryb; kolejność = kolejność kafelków w menu
+  'zajac/race.js', 'zajac/skoki.js', 'zajac/start.js');</script>
 </body>
 </html>
