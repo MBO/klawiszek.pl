@@ -36,7 +36,7 @@
       let x = X0 + 500;
       this.words.forEach((w, wi) => {
         this.add.image(x - WORD_GAP / 2 - 40, GROUND + 4, 'sign').setOrigin(0.5, 1).setDepth(-4);
-        this.add.text(x - WORD_GAP / 2 - 40, GROUND - 92, w.e, { fontSize: 44 }).setOrigin(0.5).setPadding(8).setDepth(-3);
+        Z.icon(this, x - WORD_GAP / 2 - 40, GROUND - Z.SIGN_MID, w.e, 44).setDepth(-3);
         [...w.w].forEach((ch, ci) => {
           const fence = this.add.image(x, GROUND + 6, 'hurdle').setOrigin(0.5, 1).setDepth(3);
           const bubble = this.add.circle(x, GROUND - 120, 38, 0xffffff).setDepth(3).setStrokeStyle(4, 0xe3e8f0);

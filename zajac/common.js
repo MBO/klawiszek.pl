@@ -10,7 +10,7 @@
  */
 (() => {
   const Z = window.Zajac = {
-    W: 1280, H: 720, GROUND: 600,
+    W: 1280, H: 720, GROUND: 600, SIGN_MID: 86,
     FONT: '"Baloo 2", "Comic Sans MS", sans-serif',
     INK: '#33415c', MUTED: '#7a8699', GOOD: '#2a8f5a', BAD: '#ff6b6b',
     // emoji zająca i żółwia w Windows patrzą w lewo – odwracamy, żeby biegły w prawo
@@ -122,7 +122,7 @@
     g.fillStyle(0x8b5a2b, 1); g.fillRect(52, 60, 12, 70);
     g.fillStyle(0xf4d19b, 1); g.fillRoundedRect(4, 4, 108, 72, 14);
     g.lineStyle(5, 0x8b5a2b, 1); g.strokeRoundedRect(4, 4, 108, 72, 14);
-    g.generateTexture('sign', 116, 130);
+    g.generateTexture('sign', 116, 130);   // postawiona na GROUND + 4: środek deski SIGN_MID px nad trawą
     g.clear();
     g.fillStyle(0x6b4a2b, 1); g.fillRect(0, 0, 10, 200);
     for (let r = 0; r < 5; r++) for (let c = 0; c < 7; c++) { g.fillStyle((r + c) % 2 ? 0x33415c : 0xffffff, 1); g.fillRect(10 + c * 14, 6 + r * 14, 14, 14); }
@@ -168,6 +168,19 @@
     if (bottom < 0) { top = 0; bottom = c.height - 1; }   // nic nie widać (brak emoji?) – cały prostokąt
     t.setOrigin(0.5, Math.min(1, (bottom + 1 - SINK) / c.height));
     t.tall = bottom - top + 1 - SINK;   // od linii łap do czubka uszu
+    return t;
+  };
+  // emoji jako obrazek na tabliczce: środek tego, co naprawdę narysowane, trafia w (x, y)
+  Z.icon = (scene, x, y, e, size) => {
+    const t = scene.add.text(x, y, e, { fontSize: size }).setPadding(8, Math.round(size * 0.3), 8, 8);
+    const c = t.canvas, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let top = -1, bottom = -1, left = c.width, right = -1;
+    for (let i = 3; i < d.length; i += 4) if (d[i] > 40) {
+      const p = i >> 2, row = Math.floor(p / c.width), col = p % c.width;
+      if (top < 0) top = row; bottom = row; left = Math.min(left, col); right = Math.max(right, col);
+    }
+    if (bottom < 0) t.setOrigin(0.5);
+    else t.setOrigin((left + right + 1) / 2 / c.width, (top + bottom + 1) / 2 / c.height);
     return t;
   };
   Z.text = (scene, x, y, s, size, opts = {}) => scene.add.text(x, y, s, Object.assign({ fontFamily: FONT, fontSize: size, fontStyle: '700', color: INK, align: 'center' }, opts)).setOrigin(0.5).setPadding(8);

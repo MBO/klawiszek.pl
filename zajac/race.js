@@ -97,7 +97,7 @@
         const x = X0 + (pos + w.w.length / 2) * PX;
         pos += w.w.length;
         this.add.image(x, GROUND + 4, 'sign').setOrigin(0.5, 1).setDepth(-4);
-        return this.add.text(x, GROUND - 92, w.e, { fontSize: 44 }).setOrigin(0.5).setPadding(8).setDepth(-3);
+        return Z.icon(this, x, GROUND - Z.SIGN_MID, w.e, 44).setDepth(-3);
       });
       this.add.image(this.finishX, GROUND + 6, 'flag').setOrigin(0, 1).setDepth(-4);
       Z.text(this, this.finishX + 60, GROUND - 210, 'META', 36, { fontStyle: '800' });
