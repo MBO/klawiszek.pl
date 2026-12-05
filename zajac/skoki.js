@@ -1,8 +1,8 @@
 /*
  * Tryb „Skoki”: zając biegnie sam, a na każdym płotku jest litera. Napisz ją, zanim zając dobiegnie,
- * a przeskoczy. Litery na płotkach po kolei układają się w słowa. Nie zdążysz? Zając się zatrzyma
- * i poczeka, aż napiszesz literę – nic nie przepada, tylko trochę wolniej.
- * Tempo dopasowuje się samo: czyste skoki – szybciej, zatrzymania – wolniej.
+ * a przeskoczy. Litery na płotkach po kolei układają się w słowa. Nie zdążysz? Zając najpierw zwolni,
+ * a jeśli dalej nie ma litery, zatrzyma się i poczeka – nic nie przepada, tylko trochę wolniej.
+ * Tempo dopasowuje się samo: skoki bez hamowania – szybciej, zatrzymania – wolniej.
  *
  * Zapis trybu: { best: { time }, runs }
  */
@@ -10,7 +10,15 @@
   const Z = window.Zajac;
   const { W, H, GROUND, INK, MUTED, GOOD, BAD, Sfx } = Z;
   const X0 = 200, SPACE = 300, WORD_GAP = 220, TARGET = 30;
-  const V0 = 170, VMIN = 120, VMAX = 520;   // px na sekundę
+  // px na sekundę; płotek co 300 px, więc 300 px/s to 60 liter na minutę
+  const V0 = 170, VMIN = 120, VMAX = 380;
+  const SPEED_UP = 6;                       // tyle px/s więcej po każdym czystym skoku
+  const SLOW_DOWN = 0.85;                   // po zatrzymaniu przy płotku
+  // Hamowanie: gdy najbliższy nienapisany płotek jest bliżej niż BRAKE px od miejsca zatrzymania,
+  // zając zwalnia (najwyżej do CRAWL tempa) – dziecko ma chwilę więcej, zanim zając stanie.
+  const STOP = 70, BRAKE = 240, CRAWL = 0.2;
+  const HOP = 220;                          // skok po mocnym hamowaniu: najwyżej sekunda w powietrzu
+  const EASY = 0.75;                       // skok bez hamowania: zając nie zwolnił poniżej 75% tempa
   const JUMP = 220;                         // długość skoku w px
 
   class Skoki extends Phaser.Scene {
@@ -20,7 +28,7 @@
       this.me = Z.player().me;
       this.data_ = Z.modeData(this.me, 'skoki');
       this.words = Z.pickWords(opts.cat, opts.polish, TARGET, 6);
-      Object.assign(this, { typed: 0, passed: 0, mistakes: 0, stops: 0, clean: 0, v: V0, started: false, done: false, canRestart: false, elapsed: 0, jump: null, waiting: false });
+      Object.assign(this, { typed: 0, passed: 0, mistakes: 0, stops: 0, clean: 0, v: V0, speed: V0, slowest: Infinity, started: false, done: false, canRestart: false, elapsed: 0, jump: null, waiting: false });
 
       this.scroll = Z.scenery(this);
       // płotki z literami; między słowami tabliczka z obrazkiem
@@ -148,27 +156,34 @@
       if (this.started && !this.done) {
         const h = this.hurdles[this.passed];
         if (this.jump) {
-          // w powietrzu
-          hare.x += this.v * 1.15 * dt;
+          // w powietrzu: dalej w tym samym tempie, tylko w górę i w dół
+          hare.x += this.speed * dt;
           const p = Math.min(1, (hare.x - this.jump.from) / JUMP);
           hare.y = GROUND - Math.sin(p * Math.PI) * 140;
           hare.angle = (0.5 - p) * -20;
           if (p >= 1) {
             hare.y = GROUND; hare.angle = 0;
-            if (!h.bumped) { this.clean++; this.v = Math.min(VMAX, this.v * 1.06); }
+            if (!h.bumped) {
+              this.clean++;
+              // tempo rośnie tylko, gdy zając nie musiał zwalniać przed tym płotkiem
+              if (this.jump.easy) this.v = Math.min(VMAX, this.v + SPEED_UP);
+            }
             this.passed++; this.jump = null;
             this.showInfo();
           }
         } else if (h && this.passed < this.typed && h.x - hare.x < JUMP / 2) {
-          // płotek napisany – skok
-          this.jump = { from: hare.x };
+          // płotek napisany – skok; z miejsca albo z truchtu zając odbija się mocniej, żeby nie wisiał w powietrzu
+          if (this.speed < 0.6 * this.v) this.speed = Math.max(this.speed, HOP);
+          this.jump = { from: hare.x, easy: this.slowest >= EASY * this.v };
+          this.slowest = Infinity;
           Sfx.jump();
-        } else if (h && this.passed >= this.typed && h.x - hare.x < 70) {
+        } else if (h && this.passed >= this.typed && h.x - hare.x <= STOP + 0.5) {
           // nie zdążyliśmy: zając staje przed płotkiem i czeka na literę
-          hare.x = h.x - 70;
+          hare.x = h.x - STOP;
+          this.speed = 0; this.slowest = 0;
           if (!h.bumped) {
             h.bumped = true; this.stops++; this.waiting = true;
-            this.v = Math.max(VMIN, this.v * 0.8);
+            this.v = Math.max(VMIN, this.v * SLOW_DOWN);
             Sfx.bump();
             this.tweens.add({ targets: h.fence, angle: { from: 8, to: 0 }, duration: 500, ease: 'Elastic.easeOut' });
             this.tweens.add({ targets: [h.bubble, h.letter], scale: { from: 1.5, to: 1.15 }, duration: 300, yoyo: true, repeat: 2 });
@@ -177,9 +192,16 @@
           hare.phase = 0;
           hare.y = GROUND - Math.abs(Math.sin(this.time.now / 120)) * 6;   // przestępuje z nogi na nogę
         } else {
-          // bieg
-          hare.x += this.v * dt;
-          hare.phase += dt * (8 + this.v / 30);
+          // bieg: pełne tempo, dopóki najbliższy nienapisany płotek jest daleko; im bliżej, tym wolniej
+          const next = this.hurdles[this.typed];
+          let target = this.v;
+          if (next) target *= Phaser.Math.Clamp((next.x - STOP - hare.x) / BRAKE, CRAWL, 1);
+          this.speed += (target - this.speed) * Math.min(1, dt * (target < this.speed ? 6 : 3));
+          this.slowest = Math.min(this.slowest, this.speed);
+          hare.x += this.speed * dt;
+          // nienapisany płotek tuż przed nami: dojdź do niego, ale nie dalej
+          if (h && this.passed >= this.typed) hare.x = Math.min(hare.x, h.x - STOP);
+          hare.phase += dt * (8 + this.speed / 30);
           hare.y = GROUND - Math.abs(Math.sin(hare.phase)) * 18;
           if (!h && hare.x >= this.finishX) this.finish();
         }
