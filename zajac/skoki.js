@@ -3,8 +3,14 @@
  * a przeskoczy. Litery na płotkach po kolei układają się w słowa. Nie zdążysz? Zając najpierw zwolni,
  * a jeśli dalej nie ma litery, zatrzyma się i poczeka – nic nie przepada, tylko trochę wolniej.
  * Tempo dopasowuje się samo: skoki bez hamowania – szybciej, zatrzymania – wolniej.
+ * Kolejny bieg zaczyna się od START_SHARE tempa, na którym zwykle kończysz (mediana ostatnich RECENT).
  *
- * Zapis trybu: { best: { time }, runs }
+ * Duch – twój zwykły bieg: środkowy (mediana czasu) z ostatnich RECENT. Pokazuje, czy biegasz
+ * szybciej niż zwykle; to nie gwiazdka, tylko podpowiedź, czy idziesz do przodu.
+ *
+ * Zapis trybu: { runs, best: { time },
+ *   recent: { basic|pl: [{ time, v, track }] } – ostatnie biegi, osobno z polskimi literami i bez }
+ * v – tempo na mecie (px/s); track – ułamek trasy co STEP sekund (z tego biegnie duch).
  */
 (() => {
   const Z = window.Zajac;
@@ -20,15 +26,50 @@
   const HOP = 220;                          // skok po mocnym hamowaniu: najwyżej sekunda w powietrzu
   const EASY = 0.75;                       // skok bez hamowania: zając nie zwolnił poniżej 75% tempa
   const JUMP = 220;                         // długość skoku w px
+  const STEP = 0.2, RECENT = 5;             // ślad ducha co 0,2 s; pamiętamy 5 ostatnich biegów
+  const START_SHARE = 0.9;                  // start: 90% tempa, na którym zwykle kończysz
+
+  // zwykłe tempo na mecie (mediana ostatnich biegów); nowy gracz – tak, jakby zwykle kończył na V0 / START_SHARE
+  function usualPace(d, key) {
+    const recent = (d.recent && d.recent[key]) || [];
+    return recent.length ? Z.median(recent.map(r => r.v)) : V0 / START_SHARE;
+  }
+  // tempo na start: START_SHARE zwykłego (nowy gracz – dokładnie V0)
+  function startPace(d, key) {
+    return Phaser.Math.Clamp(Math.round(usualPace(d, key) * START_SHARE), VMIN, VMAX);
+  }
+  // ikonka tempa – względem twojego zwykłego tempa, nie stałych progów: 🚀 to „tak szybko jak zwykle
+  // na mecie albo szybciej”, więc zmienia się tak samo u wolno i szybko piszących.
+  // Start (90%) to 🐆; jedno zatrzymanie (×0,85) to 🐇.
+  const LEVELS = [
+    { from: 0, icon: '🐢' },
+    { from: 0.7, icon: '🐇' },
+    { from: 0.85, icon: '🐆' },
+    { from: 1, icon: '🚀' },
+  ];
+  const levelOf = (v, usual) => LEVELS.reduce((n, l, i) => (v >= l.from * usual - 0.5 ? i : n), 0);
+  // duch: zwykły bieg – środkowy czas z ostatnich (przy parzystej liczbie szybszy ze środkowych)
+  function typicalRun(d, key) {
+    const recent = (d.recent && d.recent[key]) || [];
+    if (!recent.length) return null;
+    const s = [...recent].sort((a, b) => a.time - b.time);
+    return s[(s.length - 1) >> 1];
+  }
+  Z.skokiPace = startPace;   // do sprawdzania
 
   class Skoki extends Phaser.Scene {
     constructor() { super('skoki'); }
     create(opts) {
       this.opts = opts;
       this.me = Z.player().me;
-      this.data_ = Z.modeData(this.me, 'skoki');
+      const d = this.data_ = Z.modeData(this.me, 'skoki');
+      d.recent = d.recent || {};
+      this.key = opts.polish ? 'pl' : 'basic';
+      this.usual = usualPace(d, this.key);
+      this.v0 = startPace(d, this.key);
+      this.ghostRun = typicalRun(d, this.key);
       this.words = Z.pickWords(opts.cat, opts.polish, TARGET, 6);
-      Object.assign(this, { typed: 0, passed: 0, mistakes: 0, stops: 0, clean: 0, v: V0, speed: V0, slowest: Infinity, started: false, done: false, canRestart: false, elapsed: 0, jump: null, waiting: false });
+      Object.assign(this, { track: [0], nextSample: STEP, typed: 0, passed: 0, mistakes: 0, stops: 0, clean: 0, v: this.v0, speed: this.v0, slowest: Infinity, started: false, done: false, canRestart: false, elapsed: 0, jump: null, waiting: false });
 
       this.scroll = Z.scenery(this);
       // płotki z literami; między słowami tabliczka z obrazkiem
@@ -51,10 +92,18 @@
       Z.text(this, this.finishX + 60, GROUND - 210, 'META', 36, { fontStyle: '800' });
       this.cameras.main.setBounds(0, 0, this.finishX + 700, H);
 
+      // duch biegnie trochę z tyłu, za płotkami; nad nim podpis
+      if (this.ghostRun) {
+        this.ghost = Z.emoji(this, X0, GROUND - 14, '🐇', 84).setDepth(2).setAlpha(0.35);
+        this.ghost.tag = Z.text(this, X0, 0, 'Twój zwykły bieg', 20, { color: MUTED, backgroundColor: '#ffffffcc' }).setPadding(8, 2).setDepth(2);
+      }
       this.hare = Z.emoji(this, X0, GROUND, '🐇', 96).setDepth(5);
       this.hare.phase = 0;
       this.cameras.main.startFollow(this.hare, true, 0.15, 0.15, -350, 0);
       this.sparks = Z.confetti(this);
+      this.dust = this.add.particles(0, 0, 'dot', { speed: { min: 20, max: 80 }, angle: { min: 180, max: 260 }, scale: { start: 0.9, end: 0 }, alpha: { start: 0.7, end: 0 }, lifespan: 500, tint: 0xd9b38c, emitting: false }).setDepth(4);
+      // smugi stoją w miejscu na trasie, a zając ucieka do przodu – wyglądają jak wiatr za nim
+      this.streaks = this.add.particles(0, 0, 'dot', { speed: 0, scaleX: { start: 3.5, end: 0 }, scaleY: 0.22, alpha: { start: 0.9, end: 0 }, lifespan: 300, emitting: false }).setDepth(4);
 
       this.buildHud();
       this.markHurdles();
@@ -69,15 +118,38 @@
       this.info = fix(this.add.text(30, 30, '', { fontFamily: Z.FONT, fontSize: 26, fontStyle: '700', color: INK }).setPadding(6));
       // słowo, które teraz piszemy, z obrazkiem
       this.hudWord = fix(Z.text(this, W / 2, 70, '', 64, { fontStyle: '800' }));
-      // tempo zająca: od żółwia do rakiety
-      const bar = fix(this.add.graphics());
-      bar.fillStyle(0xffffff, 0.85); bar.fillRoundedRect(W / 2 - 200, 130, 400, 16, 8);
-      this.speedFill = fix(this.add.graphics());
-      fix(this.add.text(W / 2 - 230, 138, '🐢', { fontSize: 24 }).setOrigin(0.5).setPadding(6));
-      fix(this.add.text(W / 2 + 230, 138, '🚀', { fontSize: 24 }).setOrigin(0.5).setPadding(6));
+      // tempo zająca: ikonka pod licznikiem skoków (🐢 🐇 🐆 🚀)
+      // każda zmierzona osobno (Z.icon), widać tylko bieżącą; zwierzęta patrzą w prawo, tam gdzie biegnie zając
+      this.level = levelOf(this.v, this.usual);
+      this.badges = LEVELS.map((l, i) => {
+        const b = fix(Z.icon(this, 70, 118, l.icon, 56)).setVisible(i === this.level);
+        b.face = l.icon === '🚀' ? 1 : Z.FACE;
+        return b.setScale(b.face, 1);
+      });
+      // mini-trasa: gdzie jesteś ty, a gdzie twój zwykły bieg (duch bywa poza ekranem)
+      if (this.ghost) {
+        const track = fix(this.add.graphics());
+        track.fillStyle(0xffffff, 0.8); track.fillRoundedRect(W / 2 - 200, 134, 400, 10, 5);
+        fix(this.add.text(W / 2 + 214, 139, '🏁', { fontSize: 22 }).setOrigin(0.5).setPadding(6));
+        const dot = a => fix(this.add.text(W / 2 - 200, 139, '🐇', { fontSize: 24 }).setOrigin(0.5).setPadding(6).setScale(Z.FACE, 1).setAlpha(a));
+        this.mini = { ghost: dot(0.4), hare: dot(1) };
+      }
       Z.exitButton(this);
     }
-    showInfo() { this.info.setText(`✅ czyste skoki: ${this.clean}`); }
+    showInfo() { this.info.setText(`✅ czyste skoki: ${this.clean}`); this.showLevel(); }
+
+    // ikonka tempa: w górę – podskok i dźwięk; w dół – po cichu, bez żadnego komentarza
+    showLevel() {
+      const level = levelOf(this.v, this.usual);
+      if (level === this.level) return;
+      const up = level > this.level;
+      this.level = level;
+      this.badges.forEach((b, i) => b.setVisible(i === level));
+      if (!up) return;
+      const b = this.badges[level];
+      this.tweens.add({ targets: b, scaleX: { from: b.face * 1.7, to: b.face }, scaleY: { from: 1.7, to: 1 }, duration: 450, ease: 'Back.easeOut' });
+      Sfx.up();
+    }
 
     // płotek do napisania jest wyróżniony; na górze słowo, z którego są litery
     markHurdles() {
@@ -120,28 +192,48 @@
 
     finish() {
       this.done = true;
-      const time = this.elapsed, d = this.data_;
+      this.track.push(1);
+      const time = this.elapsed, d = this.data_, key = this.key;
       const firstRun = !d.best, record = firstRun || time < d.best.time;
+      const beatGhost = !!this.ghostRun && time < this.ghostRun.time;
       const stars = [
         { label: 'Dokładnie', got: Z.accurate(this.typed, this.mistakes) },
         { label: 'Bez zatrzymania', got: this.stops <= 1 },
         // zając skończył szybciej, niż zaczął: dziecko długo nadążało za płotkami
-        { label: 'Rozpędzony', got: this.v > V0 },
+        { label: 'Rozpędzony', got: this.v > this.v0 },
       ];
       d.runs++;
       if (record) d.best = { time: +time.toFixed(2) };
+      d.recent[key] = [...(d.recent[key] || []), { time: +time.toFixed(2), v: Math.round(this.v), track: this.track }].slice(-RECENT);
       Z.save(this.me);
       Sfx.win();
       for (let i = 0; i < 4; i++) this.time.delayedCall(200 + i * 150, () =>
         this.sparks(40, this.finishX + Phaser.Math.Between(-80, 160), GROUND - Phaser.Math.Between(150, 300)));
       this.time.delayedCall(900, () => Z.results(this, {
-        title: record && !firstRun ? '🏆 Nowy rekord!' : 'Meta! 🏁',
+        title: record && !firstRun ? '🏆 Nowy rekord!' : beatGhost ? '🚀 Szybciej niż zwykle!' : 'Meta! 🏁',
         stars,
         lines: [
           `Czas: ${Z.secs(time)}   ·   Czyste skoki: ${this.clean} z ${this.hurdles.length}`,
           this.stops ? `Zając odpoczął ${this.stops} ${this.stops === 1 ? 'raz' : 'razy'} przy płotkach 🐇` : 'Ani jednego zatrzymania! 🐇💨',
         ],
       }));
+    }
+
+    // duch biegnie po tej trasie tak, jak zwykły bieg po swojej (ułamek trasy w czasie)
+    // i przeskakuje płotki, które tu stoją
+    moveGhost() {
+      const g = this.ghost;
+      if (!g) return;
+      const tr = this.ghostRun.track, i = this.started ? this.elapsed / STEP : 0, a = Math.floor(i);
+      const f = a >= tr.length - 1 ? 1 : tr[a] + (tr[a + 1] - tr[a]) * (i - a);
+      const x = X0 + f * (this.finishX - X0);
+      const moving = x - g.x > 0.5;
+      g.x = x;
+      const h = this.hurdles.find(h => Math.abs(h.x - x) < JUMP / 2);
+      const base = GROUND - 14;
+      if (h && moving) g.y = base - Math.sin((x - h.x + JUMP / 2) / JUMP * Math.PI) * 140;
+      else g.y = base - (moving ? Math.abs(Math.sin(this.elapsed * 14)) * 14 : 0);
+      g.tag.x = g.x; g.tag.y = GROUND + 30;   // pod nogami – nad zającem są już litery na płotkach
     }
 
     update(_, dms) {
@@ -151,7 +243,14 @@
       if (this.started && !this.done) {
         this.elapsed += dt;
         this.timer.setText('⏱ ' + Z.secs(this.elapsed));
+        // ślad dla przyszłego ducha: jaka część trasy po każdych STEP sekundach
+        const len = this.finishX - X0;
+        while (this.elapsed >= this.nextSample) {
+          this.track.push(+Phaser.Math.Clamp((hare.x - X0) / len, 0, 1).toFixed(3));
+          this.nextSample += STEP;
+        }
       }
+      this.moveGhost();
 
       if (this.started && !this.done) {
         const h = this.hurdles[this.passed];
@@ -207,9 +306,16 @@
         }
       }
 
-      // pasek tempa
-      const f = (this.v - VMIN) / (VMAX - VMIN);
-      this.speedFill.clear().fillStyle(Phaser.Display.Color.GetColor(255, 191 - f * 90, 105 - f * 60), 1).fillRoundedRect(W / 2 - 200, 130, Math.max(16, 400 * f), 16, 8);
+      if (this.mini) {
+        const len = this.finishX - X0, at = x => W / 2 - 200 + Phaser.Math.Clamp((x - X0) / len, 0, 1) * 400;
+        this.mini.ghost.x = at(this.ghost.x); this.mini.hare.x = at(hare.x);
+      }
+      // szybkość widać też w świecie: od 🐆 kurz spod łap, przy 🚀 więcej kurzu i smugi za zającem
+      if (this.started && !this.done && this.level >= 2 && this.speed > 0.8 * this.v) {
+        const rocket = this.level >= 3;
+        if (!this.jump && Math.random() < (rocket ? 0.5 : 0.25)) this.dust.explode(1, hare.x - 30, GROUND - 6);
+        if (rocket && Math.random() < 0.45) this.streaks.explode(1, hare.x - 60 - Math.random() * 30, hare.y - 20 - Math.random() * 60);
+      }
     }
   }
 

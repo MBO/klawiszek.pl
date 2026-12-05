@@ -30,7 +30,7 @@
     fromZolwik: 0.8,   // bez wyścigów: 80% średniej szybkości z gry Żółwik (spokojne pisanie)
     fresh: 2,          // nowy gracz bez żadnych danych: 30 liter na minutę
   };
-  const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  const median = Z.median;
   // średnia szybkość z Żółwika (stats.ms / stats.chars), jeśli dziecko już tam pisało
   function zolwikSpl() {
     const s = window.Klawiszek.load();

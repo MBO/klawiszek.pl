@@ -66,6 +66,7 @@
       jump: () => { tone(400, 0.12, 'sine', 0.06); tone(700, 0.12, 'sine', 0.05, 0.06); },
       bad: () => tone(150, 0.2, 'square', 0.035),
       bump: () => tone(90, 0.3, 'sawtooth', 0.05),
+      up: () => [523, 784, 1047].forEach((f, i) => tone(f, 0.12, 'triangle', 0.07, i * 0.07)),
       count: () => tone(440, 0.15, 'sine', 0.08),
       go: () => tone(880, 0.35, 'sine', 0.08),
       win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.3, 'triangle', 0.08, i * 0.1)),
@@ -257,6 +258,7 @@
   // tablica na mecie: tytuł, gwiazdki, linijki tekstu; Enter – jeszcze raz, Esc – menu
   // ⭐ Dokładnie – wspólna dla trybów: najwyżej 10% złych klawiszy. Pomyłka się zdarza także
   // dorosłym; znaleźć po niej właściwy klawisz to też umiejętność, więc kilka pomyłek nie zabiera gwiazdki.
+  Z.median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
   Z.ACCURACY = 0.10;
   Z.accurate = (good, bad) => bad <= Z.ACCURACY * (good + bad);
 
