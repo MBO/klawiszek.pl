@@ -65,6 +65,8 @@ loadOwn('fonts.css', 'landing.css');
     <h2 id="more-games-h">Gdy już znasz klawiaturę</h2>
     <p class="small">Zaczynamy od żółwika, ale do innych gier można wejść od razu – bez odblokowywania.</p>
     <nav class="games" id="games" aria-label="Inne gry"></nav>
+    <!-- co ćwiczy każda gra w środku (pole modes w games.js) -->
+    <div id="game-modes"></div>
   </section>
 
   <section class="handy" id="pod-reka">
@@ -157,6 +159,27 @@ loadOwn('fonts.css', 'landing.css');
       tile.append(kb);
     }
     nav.append(tile);
+  });
+  // co ćwiczy każda gra w środku: dla rodzica, który zastanawia się, czy to już czas na tę grę
+  const box = document.getElementById('game-modes');
+  more.filter(g => g.ready && g.modes).forEach(g => {
+    const modes = g.modes.filter(m => !m.preview || window.KLAWISZEK_PREVIEW);
+    const sec = document.createElement('section');
+    sec.className = 'modes';
+    const h = document.createElement('h3'); h.textContent = `Co ćwiczy ${g.name}`;
+    const grid = document.createElement('div'); grid.className = 'modes-grid';
+    modes.forEach(m => {
+      const card = document.createElement('article');
+      const t = document.createElement('h4'); t.textContent = `${m.icon} ${m.name}`;
+      const skill = document.createElement('p'); skill.className = 'skill'; skill.textContent = `Ćwiczy: ${m.skill}`;
+      const p = document.createElement('p'); p.textContent = m.text;
+      card.append(t, skill, p);
+      grid.append(card);
+    });
+    const note = document.createElement('p'); note.className = 'small';
+    note.textContent = 'W każdej grze trzy gwiazdki za trzy różne rzeczy, w tym zawsze za dokładność (kilka pomyłek jej nie zabiera). Tempo dopasowuje się do dziecka – ten, kto pisze wolniej, i ten, kto szybciej, mają takie samo, uczciwe wyzwanie. Pomyłka nie cofa i nie kończy gry.';
+    sec.append(h, grid, note);
+    box.append(sec);
   });
 })();
 </script>

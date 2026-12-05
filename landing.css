@@ -36,6 +36,14 @@ main { max-width: 1000px; margin: 0 auto; padding: 0 1rem 2rem; }
 .game b { font-size: 1.4rem; }
 .game.soon { opacity: .6; }
 .game-kb { grid-column: 2; font-size: .9rem; color: var(--muted); }
+.modes { margin-top: 1rem; }
+.modes h3 { text-align: center; margin: .4rem 0 .6rem; font-weight: 600; font-size: 1.3rem; }
+.modes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+.modes-grid article { background: #fff; border-radius: 22px; padding: 1rem 1.2rem; box-shadow: 0 4px 0 var(--line); }
+.modes-grid h4 { margin: 0; font-size: 1.25rem; font-weight: 600; }
+.modes-grid p { margin: .3rem 0 0; }
+.modes-grid .skill { color: var(--go-dark); font-weight: 600; }
+.modes > .small { text-align: center; max-width: 46rem; margin: .8rem auto 0; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
 .cards article, .parents { background: #fff; border-radius: 22px; padding: 1.2rem 1.3rem; box-shadow: 0 4px 0 var(--line); }
 .cards h2, .parents h2 { margin: .2rem 0 .4rem; font-weight: 600; }

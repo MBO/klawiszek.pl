@@ -13,6 +13,31 @@ Na własnym komputerze: otwórz `zolwik.html` w Chrome lub Edge – nie trzeba n
 
 Polskie litery pisze się prawym Altem (AltGr) + literą w Windows, a prawym Option (⌥) + literą na Macu – tak jak w zwykłym polskim układzie klawiatury. Na Macu, iPadzie i iPhonie gra sama pokazuje klawiaturę Maca (⌘, ⌥ option); w panelu rodzica można to zmienić („Układ klawiatury”). Gdy w rundzie są słowa z polskimi literami, żółwik przypomina o tym przed startem.
 
+## Gry – co ćwiczy każda
+
+**🐢 Żółwik Klawiszek** (gra główna, od niej wszyscy zaczynają) – spokojna nauka: prawdziwe słowa, liczby i zdania we własnym tempie, bez zegara. Uczy, **gdzie są klawisze i którym palcem je naciskać**, a przy okazji czytania i pisowni. Błąd przynosi podpowiedź (palec, klawisz), nigdy karę; nagrodą są naklejki w albumie. Szczegóły niżej.
+
+**🐇 Zając Klawiszek** (`zajac.html`) – szybsze gry dla dzieci, które znają już klawiaturę. Najpierw wybiera się grę, potem słowa albo piosenkę:
+
+| | 🏁 Wyścig | 🚧 Skoki | 🎹 Pianino *(w testach)* |
+|---|---|---|---|
+| **Co się dzieje** | Zając biegnie tylko wtedy, gdy dziecko pisze. Ściga się z Żółwikiem i z duchem swojego najlepszego biegu. | Zając biegnie sam, na płotkach są litery – trzeba je napisać, zanim do nich dobiegnie. | Nuty zjeżdżają torami palców i czekają na kresce; każdy klawisz gra dźwięk. |
+| **Główna umiejętność** | **szybkość** | **płynność i czytanie z wyprzedzeniem** – nadążanie za tempem, które ustala gra | **rytm** (nuty długie i krótkie, nie tylko równe odstępy) i palce na środkowym rzędzie – „słychać”, że klawisz był dobry |
+| **Kto ustala tempo** | dziecko; Żółwik biegnie z 90% jego zwykłej szybkości | gra, dopasowana do dziecka: przyspiesza po czystych skokach, zwalnia i czeka, gdy dziecko nie nadąża | piosenka, dopasowana do dziecka: tempo idzie za tym, jak gra |
+| **Gwiazdki** | Dokładnie · Przed Żółwikiem · Równo | Dokładnie · Bez zatrzymania · Rozpędzony | Dokładnie · W rytmie · Bez czekania |
+| **Dodatkowo** | duch najlepszego z 5 ostatnich biegów | duch środkowego z 5 ostatnich biegów, ikonka tempa 🐢🐇🐆🚀 | koncert: piosenka zagrana tak, jak grało dziecko, z akompaniamentem; półki: Święta, Dla dzieci, Klasyka |
+
+Wspólne zasady wszystkich gier:
+
+- **Łagodne pomyłki** – gwiazdka „Dokładnie” pozwala na ok. 10% pomyłek, pomyłka nie cofa i nie kończy gry, nie ma upominających komunikatów (tylko cichy dźwięk albo drgnięcie).
+- **Każda gwiazdka za inną umiejętność**, podpisana; niezdobyta jest tylko blada, bez komentarza.
+- **Miarą jest samo dziecko**, nie stały próg – tempo Żółwika, szybkość Skoków, tempo piosenki i ikonka tempa liczą się z jego ostatnich wyników, więc wolniej i szybciej piszący mają takie samo, uczciwe wyzwanie.
+- **Bez zmuszania** – czas czytania się nie liczy (w Skokach litery widać dopiero z bliska, w Pianinie nuty czekają), a pobicie ducha to zachęta, nie gwiazdka.
+
+Razem: **Żółwik** – gdzie, **Wyścig** – jak szybko, **Skoki** – jak płynnie przy narzuconym tempie, **Pianino** – jak rytmicznie.
+
+Gry i tryby w testach (`preview: true` w `games.js` albo w `Zajac.addMode`) widać tylko w przeglądarce z włączonym podglądem: dowolna strona z `?podglad` (wyłączenie: `?podglad=0`).
+
 ## Co jest w środku
 
 ### 👧🧒 Kilku graczy
@@ -85,6 +110,9 @@ dziadek;grandpa;👴
 - `app.js` – logika gry, model klawiatury, dłonie, dźwięki i mowa
 - `words.js` – listy słów i zdań
 - `math.js` – zadania z matematyki (działania, poziomy, losowanie)
+- `games.js` – lista gier na stronie (kafelki „Inne gry”, opis dla rodziców, przełącznik podglądu)
+- `zajac.html` + `zajac/` – gra „Zając Klawiszek” (Phaser): `common.js` (wspólne części), `menu.js` (wybór gry i karuzela), po pliku na tryb (`race.js`, `skoki.js`, `pianino.js`) i `piosenki.js` (nuty i słowa piosenek)
+- `vendor/phaser/` – silnik Phaser 3.90 (licencja MIT), żeby Zając działał bez internetu
 - `ROADMAP.md` – pomysły na dalszy rozwój i jak je sprawdzić z prawdziwymi ludźmi
 - `fonts/` + `fonts.css` – czcionka Baloo 2 na własnym serwerze (ma wszystkie polskie litery) (bez Google Fonts)
 - `sw.js`, `manifest.webmanifest`, `icon*.png`, `icon.svg`, `apple-touch-icon.png` – działanie offline i instalacja jako aplikacja
