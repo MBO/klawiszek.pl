@@ -3,6 +3,9 @@
  *   1. Menu – same gry (tryby z Zajac.modes), po karcie na grę.
  *   2. Wybór (levels) – w wybranej grze: karuzela kart, ← → przewija. W Wyścigu i Skokach karty to zestawy
  *      słów (i P – polskie litery), w Pianinie piosenki. Co pokazać, mówi tryb: addMode({ …, levels }).
+ * levels: { title, cards(me), current(me), start(me, id) → opcje sceny, a do tego, jeśli trzeba:
+ *   option (P – polskie litery), shelves (półki, ↑ ↓; karta ma pole shelf), setup(scene) – coś pod kartami,
+ *   focus(scene, karta) – po wybraniu karty (np. zapowiedź piosenki), key(scene, e) – własne klawisze }.
  * Z gry Esc wraca do wyboru w tej grze, z wyboru – do menu.
  */
 (() => {
@@ -84,32 +87,59 @@
       this.me = Z.player().me;
       const d = Z.modeData(this.me, m.id);
       Z.text(this, W / 2, 56, `${m.icon} ${m.name}`, 60, { fontStyle: '800' });
-      Z.text(this, W / 2, 112, L.title, 28, { color: MUTED, fontStyle: '400' });
-      if (d.best) Z.text(this, W / 2, 152, `🏆 ${m.record ? m.record(d.best) : Z.secs(d.best.time)}`, 24);
+      Z.text(this, W / 2, 110, L.title + (d.best ? `  ·  🏆 ${m.record ? m.record(d.best) : Z.secs(d.best.time)}` : ''), 26, { color: MUTED, fontStyle: '400' });
       decor(this);
       Z.button(this, 120, 40, 210, 50, '← Gry (Esc)', () => this.back(), { size: 22 });
+      if (L.setup) L.setup(this);   // np. klawiatura pianina pod kartami
 
-      this.items = L.cards(this.me);
-      this.cards = this.items.map((it, i) => Z.card(this, W / 2, CY, CW, CH, it, () => (i === this.at ? this.go() : this.focus(i))));
-      // kropki: ile jest kart i która teraz – przy wielu piosenkach widać, że jest ich więcej
-      const n = this.items.length;
-      this.dots = this.items.map((_, i) => this.add.circle(W / 2 + (i - (n - 1) / 2) * 22, CY + CH / 2 + 34, 6, 0xffffff).setStrokeStyle(2, 0x9aa5b8).setDepth(30));
-      const at = this.items.findIndex(it => it.id === L.current(this.me));
-      this.at = -1;
-      this.focus(at < 0 ? 0 : at, true);
+      // wszystkie karty; na ekranie te z bieżącej półki (gdy tryb ma półki, np. piosenki)
+      this.all = L.cards(this.me);
+      const cur = this.all.find(it => it.id === L.current(this.me)) || this.all[0];
+      if (L.shelves) {
+        this.tabs = L.shelves.map((s, i) => Z.button(this, W / 2 + (i - (L.shelves.length - 1) / 2) * 230, 160, 210, 44, `${s.icon} ${s.name}`, () => this.shelf(i, true), { size: 22 }));
+        this.shelf(Math.max(0, L.shelves.findIndex(s => s.id === cur.shelf)), false, cur.id);
+      } else this.show(this.all, cur.id);
 
-      let y = 612;
+      let y = L.setup ? 672 : 612;
       if (L.option) {
-        this.opt = Z.button(this, W / 2, 594, 460, 50, L.option.label(this.me), () => this.toggle(), { size: 22 });
-        y = 660;
+        this.opt = Z.button(this, W / 2, 604, 460, 50, L.option.label(this.me), () => this.toggle(), { size: 22 });
+        y = 664;
       }
-      hint(this, y, `← → wybierz  ·  Enter – graj${L.option ? `  ·  ${L.option.key.toUpperCase()} – zmień` : ''}  ·  Esc – wróć`);
+      hint(this, y, `← → wybierz${L.shelves ? '  ·  ↑ ↓ półka' : ''}  ·  Enter – graj${L.option ? `  ·  ${L.option.key.toUpperCase()} – zmień` : ''}  ·  Esc – wróć`);
 
       Z.listenKeys(this, e => {
         if (e.key === 'Escape') { this.back(); return; }
         if (L.option && e.key.toLowerCase() === L.option.key) { this.toggle(); return; }
-        arrows(e, dd => this.focus(Phaser.Math.Clamp(this.at + dd, 0, n - 1)), () => this.go());
+        if (L.shelves && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+          e.preventDefault();
+          const n = L.shelves.length;
+          this.shelf((this.shelfAt + (e.key === 'ArrowDown' ? 1 : n - 1)) % n, true);
+          return;
+        }
+        if (L.key && L.key(this, e)) return;   // np. klawisze pianina grają
+        arrows(e, dd => this.focus(Phaser.Math.Clamp(this.at + dd, 0, this.items.length - 1)), () => this.go());
       });
+    }
+
+    // półka: zakładka zaznaczona, w karuzeli tylko jej karty
+    shelf(i, animate, id) {
+      this.shelfAt = i;
+      const s = this.mode.levels.shelves[i];
+      this.tabs.forEach((t, j) => t.select(j === i));
+      this.show(this.all.filter(it => it.shelf === s.id), id, animate);
+    }
+    // karuzela z podanych kart; zaczyna od karty id (albo pierwszej)
+    show(items, id, animate) {
+      (this.cards || []).forEach(c => c.destroy());
+      (this.dots || []).forEach(d => d.destroy());
+      this.items = items;
+      this.cards = items.map((it, i) => Z.card(this, W / 2, CY, CW, CH, it, () => (i === this.at ? this.go() : this.focus(i))));
+      // kropki: ile jest kart i która teraz – przy wielu piosenkach widać, że jest ich więcej
+      const n = items.length;
+      this.dots = items.map((_, i) => this.add.circle(W / 2 + (i - (n - 1) / 2) * 22, CY + CH / 2 + 30, 6, 0xffffff).setStrokeStyle(2, 0x9aa5b8).setDepth(30));
+      this.at = -1;
+      this.focus(Math.max(0, items.findIndex(it => it.id === id)), true);
+      if (animate) this.cards.forEach(c => this.tweens.add({ targets: c, y: { from: CY + 30, to: CY }, duration: 220, ease: 'Cubic.easeOut' }));
     }
     // przesuwa karuzelę: wybrana w środku, sąsiednie mniejsze i bledsze, dalsze poza ekranem
     focus(i, now) {
@@ -123,6 +153,7 @@
         else this.tweens.add({ targets: c, ...to, duration: 250, ease: 'Cubic.easeOut' });
       });
       this.dots.forEach((dot, j) => dot.setFillStyle(j === i ? 0xffbf69 : 0xffffff));
+      if (this.mode.levels.focus) this.mode.levels.focus(this, this.items[i]);   // np. zapowiedź piosenki
     }
     toggle() { this.mode.levels.option.toggle(this.me); this.opt.label.setText(this.mode.levels.option.label(this.me)); Z.save(this.me); }
     go() {

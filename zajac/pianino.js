@@ -18,33 +18,23 @@
   const Z = window.Zajac;
   const { W, GROUND, INK, MUTED, GOOD, Sfx } = Z;
 
-  // klawisze pianina, nazwy nut i częstotliwości (C4–D5)
+  // klawisze pianina; idą w górę gamy durowej, od stopnia low piosenki (piosenki.js)
   const KEYS = 'asdfghjkl';
-  const NAMES = ['do', 're', 'mi', 'fa', 'sol', 'la', 'si', 'do', 're'];
-  const FREQ = [261.63, 293.66, 329.63, 349.23, 392.0, 440.0, 493.88, 523.25, 587.33];
   // kolory palców jak u Żółwika (style.css): a – mały lewy … g, h – wskazujące, l – serdeczny prawy
   const COLORS = [0xc3a6ff, 0x7fd1ff, 0x8be09b, 0xffbf69, 0xffbf69, 0xffe066, 0xffe066, 0x8be09b, 0x7fd1ff];
+  const SONGS = Z.SONGS, SHELVES = Z.SHELVES;
 
-  // Piosenki ludowe i klasyka – bez praw autorskich. Linijka: [klawisze, długości w taktach (ćwierćnutach),
-  // sylaby]. Sylaba z „-” na końcu łączy się z następną. Bez sylab – pod nutami ich nazwy (do re mi).
-  const SONGS = [
-    { id: 'kotek', title: 'Wlazł kotek na płotek', icon: '🐱', lines: [
-      ['g d d f s s a d g', '1 .5 .5 1 .5 .5 .5 .5 2', 'Wlazł ko- tek na pło- tek i mru- ga,'],
-      ['g d d f s s a d a', '1 .5 .5 1 .5 .5 .5 .5 2', 'ład- na to pio- sen- ka nie- dłu- ga.'],
-    ] },
-    { id: 'janie', title: 'Panie Janie', icon: '🔔', lines: [
-      ['a s d a a s d a', '1 1 1 1 1 1 1 1', 'Pa- nie Ja- nie, pa- nie Ja- nie,'],
-      ['d f g d f g', '1 1 2 1 1 2', 'ra- no wstań, ra- no wstań,'],
-      ['g h g f d a g h g f d a', '.5 .5 .5 .5 1 1 .5 .5 .5 .5 1 1', 'wszyst- kie dzwo- ny bi- ją, wszyst- kie dzwo- ny bi- ją,'],
-      ['a g a a g a', '1 1 2 1 1 2', 'bim bam bom, bim bam bom!'],
-    ] },
-    { id: 'oda', title: 'Oda do radości', icon: '🎻', lines: [
-      ['d d f g g f d s', '1 1 1 1 1 1 1 1'],
-      ['a a s d d s s', '1 1 1 1 1.5 .5 2'],
-      ['d d f g g f d s', '1 1 1 1 1 1 1 1'],
-      ['a a s d s a a', '1 1 1 1 1.5 .5 2'],
-    ] },
-  ];
+  // Strój piosenki: A brzmi zawsze jak C4, każdy następny klawisz to kolejny stopień gamy (od stopnia low).
+  // low = 0: A S D… to do re mi…; low = -3: A to sol, do jest na F (piosenka w F-dur).
+  const SOLFA = ['do', 're', 'mi', 'fa', 'sol', 'la', 'si'];
+  const SCALE = [0, 2, 4, 5, 7, 9, 11];
+  const mod7 = d => ((d % 7) + 7) % 7;
+  const semis = d => 12 * Math.floor(d / 7) + SCALE[mod7(d)];
+  function tuning(low = 0) {
+    const tonic = 261.63 * Math.pow(2, -semis(low) / 12);
+    const at = d => tonic * Math.pow(2, semis(d) / 12);   // stopień gamy (0 = do) → Hz
+    return { low, at, freq: [...KEYS].map((_, i) => at(low + i)), names: [...KEYS].map((_, i) => SOLFA[mod7(low + i)]), deg: k => mod7(low + k) };
+  }
 
   // tempo w ćwierćnutach na minutę
   const T0 = 50, TMIN = 30, TMAX = 160, START_SHARE = 0.9, RECENT = 5;
@@ -86,17 +76,59 @@
   const thud = () => voice(110, { v: 0.07, len: 0.5 });   // zły klawisz: cichutkie „puk”, bez buczenia
 
   // nuty piosenki: { k – tor, b – od którego taktu, dur, syl, line }
-  function build(song) {
+  function build(song, tun) {
     const notes = [];
     let b = 0;
     song.lines.forEach(([keys, durs, words], line) => {
       const ks = keys.split(' '), ds = durs.split(' ').map(Number);
-      const ws = words ? words.split(' ') : ks.map(k => NAMES[KEYS.indexOf(k)]);
+      const ws = words ? words.split(' ') : ks.map(k => tun.names[KEYS.indexOf(k)]);
       if (ks.length !== ds.length || ks.length !== ws.length) console.warn('Pianino: linijka nie pasuje', song.id, line);
       ks.forEach((k, i) => { notes.push({ k: KEYS.indexOf(k), b, dur: ds[i], syl: ws[i], line }); b += ds[i]; });
     });
     return notes;
   }
+
+  // klawiatura: kolorowe klawisze z literą i nazwą nuty; play – dźwięk i błysk, setTuning – inna piosenka
+  function keyboard(scene, { y, step, w, h, size }) {
+    const kb = { tun: tuning(0) };
+    kb.caps = [...KEYS].map((k, i) => {
+      const c = scene.add.container(W / 2 + (i - 4) * step, y).setDepth(4);
+      const bg = scene.add.graphics();
+      bg.fillStyle(0x000000, 0.12); bg.fillRoundedRect(-w / 2, -h / 2 + 5, w, h, 14);
+      bg.fillStyle(COLORS[i], 1); bg.fillRoundedRect(-w / 2, -h / 2, w, h, 14);
+      bg.fillStyle(0xffffff, 0.35); bg.fillRoundedRect(-w / 2 + 6, -h / 2 + 4, w - 12, h * 0.27, 8);
+      const glow = scene.add.graphics();
+      glow.fillStyle(0xffffff, 1); glow.fillRoundedRect(-w / 2, -h / 2, w, h, 14);
+      glow.setAlpha(0);
+      c.name = Z.text(scene, 0, h * 0.33, kb.tun.names[i], Math.round(size * 0.56), { fontStyle: '400' });
+      c.add([bg, Z.text(scene, 0, -h * 0.09, k.toUpperCase(), size, { fontStyle: '800' }), c.name, glow]);
+      c.glow = glow;
+      return c;
+    });
+    kb.setTuning = tun => { kb.tun = tun; kb.caps.forEach((c, i) => c.name.setText(tun.names[i])); };
+    kb.play = (k, len = 1, v) => {
+      voice(kb.tun.freq[k], { len, v });
+      const c = kb.caps[k];
+      scene.tweens.killTweensOf([c, c.glow]);
+      c.setScale(1); c.glow.setAlpha(0.7);
+      scene.tweens.add({ targets: c, scale: { from: 1.12, to: 1 }, duration: 220, ease: 'Back.easeOut' });
+      scene.tweens.add({ targets: c.glow, alpha: 0, duration: 300 });
+    };
+    return kb;
+  }
+
+  // Zapowiedź na karcie: po chwili zagra się pierwsza linijka piosenki (równo, 100 na minutę).
+  function preview(scene, song) {
+    stopPreview(scene);
+    const tun = tuning(song.low);
+    scene.kb.setTuning(tun);
+    const spb = 60 / 100;
+    const notes = build(song, tun); //.filter(n => n.line === 0);
+    scene.previewCalls = [scene.time.delayedCall(700, () => {
+      scene.previewCalls = notes.map(n => scene.time.delayedCall(n.b * spb * 1000, () => scene.kb.play(n.k, n.dur * spb + 0.2, 0.12)));
+    })];
+  }
+  function stopPreview(scene) { (scene.previewCalls || []).forEach(c => c.remove()); scene.previewCalls = []; }
 
   class Pianino extends Phaser.Scene {
     constructor() { super('pianino'); }
@@ -119,19 +151,8 @@
 
     // klawisze pianina pod torami i zając, który po nich skacze
     buildKeys() {
-      this.caps = [...KEYS].map((k, i) => {
-        const c = this.add.container(lx(i), CAP_Y).setDepth(4);
-        const bg = this.add.graphics();
-        bg.fillStyle(0x000000, 0.12); bg.fillRoundedRect(-44, -30 + 5, 88, 66, 14);
-        bg.fillStyle(COLORS[i], 1); bg.fillRoundedRect(-44, -30, 88, 66, 14);
-        bg.fillStyle(0xffffff, 0.35); bg.fillRoundedRect(-38, -26, 76, 18, 8);
-        const glow = this.add.graphics();
-        glow.fillStyle(0xffffff, 1); glow.fillRoundedRect(-44, -30, 88, 66, 14);
-        glow.setAlpha(0);
-        c.add([bg, Z.text(this, 0, -6, k.toUpperCase(), 32, { fontStyle: '800' }), Z.text(this, 0, 22, NAMES[i], 18, { fontStyle: '400' }), glow]);
-        c.glow = glow;
-        return c;
-      });
+      this.kb = keyboard(this, { y: CAP_Y, step: LANE, w: 88, h: 66, size: 32 });
+      this.caps = this.kb.caps;
       this.hare = Z.emoji(this, lx(4), GROUND, '🐇', 72).setDepth(5);
       this.hare.tag = Z.text(this, lx(4), GROUND + 28, this.who.label, 18, { backgroundColor: '#ffffffcc' }).setPadding(8, 2).setDepth(5);
       this.sparks = Z.confetti(this);
@@ -139,12 +160,7 @@
 
     // dźwięk, błysk klawisza i skok zająca
     ring(k, len = 1, v) {
-      voice(FREQ[k], { len, v });
-      const c = this.caps[k];
-      this.tweens.killTweensOf([c, c.glow]);
-      c.setScale(1); c.glow.setAlpha(0.7);
-      this.tweens.add({ targets: c, scale: { from: 1.12, to: 1 }, duration: 220, ease: 'Back.easeOut' });
-      this.tweens.add({ targets: c.glow, alpha: 0, duration: 300 });
+      this.kb.play(k, len, v);
       const hare = this.hare, to = lx(k);
       if (Math.abs(to - hare.x) > 1) hare.setScale(to < hare.x ? -Z.FACE : Z.FACE, 1);
       this.tweens.killTweensOf(hare);
@@ -156,7 +172,9 @@
     // ---------- piosenka ----------
     play(song) {
       this.song = song;
-      this.notes = build(song);
+      this.tun = tuning(song.low);
+      this.kb.setTuning(this.tun);
+      this.notes = build(song, this.tun);
       this.usual = usualTempo(this.data_);
       this.tempo = startTempo(this.data_);
       Object.assign(this, { p: -VIS, shown: -VIS, typed: 0, mistakes: 0, waits: 0, beats: [], waitFrom: null, elapsed: 0 });
@@ -205,7 +223,7 @@
       if (!this.lyric || this.lyric.line !== n.line) {
         if (this.lyric) this.lyric.parts.forEach(p => p.destroy());
         const line = this.notes.filter(m => m.line === n.line);
-        const parts = line.map(m => this.add.text(0, 92, m.syl.replace(/-$/, ''), { fontFamily: Z.FONT, fontSize: 30, fontStyle: '700', color: MUTED })
+        const parts = line.map(m => this.add.text(0, 92, m.syl.replace(/-$/, '').replace(/~/g, ' '), { fontFamily: Z.FONT, fontSize: 30, fontStyle: '700', color: MUTED })
           .setOrigin(0, 0.5).setPadding(4, 4).setScrollFactor(0).setDepth(40));
         // sylaby jednego słowa stykają się (bez marginesów napisu), słowa dzielą odstępy
         const gap = m => (/-$/.test(m.syl) ? -8 : 6);
@@ -340,7 +358,7 @@
         const own = next && !next.waited ? next.at - n.at : ideal;
         t += (ideal + own) / 2;
         // akompaniament: akord, w którym jest ta nuta (najchętniej ten sam co wcześniej); bas przy zmianie i co 2 takty
-        const deg = n.k % 7;
+        const deg = this.tun.deg(n.k);
         const fits = c => c.includes(deg);
         const was = chord;
         if (!chord || !fits(chord)) chord = CHORDS.find(fits);
@@ -348,8 +366,8 @@
         return this.time.delayedCall(at * 1000, () => {
           this.ring(n.k, n.dur * spb + 0.3, 0.17);
           if (bass) {
-            voice(FREQ[c[0]] / 2, { v: 0.12, len: 1.6 });
-            c.forEach(s => voice(FREQ[s], { v: 0.025, len: 1.2 }));
+            voice(this.tun.at(c[0] - 7), { v: 0.12, len: 1.6 });
+            c.forEach(s => voice(this.tun.at(s), { v: 0.025, len: 1.2 }));
           }
           this.showLyric(i);
           this.sparks(8, lx(n.k), CAP_Y - 30);
@@ -396,17 +414,28 @@
   Z.pianinoTempo = startTempo;   // do sprawdzania
   Z.addMode({ id: 'pianino', name: 'Pianino', icon: '🎹', desc: 'Klawisze grają piosenki!', scene: Pianino,
     record: b => `${b.songs} z ${SONGS.length} piosenek`, preview: true,
-    // wybór: karta na piosenkę, z gwiazdkami; pamięta ostatnią
+    // wybór: półki (Święta, Dla dzieci, Klasyka), karta na piosenkę z gwiazdkami; pamięta ostatnią.
+    // Na dole klawiatura: wybrana piosenka zagra się sama na próbę, a klawisze grają też pod palcami.
     levels: {
       title: 'Wybierz piosenkę',
+      shelves: SHELVES,
       cards: me => {
         const d = Z.modeData(me, 'pianino');
         return SONGS.map(s => {
           const got = d.songs && d.songs[s.id];
-          return { id: s.id, icon: s.icon, title: s.title, lines: [!got ? 'jeszcze nie grana' : got.stars ? '⭐'.repeat(got.stars) : '🎵 zagrana'] };
+          return { id: s.id, shelf: s.shelf, icon: s.icon, title: s.title, lines: [!got ? '🆕 jeszcze nie grana' : got.stars ? '⭐'.repeat(got.stars) : '🎵 zagrana'] };
         });
       },
       current: me => Z.modeData(me, 'pianino').last,
       start: (me, id) => { Z.modeData(me, 'pianino').last = id; return { song: id }; },
+      setup: scene => { scene.kb = keyboard(scene, { y: 616, step: 74, w: 64, h: 50, size: 24 }); },
+      focus: (scene, card) => preview(scene, SONGS.find(s => s.id === card.id)),
+      key: (scene, e) => {
+        const key = Z.typed(e), k = key ? KEYS.indexOf(key.toLowerCase()) : -1;
+        if (k < 0) return false;
+        stopPreview(scene);
+        scene.kb.play(k, 0.9);
+        return true;
+      },
     } });
 })();
