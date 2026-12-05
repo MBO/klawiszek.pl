@@ -26,8 +26,8 @@ loadOwn('fonts.css');
 <body>
 <div id="loading">🐇 Zając się rozgrzewa…</div>
 <div id="game"></div>
-<!-- Prototyp: Phaser z CDN. Przed wydaniem trzeba go skopiować do repozytorium (tryb offline, sw.js). -->
-<script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
+<!-- Phaser 3.90.0 (MIT, vendor/phaser/LICENSE.md) – kopia w repozytorium, żeby gra działała bez internetu (sw.js) -->
+<script src="vendor/phaser/phaser.min.js"></script>
 <script>loadOwn('words.js', 'klawiszek.js', 'games.js', 'keys.js', 'zajac/common.js', 'zajac/menu.js',
   // tryby: jeden plik na tryb; kolejność = kolejność kafelków w menu
   'zajac/race.js', 'zajac/skoki.js', 'zajac/start.js');</script>
