@@ -242,15 +242,29 @@
   Z.exitButton = scene => Z.button(scene, 105, H - 42, 180, 52, '← Menu (Esc)', () => scene.scene.start('menu'), { size: 20, depth: 45 });
 
   // tablica na mecie: tytuł, gwiazdki, linijki tekstu; Enter – jeszcze raz, Esc – menu
+  // ⭐ Dokładnie – wspólna dla trybów: najwyżej 10% złych klawiszy. Pomyłka się zdarza także
+  // dorosłym; znaleźć po niej właściwy klawisz to też umiejętność, więc kilka pomyłek nie zabiera gwiazdki.
+  Z.ACCURACY = 0.10;
+  Z.accurate = (good, bad) => bad <= Z.ACCURACY * (good + bad);
+
+  // stars: [{ label, got }] – każda gwiazdka za jedną konkretną rzecz, podpisana. Zdobyta świeci,
+  // niezdobyta jest blada, z tym samym podpisem i bez komentarza: tablica mówi, co się udało,
+  // a nie, co poprawić. lines: co się wydarzyło (czas, Żółwik) – też bez rad.
   Z.results = (scene, { title, stars, lines }) => {
     const fix = o => o.setScrollFactor(0).setDepth(70);
     const box = fix(scene.add.container(W / 2, H / 2 + 20));
     const bg = scene.add.graphics();
     bg.fillStyle(0x000000, 0.15); bg.fillRoundedRect(-330, -200, 660, 420, 30);
     bg.fillStyle(0xffffff, 1); bg.fillRoundedRect(-330, -210, 660, 420, 30);
-    const sizes = [30, 24, 20];
-    box.add([bg, Z.text(scene, 0, -160, title, 52, { fontStyle: '800' }), Z.text(scene, 0, -90, '⭐'.repeat(stars) + '☆'.repeat(3 - stars), 54, { color: '#ffbf00' }),
-      ...lines.map((s, i) => Z.text(scene, 0, -25 + i * 45, s, sizes[i] || 20, i ? { color: Z.MUTED, fontStyle: '400' } : {}))]);
+    const slots = stars.flatMap((s, i) => {
+      const x = (i - (stars.length - 1) / 2) * 190;
+      const star = Z.text(scene, x, -88, '⭐', 54).setAlpha(s.got ? 1 : 0.22);
+      if (s.got) scene.tweens.add({ targets: star, scale: { from: 0.3, to: 1 }, delay: 300 + i * 220, duration: 400, ease: 'Back.easeOut' });
+      return [star, Z.text(scene, x, -38, s.label, 22, s.got ? {} : { color: '#b8c2d1', fontStyle: '400' })];
+    });
+    const sizes = [30, 24];
+    box.add([bg, Z.text(scene, 0, -160, title, 52, { fontStyle: '800' }), ...slots,
+      ...lines.map((s, i) => Z.text(scene, 0, 20 + i * 48, s, sizes[i] || 22, i ? { color: Z.MUTED, fontStyle: '400' } : {}))]);
     box.setScale(0.6).setAlpha(0);
     scene.tweens.add({ targets: box, scale: 1, alpha: 1, duration: 350, ease: 'Back.easeOut' });
     const again = Z.button(scene, W / 2 - 130, H / 2 + 160, 230, 64, 'Jeszcze raz ⏎', () => scene.scene.restart(scene.opts), { size: 26, selected: true, depth: 71 });

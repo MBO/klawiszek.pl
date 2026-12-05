@@ -69,7 +69,7 @@
       fix(this.add.text(W / 2 + 230, 138, '🚀', { fontSize: 24 }).setOrigin(0.5).setPadding(6));
       Z.exitButton(this);
     }
-    showInfo() { this.info.setText(`✅ czyste skoki: ${this.clean}` + (this.stops ? `   ✋ zatrzymania: ${this.stops}` : '')); }
+    showInfo() { this.info.setText(`✅ czyste skoki: ${this.clean}`); }
 
     // płotek do napisania jest wyróżniony; na górze słowo, z którego są litery
     markHurdles() {
@@ -114,7 +114,12 @@
       this.done = true;
       const time = this.elapsed, d = this.data_;
       const firstRun = !d.best, record = firstRun || time < d.best.time;
-      const stars = this.stops === 0 && this.mistakes <= 1 ? 3 : this.stops <= 2 ? 2 : 1;
+      const stars = [
+        { label: 'Dokładnie', got: Z.accurate(this.typed, this.mistakes) },
+        { label: 'Bez zatrzymania', got: this.stops <= 1 },
+        // zając skończył szybciej, niż zaczął: dziecko długo nadążało za płotkami
+        { label: 'Rozpędzony', got: this.v > V0 },
+      ];
       d.runs++;
       if (record) d.best = { time: +time.toFixed(2) };
       Z.save(this.me);
@@ -126,8 +131,7 @@
         stars,
         lines: [
           `Czas: ${Z.secs(time)}   ·   Czyste skoki: ${this.clean} z ${this.hurdles.length}`,
-          this.stops ? `Zając zatrzymał się ${this.stops} ${this.stops === 1 ? 'raz' : 'razy'} – pisz literę wcześniej 👀` : 'Ani jednego zatrzymania! 🐇💨',
-          'Gwiazdki: bez zatrzymań i bez pomyłek.',
+          this.stops ? `Zając odpoczął ${this.stops} ${this.stops === 1 ? 'raz' : 'razy'} przy płotkach 🐇` : 'Ani jednego zatrzymania! 🐇💨',
         ],
       }));
     }

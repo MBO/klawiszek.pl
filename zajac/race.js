@@ -1,6 +1,6 @@
 /*
  * Tryb „Wyścig”: zając biegnie, kiedy dziecko pisze – każda dobra litera to kawałek trasy.
- * Pomyłka nie cofa zająca, ale się potyka; gwiazdki są za dokładność, nie za szybkość.
+ * Pomyłka nie cofa zająca, ale się potyka. Trzy gwiazdki, każda za co innego: Dokładnie, Przed Żółwikiem, Równo.
  *
  * Dwóch rywali, każdy z innych danych:
  *   Żółwik – rozgrywający: twoje zwykłe tempo, trochę wolniej. Biegnie równo przez cały wyścig
@@ -55,6 +55,16 @@
     return spl;
   }
 
+  // ⭐ Równo: najwyżej LONG_OK długich przerw w środku słów. Długa = ponad 3× twoja zwykła przerwa
+  // (mediana), ale co najmniej 2 s – tak samo uczciwie dla wolno i szybko piszących.
+  const LONG_OK = 2;
+  function steady(gaps) {
+    if (gaps.length < 3) return true;
+    const limit = Math.max(2, 3 * median(gaps));
+    return gaps.filter(g => g > limit).length <= LONG_OK;
+  }
+  Z.steady = steady;   // do sprawdzania
+
   Z.turtlePace = turtlePace;   // także do sprawdzania i (kiedyś) do panelu rodzica
 
   class Race extends Phaser.Scene {
@@ -74,7 +84,7 @@
       // duch: najlepszy z ostatnich biegów (z polskimi literami albo bez – tak jak teraz)
       const recent = d.recent[this.key] || [];
       this.ghostRun = recent.length ? recent.reduce((a, b) => (b.time < a.time ? b : a)) : null;
-      Object.assign(this, { wi: 0, ci: 0, typed: 0, mistakes: 0, started: false, done: false, canRestart: false, elapsed: 0, track: [0], nextSample: STEP, hits: [] });
+      Object.assign(this, { wi: 0, ci: 0, typed: 0, mistakes: 0, started: false, done: false, canRestart: false, elapsed: 0, track: [0], nextSample: STEP, hits: [], gaps: [], lastHit: 0 });
 
       const cam = this.cameras.main;
       cam.setBounds(0, 0, this.finishX + 700, H);
@@ -135,7 +145,6 @@
       this.timer = fix(this.add.text(W - 30, 30, '⏱ 0,0 s', { fontFamily: Z.FONT, fontSize: 34, fontStyle: '800', color: INK }).setOrigin(1, 0).setPadding(6));
       if (this.data_.best) fix(this.add.text(W - 30, 78, `rekord ${Z.secs(this.data_.best.time)}`, { fontFamily: Z.FONT, fontSize: 22, color: MUTED }).setOrigin(1, 0).setPadding(4));
       fix(this.add.text(W - 30, this.data_.best ? 106 : 78, `🐢 ${Math.round(60 / this.turtleSpl)} liter/min`, { fontFamily: Z.FONT, fontSize: 20, color: MUTED }).setOrigin(1, 0).setPadding(4));
-      this.missText = fix(this.add.text(30, 30, '', { fontFamily: Z.FONT, fontSize: 26, fontStyle: '700', color: INK }).setPadding(6));
       Z.exitButton(this);
     }
 
@@ -177,6 +186,10 @@
       l.setColor(GOOD);
       this.tweens.add({ targets: l, y: { from: 75, to: 95 }, duration: 160, ease: 'Back.easeOut' });
       Sfx.key(this.ci);
+      // ⭐ Równo: przerwy między literami tylko w środku słowa – czas przed pierwszą literą to
+      // czytanie słowa albo rozpoznawanie obrazka i się nie liczy
+      if (this.ci > 0) this.gaps.push(this.elapsed - this.lastHit);
+      this.lastHit = this.elapsed;
       this.ci++; this.typed++;
       this.hits.push(this.elapsed);
       if (this.ci < this.words[this.wi].w.length) { this.markCurrent(); return; }
@@ -200,7 +213,6 @@
       const star = this.add.text(this.hare.x, this.hare.y - 110, '💫', { fontSize: 40 }).setOrigin(0.5).setPadding(6).setDepth(6);
       this.tweens.add({ targets: star, y: star.y - 40, alpha: 0, duration: 700, onComplete: () => star.destroy() });
       this.cameras.main.shake(120, 0.004);
-      this.missText.setText(`💫 pomyłki: ${this.mistakes}`);
     }
 
     finish() {
@@ -212,7 +224,11 @@
       const calibrating = !(d.recent[key] || []).length;   // pierwszy wyścig w tym trybie: Żółwik się uczy
       const beatTurtle = time < this.turtleTime;
       const beatGhost = !!this.ghostRun && time < this.ghostRun.time;
-      const stars = this.mistakes === 0 ? 3 : this.mistakes <= 3 ? 2 : 1;
+      const stars = [
+        { label: 'Dokładnie', got: Z.accurate(this.typed, this.mistakes) },
+        { label: 'Przed Żółwikiem', got: beatTurtle },
+        { label: 'Równo', got: steady(this.gaps) },
+      ];
       d.runs++;
       if (record) d.best = { time: +time.toFixed(2) };
       d.recent[key] = [...(d.recent[key] || []), { spl: +(time / this.total).toFixed(3), time: +time.toFixed(2), track: this.track }].slice(-RECENT);
@@ -228,11 +244,11 @@
         title: record && !firstRun ? '🏆 Nowy rekord!' : beatGhost ? '🚀 Szybciej niż ostatnio!' : 'Meta! 🏁',
         stars,
         lines: [
-          `Czas: ${Z.secs(time)}   ·   Pomyłki: ${this.mistakes}`,
+          `Czas: ${Z.secs(time)}`,
+          // tylko o tym, co się stało, i o Żółwiku – bez rad dla dziecka
           calibrating ? 'Żółwik już wie, jak biegasz – dopasuje tempo 🐢'
             : beatTurtle ? (faster ? 'Żółwik w tyle! 🐢💨 Teraz trochę potrenuje.' : 'Żółwik został w tyle! 🐢💨')
-            : (slower ? 'Żółwik był szybszy – następnym razem zwolni 🐢' : 'Żółwik był szybszy – spróbuj jeszcze raz! 🐢'),
-          stars < 3 ? 'Gwiazdki są za dokładność – mniej pomyłek, więcej gwiazdek.' : 'Bez pomyłek – brawo!',
+            : (slower ? 'Tym razem Żółwik był pierwszy – teraz zwolni 🐢' : 'Tym razem Żółwik był pierwszy 🐢'),
         ],
       }));
     }
