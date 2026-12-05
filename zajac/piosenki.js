@@ -27,11 +27,11 @@ window.Zajac.SONGS = [
     ['f h f h j g d a', '.5 .5 .5 .5 .75 .25 .5 .5', 'do Bet- le- jem po- spie- szaj- cie'],
     ['f f g g f', '.5 .5 .5 .5 2', 'przy- wi- tać Pa- na.'],
   ] },
-  { id: 'lulajze', shelf: 'swieta', title: 'Lulajże, Jezuniu', icon: '👶', low: -2, lines: [
-    ['g g g h h g f f f h g', '1 1 1 1 1.5 .5 1 1 1 1 2', 'Lu- laj- że, Je- zu- niu, mo- ja pe- reł- ko,'],
-    ['d d d f f d s a s f d', '1 1 1 1 1.5 .5 1 1 1 1 2', 'lu- laj, u- lu- bio- ne me pie- ści- deł- ko.'],
-    ['j j j k k j h h k k j', '1 1 1 1 1.5 .5 1 1 1 1 2', 'Lu- laj- że, Je- zu- niu, lu- laj- że, lu- laj,'],
-    ['g g g h h g f j h h g', '1 1 1 1 1.5 .5 1 1.5 .5 1 2', 'a ty go, Ma- tu- lu, w~pła- czu u- tu- laj.'],
+  { id: 'lulajze', shelf: 'swieta', title: 'Lulajże, Jezuniu', icon: '👶', lines: [
+    ['d d d g f f s s f h g', '1 1 1 1 1 1 1 1 1 1 2', 'Lu- laj- że, Je- zu- niu, mo- ja pe- reł- ko,'],
+    ['d d d g f f s g f f d', '1 1 1 1 1 1 1 1.5 .5 1 2', 'lu- laj, u- lu- bio- ne me pie- ści- deł- ko.'],
+    ['g g k h h g f f h h g', '1 1 1 1 1.5 .5 1 1 1 1 2', 'Lu- laj- że, Je- zu- niu, lu- laj- że, lu- laj,'],
+    ['d d d g f f s g f f d', '1 1 1 1 1.5 .5 1 1.5 .5 1 2', 'a ty go, Ma- tu- lu, w~pła- czu u- tu- laj.'],
   ] },
   { id: 'przybiezeli', shelf: 'swieta', title: 'Przybieżeli do Betlejem', icon: '🐑', low: -1, lines: [
     ['s a s d f d f g h j h', '.5 .5 .5 .5 .5 .5 .5 .5 1 1 2', 'Przy- bie- że- li do Bet- le- jem pa- ste- rze,'],
@@ -58,8 +58,8 @@ window.Zajac.SONGS = [
 
   // ---------- Dla dzieci ----------
   { id: 'kotek', shelf: 'dzieci', title: 'Wlazł kotek na płotek', icon: '🐱', lines: [
-    ['g d d f s s a d g', '1 .5 .5 1 .5 .5 .5 .5 2', 'Wlazł ko- tek na pło- tek i mru- ga,'],
-    ['g d d f s s a d a', '1 .5 .5 1 .5 .5 .5 .5 2', 'ład- na to pio- sen- ka nie- dłu- ga.'],
+    ['g d d f s s a d g', '1 1 1 1 1 1 .5 .5 2', 'Wlazł ko- tek na pło- tek i mru- ga,'],
+    ['g d d f s s a d a', '1 1 1 1 1 1 .5 .5 2', 'ład- na to pio- sen- ka nie- dłu- ga.'],
   ] },
   { id: 'janie', shelf: 'dzieci', title: 'Panie Janie', icon: '🔔', low: -3, lines: [
     ['f g h f f g h f', '1 1 1 1 1 1 1 1', 'Pa- nie Ja- nie, pa- nie Ja- nie,'],
