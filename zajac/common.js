@@ -382,9 +382,15 @@
     return (n, px = x, py = y) => p.explode(n, px, py);
   };
 
-  // klawiatura w scenie: zdejmowana sama, gdy scena się kończy
+  // klawiatura w scenie: zdejmowana sama, gdy scena się kończy.
+  // Przytrzymany klawisz liczy się raz (bez powtarzania: pianino nie terkocze, a przytrzymana litera
+  // nie robi serii pomyłek). Powtarzają się tylko strzałki – można nimi szybko przewijać karty.
   Z.listenKeys = (scene, handler) => {
-    window.addEventListener('keydown', handler);
-    scene.events.once('shutdown', () => window.removeEventListener('keydown', handler));
+    const onKey = e => {
+      if (e.repeat && !e.key.startsWith('Arrow')) { e.preventDefault(); return; }
+      handler(e);
+    };
+    window.addEventListener('keydown', onKey);
+    scene.events.once('shutdown', () => window.removeEventListener('keydown', onKey));
   };
 })();
