@@ -17,7 +17,7 @@
     Z.game = new Phaser.Game({
       type: Phaser.AUTO, parent: 'game', width: Z.W * Z.S, height: Z.H * Z.S, backgroundColor: '#bfe9ff',
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-      scene: [Z.Menu, ...Z.modes.map(m => m.scene)],
+      scene: [Z.Menu, Z.Levels, ...Z.modes.map(m => m.scene)],
     });
   });
 })();

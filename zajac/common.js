@@ -130,6 +130,24 @@
   };
   Z.secs = t => t.toFixed(1).replace('.', ',') + ' s';
 
+  // Wybór w trybach ze słowami (Wyścig, Skoki): karta na kategorię, pod kartami P – polskie litery.
+  // Tryb podaje w addMode levels: { title, cards(me), current(me), start(me, id) → opcje sceny, option? }
+  Z.wordLevels = {
+    title: 'Wybierz słowa',
+    cards: () => Z.CATS.map(id => {
+      const c = window.CATEGORIES.find(c => c.id === id);
+      const ex = c.items.map(it => (Array.isArray(it) ? it[0] : it.pl)).filter(w => !/\s/.test(w) && !Keys.HAS_DIACRITIC.test(w)).slice(0, 3);
+      return { id, icon: c.icon, title: c.name, lines: [`np. ${ex.join(', ')}…`] };
+    }),
+    current: me => me.cat,
+    start: (me, id) => { me.cat = id; return { cat: id, polish: me.polish }; },
+    option: {
+      key: 'p',
+      label: me => (me.polish ? '✅ z polskimi literami (ą ę ż)' : '⬜ bez polskich liter') + '  ·  P',
+      toggle: me => { me.polish = !me.polish; },
+    },
+  };
+
   // ---------- obrazki rysowane w kodzie ----------
   Z.makeTextures = scene => {
     if (scene.textures.exists('ground')) return;
@@ -289,7 +307,7 @@
     ];
     box.add([bg, ...parts]);
     scene.tweens.add({ targets: parts[0], scale: 1.05, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    const menu = touch ? Z.button(scene, W / 2, H / 2 + 105, 220, 58, '← Menu', () => scene.scene.start('menu'), { size: 24, depth: 66 }) : null;
+    const menu = touch ? Z.button(scene, W / 2, H / 2 + 105, 220, 58, '← Wróć', () => Z.back(scene), { size: 24, depth: 66 }) : null;
     const onKey = e => {
       if (e.key !== ' ' || e.repeat) return;
       e.preventDefault();
@@ -301,8 +319,31 @@
     scene.events.once('shutdown', () => window.removeEventListener('keydown', onKey));
   };
 
-  // wyjście do menu w czasie gry: przycisk w rogu, dla tych, którzy nie wiedzą o Esc
-  Z.exitButton = scene => Z.button(scene, 105, H - 42, 180, 52, '← Menu (Esc)', () => scene.scene.start('menu'), { size: 20, depth: 45 });
+  // z gry wracamy do wyboru w tej grze (słowa, piosenki), nie do głównego menu – tam jest Esc z wyboru
+  Z.back = scene => scene.scene.start('levels', { mode: scene.scene.key });
+  // wyjście w czasie gry: przycisk w rogu, dla tych, którzy nie wiedzą o Esc
+  Z.exitButton = scene => Z.button(scene, 105, H - 42, 180, 52, '← Wróć (Esc)', () => Z.back(scene), { size: 20, depth: 45 });
+
+  // Karta w menu i w wyborze: duży obrazek, tytuł, linijki pod spodem. select(true) – obwódka, lekko większa.
+  Z.card = (scene, x, y, w, h, { icon, title, lines = [] }, onClick) => {
+    const c = scene.add.container(x, y).setScrollFactor(0).setDepth(30);
+    const bg = scene.add.graphics();
+    const draw = sel => {
+      bg.clear();
+      bg.fillStyle(0x000000, 0.12); bg.fillRoundedRect(-w / 2, -h / 2 + 6, w, h, 26);
+      bg.fillStyle(0xffffff, 1); bg.fillRoundedRect(-w / 2, -h / 2, w, h, 26);
+      if (sel) { bg.lineStyle(6, 0xffbf69, 1); bg.strokeRoundedRect(-w / 2, -h / 2, w, h, 26); }
+    };
+    draw(false);
+    const top = -h / 2 + 24;
+    const pic = Z.icon(scene, 0, top + 52, icon, 76);
+    const name = Z.text(scene, 0, top + 128, title, 30, { fontStyle: '800', wordWrap: { width: w - 30 } });
+    const more = lines.map((s, i) => Z.text(scene, 0, top + 178 + i * 34, s, 22, i ? { color: Z.MUTED, fontStyle: '400' } : { fontStyle: '400' }));
+    c.add([bg, pic, name, ...more]);
+    c.setSize(w, h).setInteractive({ useHandCursor: true }).on('pointerdown', onClick);
+    c.select = sel => { draw(sel); return c; };
+    return c;
+  };
 
   // tablica na mecie: tytuł, gwiazdki, linijki tekstu; Enter – jeszcze raz, Esc – menu
   // ⭐ Dokładnie – wspólna dla trybów: najwyżej 10% złych klawiszy. Pomyłka się zdarza także
@@ -332,7 +373,7 @@
     box.setScale(0.6).setAlpha(0);
     scene.tweens.add({ targets: box, scale: 1, alpha: 1, duration: 350, ease: 'Back.easeOut' });
     const again = Z.button(scene, W / 2 - 130, H / 2 + 160, 230, 64, 'Jeszcze raz ⏎', () => scene.scene.restart(scene.opts), { size: 26, selected: true, depth: 71 });
-    const menu = Z.button(scene, W / 2 + 130, H / 2 + 160, 230, 64, 'Menu (Esc)', () => scene.scene.start('menu'), { size: 26, depth: 71 });
+    const menu = Z.button(scene, W / 2 + 130, H / 2 + 160, 230, 64, '← Wróć (Esc)', () => Z.back(scene), { size: 26, depth: 71 });
     [again, menu].forEach(b => { b.setAlpha(0); scene.tweens.add({ targets: b, alpha: 1, delay: 250, duration: 250 }); });
     scene.canRestart = true;
   };

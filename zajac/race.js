@@ -170,7 +170,7 @@
     }
 
     onKey(e) {
-      if (e.key === 'Escape') { this.scene.start('menu'); return; }
+      if (e.key === 'Escape') { Z.back(this); return; }
       if (this.done) {
         if (e.key === 'Enter' && this.canRestart) { e.preventDefault(); this.scene.restart(this.opts); }
         return;
@@ -304,5 +304,5 @@
     }
   }
 
-  Z.addMode({ id: 'race', name: 'Wyścig', icon: '🏁', desc: 'Wyprzedź Żółwika!', scene: Race });
+  Z.addMode({ id: 'race', name: 'Wyścig', icon: '🏁', desc: 'Wyprzedź Żółwika!', scene: Race, levels: Z.wordLevels });
 })();

@@ -166,7 +166,7 @@
     }
 
     onKey(e) {
-      if (e.key === 'Escape') { this.scene.start('menu'); return; }
+      if (e.key === 'Escape') { Z.back(this); return; }
       if (this.done) {
         if (e.key === 'Enter' && this.canRestart) { e.preventDefault(); this.scene.restart(this.opts); }
         return;
@@ -323,5 +323,5 @@
     }
   }
 
-  Z.addMode({ id: 'skoki', name: 'Skoki', icon: '🚧', desc: 'Litera – i hop przez płotek!', scene: Skoki });
+  Z.addMode({ id: 'skoki', name: 'Skoki', icon: '🚧', desc: 'Litera – i hop przez płotek!', scene: Skoki, levels: Z.wordLevels });
 })();

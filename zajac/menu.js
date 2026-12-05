@@ -1,62 +1,139 @@
 /*
- * Menu Zająca: wspólne ustawienia (kategoria słów, polskie litery) i kafelek dla każdego trybu
- * z Zajac.modes. Tryb startuje kliknięciem albo klawiszem z jego numerem.
+ * Menu Zająca w dwóch krokach:
+ *   1. Menu – same gry (tryby z Zajac.modes), po karcie na grę.
+ *   2. Wybór (levels) – w wybranej grze: karuzela kart, ← → przewija. W Wyścigu i Skokach karty to zestawy
+ *      słów (i P – polskie litery), w Pianinie piosenki. Co pokazać, mówi tryb: addMode({ …, levels }).
+ * Z gry Esc wraca do wyboru w tej grze, z wyboru – do menu.
  */
 (() => {
   const Z = window.Zajac;
-  const { W, GROUND, INK, MUTED } = Z;
+  const { W, H, GROUND, INK, MUTED } = Z;
 
+  // klawisze w obu ekranach: ← → wybór, Enter albo spacja – dalej
+  const arrows = (e, move, go) => {
+    if (e.key === 'ArrowRight') move(1);
+    else if (e.key === 'ArrowLeft') move(-1);
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
+    else return false;
+    return true;
+  };
+
+  // zając i Żółwik na trawie, przycisk dźwięku – tło obu ekranów
+  function decor(scene) {
+    const hare = Z.emoji(scene, 150, GROUND, '🐇', 110);
+    scene.tweens.add({ targets: hare, y: GROUND - 40, duration: 260, yoyo: true, repeat: -1, ease: 'Sine.easeOut' });
+    Z.emoji(scene, W - 150, GROUND, '🐢', 84);
+    scene.snd = Z.button(scene, W - 60, 40, 70, 50, Z.Sfx.on ? '🔊' : '🔇', () => scene.snd.label.setText(Z.Sfx.toggle() ? '🔊' : '🔇'), { size: 24 });
+  }
+  const hint = (scene, y, s) => Z.text(scene, W / 2, y, s, 20, { fontStyle: '400', backgroundColor: '#ffffffcc' }).setDepth(30);
+
+  // ---------- 1. gry ----------
   class Menu extends Phaser.Scene {
     constructor() { super('menu'); }
-    create() {
+    create(opts = {}) {
       Z.camera(this);
       this.scroll = Z.scenery(this);
       const { name, avatar, me } = Z.player();
       this.me = me;
-
       Z.text(this, W / 2, 62, 'Zając Klawiszek', 68, { fontStyle: '800' });
       Z.text(this, W / 2, 118, 'Szybciej! Zając biegnie, kiedy piszesz.', 26, { color: MUTED, fontStyle: '400' });
-      Z.text(this, W / 2, 160, name ? `Biegnie: ${avatar} ${name}` : 'Grasz jako gość (rekordy do zamknięcia strony)', 24);
+      Z.text(this, W / 2, 160, name ? `Gra: ${avatar} ${name}` : 'Grasz jako gość (rekordy do zamknięcia strony)', 24);
+      decor(this);
+      Z.button(this, 110, 40, 190, 50, '← Żółwik', () => { location.href = 'zolwik.html'; }, { size: 22 });
 
-      const hare = Z.emoji(this, 150, GROUND, '🐇', 110);
-      this.tweens.add({ targets: hare, y: GROUND - 40, duration: 260, yoyo: true, repeat: -1, ease: 'Sine.easeOut' });
-      Z.emoji(this, W - 150, GROUND, '🐢', 84);
-
-      // słowa: kategoria i polskie litery – wspólne dla wszystkich trybów
-      this.catBtns = Z.CATS.map((id, i) => {
-        const c = window.CATEGORIES.find(c => c.id === id);
-        return Z.button(this, W / 2 + (i - 1) * 250, 220, 230, 56, `${c.icon} ${c.name}`, () => this.setCat(id), { size: 24, selected: me.cat === id });
-      });
-      this.polBtn = Z.button(this, W / 2, 284, 460, 50, '', () => this.togglePolish(), { size: 22 });
-      this.showPolish();
-
-      // tryby: kafelek na każdy, z rekordem gracza
-      const n = Z.modes.length, cw = 300, gap = 30;
-      Z.modes.forEach((m, i) => {
-        const x = W / 2 + (i - (n - 1) / 2) * (cw + gap);
+      const n = Z.modes.length, cw = 320, gap = 30;
+      this.cards = Z.modes.map((m, i) => {
         const d = Z.modeData(me, m.id);
         const rec = d.best ? `🏆 ${m.record ? m.record(d.best) : Z.secs(d.best.time)}` : 'jeszcze nie grane';
-        const b = Z.button(this, x, 420, cw, 170, `${i + 1}. ${m.icon} ${m.name}\n${m.desc}\n${rec}`, () => this.go(m), { size: 24 });
-        b.label.setLineSpacing(4);
-        this.tweens.add({ targets: b, y: 414, duration: 900 + i * 150, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        const c = Z.card(this, W / 2 + (i - (n - 1) / 2) * (cw + gap), 380, cw, 290, { icon: m.icon, title: `${i + 1}. ${m.name}`, lines: [m.desc, rec] }, () => this.go(i));
+        c.on('pointerover', () => this.focus(i));
+        return c;
       });
-      Z.text(this, W / 2, 530, `Naciśnij numer gry (1–${n})  ·  ← → zmienia słowa`, 20, { color: INK, fontStyle: '400', backgroundColor: '#ffffffcc' });
-
-      Z.button(this, 110, 40, 190, 50, '← Żółwik', () => { location.href = 'zolwik.html'; }, { size: 22 });
-      this.snd = Z.button(this, W - 60, 40, 70, 50, Z.Sfx.on ? '🔊' : '🔇', () => this.snd.label.setText(Z.Sfx.toggle() ? '🔊' : '🔇'), { size: 24 });
+      const at = Z.modes.findIndex(m => m.id === (opts.focus || me.mode));
+      this.focus(at < 0 ? 0 : at);
+      hint(this, 566, `← → wybierz  ·  Enter – dalej  ·  albo numer gry (1–${n})`);
 
       Z.listenKeys(this, e => {
-        const i = Z.CATS.indexOf(this.me.cat);
-        if (/^[1-9]$/.test(e.key) && Z.modes[+e.key - 1]) this.go(Z.modes[+e.key - 1]);
-        else if (e.key === 'ArrowRight') this.setCat(Z.CATS[(i + 1) % Z.CATS.length]);
-        else if (e.key === 'ArrowLeft') this.setCat(Z.CATS[(i + Z.CATS.length - 1) % Z.CATS.length]);
+        if (/^[1-9]$/.test(e.key) && Z.modes[+e.key - 1]) this.go(+e.key - 1);
+        else arrows(e, d => this.focus((this.at + d + n) % n), () => this.go(this.at));
       });
     }
-    setCat(id) { this.me.cat = id; this.catBtns.forEach((b, i) => b.select(Z.CATS[i] === id)); }
-    togglePolish() { this.me.polish = !this.me.polish; this.showPolish(); }
-    showPolish() { this.polBtn.label.setText(this.me.polish ? '✅ z polskimi literami (ą ę ż)' : '⬜ bez polskich liter'); }
-    go(mode) { Z.save(this.me); this.scene.start(mode.id, { cat: this.me.cat, polish: this.me.polish }); }
+    focus(i) {
+      if (i === this.at) return;
+      this.at = i;
+      this.cards.forEach((c, j) => { c.select(j === i); this.tweens.add({ targets: c, scale: j === i ? 1.05 : 1, duration: 150 }); });
+    }
+    go(i) {
+      const m = Z.modes[i];
+      this.me.mode = m.id;
+      Z.save(this.me);
+      this.scene.start('levels', { mode: m.id });
+    }
     update() { this.scroll(); }
   }
+
+  // ---------- 2. wybór w grze: karuzela ----------
+  const CW = 380, CH = 320, STEP = 420, CY = 360;
+  class Levels extends Phaser.Scene {
+    constructor() { super('levels'); }
+    create(opts) {
+      this.mode = Z.modes.find(m => m.id === opts.mode) || Z.modes[0];
+      const m = this.mode, L = m.levels;
+      Z.camera(this);
+      this.scroll = Z.scenery(this);
+      this.me = Z.player().me;
+      const d = Z.modeData(this.me, m.id);
+      Z.text(this, W / 2, 56, `${m.icon} ${m.name}`, 60, { fontStyle: '800' });
+      Z.text(this, W / 2, 112, L.title, 28, { color: MUTED, fontStyle: '400' });
+      if (d.best) Z.text(this, W / 2, 152, `🏆 ${m.record ? m.record(d.best) : Z.secs(d.best.time)}`, 24);
+      decor(this);
+      Z.button(this, 120, 40, 210, 50, '← Gry (Esc)', () => this.back(), { size: 22 });
+
+      this.items = L.cards(this.me);
+      this.cards = this.items.map((it, i) => Z.card(this, W / 2, CY, CW, CH, it, () => (i === this.at ? this.go() : this.focus(i))));
+      // kropki: ile jest kart i która teraz – przy wielu piosenkach widać, że jest ich więcej
+      const n = this.items.length;
+      this.dots = this.items.map((_, i) => this.add.circle(W / 2 + (i - (n - 1) / 2) * 22, CY + CH / 2 + 34, 6, 0xffffff).setStrokeStyle(2, 0x9aa5b8).setDepth(30));
+      const at = this.items.findIndex(it => it.id === L.current(this.me));
+      this.at = -1;
+      this.focus(at < 0 ? 0 : at, true);
+
+      let y = 612;
+      if (L.option) {
+        this.opt = Z.button(this, W / 2, 594, 460, 50, L.option.label(this.me), () => this.toggle(), { size: 22 });
+        y = 660;
+      }
+      hint(this, y, `← → wybierz  ·  Enter – graj${L.option ? `  ·  ${L.option.key.toUpperCase()} – zmień` : ''}  ·  Esc – wróć`);
+
+      Z.listenKeys(this, e => {
+        if (e.key === 'Escape') { this.back(); return; }
+        if (L.option && e.key.toLowerCase() === L.option.key) { this.toggle(); return; }
+        arrows(e, dd => this.focus(Phaser.Math.Clamp(this.at + dd, 0, n - 1)), () => this.go());
+      });
+    }
+    // przesuwa karuzelę: wybrana w środku, sąsiednie mniejsze i bledsze, dalsze poza ekranem
+    focus(i, now) {
+      if (i === this.at) return;
+      this.at = i;
+      this.cards.forEach((c, j) => {
+        const k = j - i, far = Math.abs(k) > 1;
+        const to = { x: W / 2 + k * STEP, scale: k ? 0.8 : 1, alpha: far ? 0 : k ? 0.6 : 1 };
+        c.select(!k).setDepth(k ? 29 : 31);
+        if (now) c.setPosition(to.x, CY).setScale(to.scale).setAlpha(to.alpha);
+        else this.tweens.add({ targets: c, ...to, duration: 250, ease: 'Cubic.easeOut' });
+      });
+      this.dots.forEach((dot, j) => dot.setFillStyle(j === i ? 0xffbf69 : 0xffffff));
+    }
+    toggle() { this.mode.levels.option.toggle(this.me); this.opt.label.setText(this.mode.levels.option.label(this.me)); Z.save(this.me); }
+    go() {
+      const opts = this.mode.levels.start(this.me, this.items[this.at].id);
+      Z.save(this.me);
+      this.scene.start(this.mode.id, opts);
+    }
+    back() { this.scene.start('menu', { focus: this.mode.id }); }
+    update() { this.scroll(); }
+  }
+
   Z.Menu = Menu;
+  Z.Levels = Levels;
 })();

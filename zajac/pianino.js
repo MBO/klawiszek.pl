@@ -106,7 +106,7 @@
       const d = this.data_ = Z.modeData(this.me, 'pianino');
       d.songs = d.songs || {};
       d.recent = d.recent || [];
-      Object.assign(this, { started: false, done: false, canRestart: false, concertOn: false, picking: false });
+      Object.assign(this, { started: false, done: false, canRestart: false, concertOn: false });
       Z.camera(this);
       this.scroll = Z.scenery(this);
       this.who = Z.who();
@@ -114,7 +114,7 @@
       Z.exitButton(this);
       Z.listenKeys(this, e => this.onKey(e));
       const song = SONGS.find(s => s.id === opts.song);
-      if (song) this.play(song); else this.pickSong();
+      this.play(song || SONGS[0]);
     }
 
     // klawisze pianina pod torami i zając, który po nich skacze
@@ -152,21 +152,6 @@
       this.tweens.add({ targets: hare, x: to, duration: 150, ease: 'Sine.easeOut' });
       this.tweens.add({ targets: hare, y: GROUND - 34, duration: 80, yoyo: true, ease: 'Sine.easeOut' });
     }
-
-    // ---------- wybór piosenki (tu klawisze już grają – można się pobawić) ----------
-    pickSong() {
-      this.picking = true;
-      Z.text(this, W / 2, 64, '🎹 Pianino', 64, { fontStyle: '800' });
-      Z.text(this, W / 2, 120, 'Klawisze A S D F G H J K L grają jak pianino – spróbuj! Potem wybierz piosenkę:', 24, { color: MUTED, fontStyle: '400' });
-      SONGS.forEach((s, i) => {
-        const got = this.data_.songs[s.id];
-        const stars = !got ? 'jeszcze nie grana' : got.stars ? '⭐'.repeat(got.stars) : '🎵 zagrana';
-        const b = Z.button(this, W / 2 + (i - 1) * 330, 290, 300, 160, `${i + 1}. ${s.icon}\n${s.title}\n${stars}`, () => this.choose(s), { size: 24 });
-        b.label.setLineSpacing(4);
-      });
-      Z.text(this, W / 2, 396, `Naciśnij numer piosenki (1–${SONGS.length})`, 20, { fontStyle: '400', backgroundColor: '#ffffffcc' });
-    }
-    choose(song) { this.scene.restart(Object.assign({}, this.opts, { song: song.id })); }
 
     // ---------- piosenka ----------
     play(song) {
@@ -253,7 +238,7 @@
     }
 
     onKey(e) {
-      if (e.key === 'Escape') { this.scene.start('menu'); return; }
+      if (e.key === 'Escape') { Z.back(this); return; }
       if (this.concertOn) {
         if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); this.endConcert(); }
         return;
@@ -262,11 +247,9 @@
         if (e.key === 'Enter' && this.canRestart) { e.preventDefault(); this.scene.restart(this.opts); }
         return;
       }
-      if (this.picking && /^[1-9]$/.test(e.key)) { if (SONGS[+e.key - 1]) this.choose(SONGS[+e.key - 1]); return; }
       const key = Z.typed(e);
       if (!key || key === ' ') return;
       const lane = KEYS.indexOf(key.toLowerCase());
-      if (this.picking) { if (lane >= 0) { e.preventDefault(); this.ring(lane, 0.9); } return; }
       const n = this.notes[this.typed];
       if (!this.started || !n) return;
       e.preventDefault();
@@ -412,5 +395,18 @@
 
   Z.pianinoTempo = startTempo;   // do sprawdzania
   Z.addMode({ id: 'pianino', name: 'Pianino', icon: '🎹', desc: 'Klawisze grają piosenki!', scene: Pianino,
-    record: b => `${b.songs} z ${SONGS.length} piosenek`, preview: true });
+    record: b => `${b.songs} z ${SONGS.length} piosenek`, preview: true,
+    // wybór: karta na piosenkę, z gwiazdkami; pamięta ostatnią
+    levels: {
+      title: 'Wybierz piosenkę',
+      cards: me => {
+        const d = Z.modeData(me, 'pianino');
+        return SONGS.map(s => {
+          const got = d.songs && d.songs[s.id];
+          return { id: s.id, icon: s.icon, title: s.title, lines: [!got ? 'jeszcze nie grana' : got.stars ? '⭐'.repeat(got.stars) : '🎵 zagrana'] };
+        });
+      },
+      current: me => Z.modeData(me, 'pianino').last,
+      start: (me, id) => { Z.modeData(me, 'pianino').last = id; return { song: id }; },
+    } });
 })();
