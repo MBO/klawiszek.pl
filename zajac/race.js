@@ -136,7 +136,7 @@
       if (this.data_.best) fix(this.add.text(W - 30, 78, `rekord ${Z.secs(this.data_.best.time)}`, { fontFamily: Z.FONT, fontSize: 22, color: MUTED }).setOrigin(1, 0).setPadding(4));
       fix(this.add.text(W - 30, this.data_.best ? 106 : 78, `🐢 ${Math.round(60 / this.turtleSpl)} liter/min`, { fontFamily: Z.FONT, fontSize: 20, color: MUTED }).setOrigin(1, 0).setPadding(4));
       this.missText = fix(this.add.text(30, 30, '', { fontFamily: Z.FONT, fontSize: 26, fontStyle: '700', color: INK }).setPadding(6));
-      fix(this.add.text(30, H - 40, 'Esc – menu', { fontFamily: Z.FONT, fontSize: 18, color: '#ffffff' }).setPadding(4));
+      Z.exitButton(this);
     }
 
     showWord() {

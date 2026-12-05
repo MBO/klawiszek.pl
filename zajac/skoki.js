@@ -67,7 +67,7 @@
       this.speedFill = fix(this.add.graphics());
       fix(this.add.text(W / 2 - 230, 138, '🐢', { fontSize: 24 }).setOrigin(0.5).setPadding(6));
       fix(this.add.text(W / 2 + 230, 138, '🚀', { fontSize: 24 }).setOrigin(0.5).setPadding(6));
-      fix(this.add.text(30, H - 40, 'Esc – menu', { fontFamily: Z.FONT, fontSize: 18, color: '#ffffff' }).setPadding(4));
+      Z.exitButton(this);
     }
     showInfo() { this.info.setText(`✅ czyste skoki: ${this.clean}` + (this.stops ? `   ✋ zatrzymania: ${this.stops}` : '')); }
 

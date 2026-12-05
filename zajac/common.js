@@ -238,6 +238,9 @@
     scene.events.once('shutdown', () => window.removeEventListener('keydown', onKey));
   };
 
+  // wyjście do menu w czasie gry: przycisk w rogu, dla tych, którzy nie wiedzą o Esc
+  Z.exitButton = scene => Z.button(scene, 105, H - 42, 180, 52, '← Menu (Esc)', () => scene.scene.start('menu'), { size: 20, depth: 45 });
+
   // tablica na mecie: tytuł, gwiazdki, linijki tekstu; Enter – jeszcze raz, Esc – menu
   Z.results = (scene, { title, stars, lines }) => {
     const fix = o => o.setScrollFactor(0).setDepth(70);
