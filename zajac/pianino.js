@@ -414,7 +414,7 @@
 
   Z.pianinoTempo = startTempo;   // do sprawdzania
   Z.addMode({ id: 'pianino', name: 'Pianino', icon: '🎹', desc: 'Klawisze grają piosenki!', scene: Pianino,
-    record: b => `${b.songs} z ${SONGS.length} piosenek`, preview: true,
+    record: b => `${b.songs} z ${SONGS.length} piosenek`,
     // wybór: półki (Święta, Dla dzieci, Klasyka), karta na piosenkę z gwiazdkami; pamięta ostatnią.
     // Na dole klawiatura: wybrana piosenka zagra się sama na próbę, a klawisze grają też pod palcami.
     levels: {

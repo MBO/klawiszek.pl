@@ -23,7 +23,7 @@ Gra jest publicznie na **klawiszek.pl**. Zanim dobudujemy kolejne rzeczy, warto 
 | **Wybór głosu** w panelu rodzica | Który głos dzieci lubią i dobrze rozumieją? |
 | **🐇 Zając: menu w dwóch krokach** (najpierw gra, potem słowa w karuzeli) | Czy dzieci same znajdują strzałki i Enter? Czy wracają z gry do wyboru (Esc), czy się gubią? |
 | **🏁 Wyścig i 🚧 Skoki** – tempo dopasowane do dziecka, duch | Czy tempo jest uczciwe – i dla wolno, i dla szybko piszących? Czy duch motywuje, czy stresuje? Czy któraś gwiazdka jest „nie do zdobycia”? |
-| **🎹 Pianino** (w testach, `?podglad`) | Czy piosenki brzmią dobrze (złe nuty, rytm)? Czy tempo nie rośnie za szybko w środku piosenki? Czy dzieci słuchają koncertu do końca? Które piosenki wybierają? |
+| **🎹 Pianino** | Czy piosenki brzmią dobrze (złe nuty, rytm)? Czy tempo nie rośnie za szybko w środku piosenki? Czy dzieci słuchają koncertu do końca? Które piosenki wybierają? |
 
 ## Mapa umiejętności – czego jeszcze brakuje
 
@@ -36,7 +36,7 @@ Gra na klawiaturze może ćwiczyć kilkanaście różnych umiejętności. Nowy p
 | 3 | Dokładność | wszystkie gry | ✅ |
 | 4 | Szybkość | Wyścig | ✅ |
 | 5 | Płynność i czytanie z wyprzedzeniem (tempo narzuca gra) | Skoki | ✅ |
-| 6 | Rytm | Pianino | ✅ (w testach) |
+| 6 | Rytm | Pianino | ✅ |
 | 7 | Pisownia z pamięci | Żółwik „Zgaduję” (z obrazka) | 🟡 tylko z obrazka |
 | 8 | Pisanie ze słuchu (dyktando) | – | ❌ |
 | 9 | Zauważanie i poprawianie własnych błędów (Backspace) | – | ❌ nasze gry nie wpuszczają złej litery, więc nie ma czego szukać i kasować |

@@ -19,7 +19,7 @@ Polskie litery pisze się prawym Altem (AltGr) + literą w Windows, a prawym Opt
 
 **🐇 Zając Klawiszek** (`zajac.html`) – szybsze gry dla dzieci, które znają już klawiaturę. Najpierw wybiera się grę, potem słowa albo piosenkę:
 
-| | 🏁 Wyścig | 🚧 Skoki | 🎹 Pianino *(w testach)* |
+| | 🏁 Wyścig | 🚧 Skoki | 🎹 Pianino |
 |---|---|---|---|
 | **Co się dzieje** | Zając biegnie tylko wtedy, gdy dziecko pisze. Ściga się z Żółwikiem i z duchem swojego najlepszego biegu. | Zając biegnie sam, na płotkach są litery – trzeba je napisać, zanim do nich dobiegnie. | Nuty zjeżdżają torami palców i czekają na kresce; każdy klawisz gra dźwięk. |
 | **Główna umiejętność** | **szybkość** | **płynność i czytanie z wyprzedzeniem** – nadążanie za tempem, które ustala gra | **rytm** (nuty długie i krótkie, nie tylko równe odstępy) i palce na środkowym rzędzie – „słychać”, że klawisz był dobry |
