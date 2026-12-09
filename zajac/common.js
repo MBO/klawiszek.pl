@@ -38,12 +38,15 @@
   // Tryby rysują w 1280×720 (W×H) – to „bezpieczny prostokąt”, zawsze cały widoczny: na środku
   // w poziomie, oparty o dół ekranu. Gra jest jednak tak duża jak miejsce na stronie (GW×GH, ramka):
   // ekran szerszy niż 16:9 dostaje więcej krajobrazu po bokach (OX z każdej strony), wyższy – więcej
-  // nieba nad grą (OY). Proporcje ograniczone do 2,6:1 i 1:2 – dalej zostają wąskie pasy.
-  // Dwie kamery: świat (cały ekran, przesunięty o −OX, −OY) i nakładka – wszystko przypięte do ekranu
+  // nieba nad grą (OY). Proporcje ograniczone do 2,6:1 i 1:2,5 – dalej zostają wąskie pasy.
+  // Bez klawiatury na ekranie gra stoi w połowie wysokości: połowa zapasu to niebo nad nią (T),
+  // połowa – ziemia pod trawą (B). Menu i gry są wtedy w tym samym miejscu, nic nie skacze.
+  // Z klawiaturą na ekranie gra stoi tuż nad nią (B = 0) – słowo blisko palców.
+  // Dwie kamery: świat (cały ekran, przesunięty o −OX, −T) i nakładka – wszystko przypięte do ekranu
   // (setScrollFactor(0): napisy, przyciski, karty, tablice) w samym bezpiecznym prostokącie. Co którą
   // kamerą, ustala się samo przed każdą klatką; tło przypięte do ekranu (niebo, wzgórza) ma zBack
   // i idzie ze światem, żeby wypełniło też ramkę.
-  const ASPECT_MIN = 0.5, ASPECT_MAX = 2.6;
+  const ASPECT_MIN = 0.4, ASPECT_MAX = 2.6;
   Z.view = () => {
     const box = document.getElementById('game');
     const a = Phaser.Math.Clamp((box.clientWidth || innerWidth) / (box.clientHeight || innerHeight), ASPECT_MIN, ASPECT_MAX);
@@ -56,31 +59,27 @@
     if (scene.frame) return scene.frame;
     if (Z.kb && Z.kb.settle) Z.kb.settle();   // klawiatura na ekranie już schowana albo pokazana
     const f = scene.frame = Z.view(), S = Z.S;
+    f.B = Z.kb && Z.kb.shown ? 0 : Math.round(f.OY / 2); f.T = f.OY - f.B;
     if (!Z.frame || f.GW !== Z.frame.GW || f.GH !== Z.frame.GH) scene.scale.setGameSize(Math.round(f.GW * S), Math.round(f.GH * S));
     Z.frame = f;
     scene.cameras.main.setSize(Math.round(f.GW * S), Math.round(f.GH * S));
-    const ui = scene.ui = scene.cameras.add(f.OX * S, f.OY * S, W * S, H * S).setOrigin(0, 0).setZoom(S);
-    // menu: cała treść w nakładce (tło i postacie na trawie – zBack, decor – zostają w świecie)
+    const ui = scene.ui = scene.cameras.add(f.OX * S, f.T * S, W * S, H * S).setOrigin(0, 0).setZoom(S);
     const split = () => {
       const world = scene.cameras.main.id, over = ui.id;
-      scene.children.list.forEach(o => { o.cameraFilter = !o.zBack && !o.decor && (scene.menuLayout || o.scrollFactorX === 0) ? world : over; });
+      scene.children.list.forEach(o => { o.cameraFilter = o.scrollFactorX === 0 && !o.zBack ? world : over; });
     };
     scene.events.on('postupdate', split);
     scene.events.once('shutdown', () => { scene.events.off('postupdate', split); scene.cameras.remove(ui); scene.frame = scene.ui = null; });
     return f;
   }
   // Kamera świata powiększa od lewego górnego rogu. Phaser liczy granice i śledzenie tak, jakby
-  // powiększał od środka – stąd poprawki o (S − 1) · pół ramki; do tego przesunięcie o ramkę (OX, OY).
+  // powiększał od środka – stąd poprawki o (S − 1) · pół ramki; do tego przesunięcie o ramkę (OX, T).
   //   width  – szerokość świata (granice kamery); bez niej kamera stoi w miejscu
   //   follow – kogo śledzić; offsetX jak w startFollow przy zwykłej kamerze (ujemne: postać bardziej z lewej)
-  //   menu   – ekran menu: na wysokim ekranie treść (napisy, karty, przyciski) jest w połowie wysokości,
-  //            a trawa z zającem i Żółwikiem zostaje na dole
-  Z.camera = (scene, { width, follow, lerp = 0.12, offsetX = 0, menu = false } = {}) => {
-    const { GW, GH, OX, OY } = frameFor(scene), cam = scene.cameras.main, S = Z.S;
-    cam.setOrigin(0, 0).setZoom(S).setScroll(-OX, -OY);
-    scene.menuLayout = menu;
-    if (menu) scene.ui.setPosition(OX * S, OY / 2 * S);
-    if (width) cam.setBounds((S - 1) * GW / 2 - OX, (S - 1) * GH / 2 - OY, width + 2 * OX, GH);
+  Z.camera = (scene, { width, follow, lerp = 0.12, offsetX = 0 } = {}) => {
+    const { GW, GH, OX, T } = frameFor(scene), cam = scene.cameras.main, S = Z.S;
+    cam.setOrigin(0, 0).setZoom(S).setScroll(-OX, -T);
+    if (width) cam.setBounds((S - 1) * GW / 2 - OX, (S - 1) * GH / 2 - T, width + 2 * OX, GH);
     if (follow) cam.startFollow(follow, true, lerp, lerp, offsetX + W / 2 + OX, 0);
     return cam;
   };
@@ -232,6 +231,10 @@
     g.fillStyle(0x3bb273, 1); g.fillRect(0, 0, 256, 22);
     for (let x = 0; x < 256; x += 16) g.fillTriangle(x, 22, x + 8, 32, x + 16, 22);
     g.generateTexture('ground', 256, 140);
+    g.clear();   // ziemia pod trawą, gdy gra stoi w połowie wysokiego ekranu
+    g.fillStyle(0xe0a96d, 1); g.fillRect(0, 0, 256, 140);
+    g.fillStyle(0xc98a4b, 1); [[50, 25], [150, 70], [215, 20], [95, 115], [240, 95]].forEach(([x, y]) => g.fillEllipse(x, y, 22, 10));
+    g.generateTexture('soil', 256, 140);
     g.clear();
     g.fillStyle(0x8b5a2b, 1); g.fillRect(52, 60, 12, 70);
     g.fillStyle(0xf4d19b, 1); g.fillRoundedRect(4, 4, 108, 72, 14);
@@ -258,13 +261,13 @@
   // płyną kolejne chmury. Słońce zostaje w rogu bezpiecznego prostokąta.
   Z.scenery = scene => {
     Z.makeTextures(scene);
-    const { GW, GH, OX, OY } = frameFor(scene);
+    const { GW, GH, OX, T, B } = frameFor(scene);
     const back = o => { o.zBack = true; return o.setScrollFactor(0); };
     const sky = back(scene.add.graphics()).setDepth(-20);
     sky.fillGradientStyle(0x7fd1ff, 0x7fd1ff, 0xe8f7ff, 0xe8f7ff, 1); sky.fillRect(0, 0, GW, GH);
-    back(scene.add.circle(1060 + OX, 120 + (scene.menuLayout ? OY / 2 : OY), 60, 0xffe066)).setDepth(-19);
-    const layer = (key, y, f, depth, dx = 0) => {
-      const t = back(scene.add.tileSprite(0, y + OY, GW, scene.textures.get(key).getSourceImage().height / Z.S, key))
+    back(scene.add.circle(1060 + OX, 120 + T, 60, 0xffe066)).setDepth(-19);
+    const layer = (key, y, f, depth, dx = 0, h = scene.textures.get(key).getSourceImage().height / Z.S) => {
+      const t = back(scene.add.tileSprite(0, y + T, GW, h, key))
         .setOrigin(0, 1).setDepth(depth).setTileScale(1 / Z.S);
       t.f = f; t.dx = dx; return t;
     };
@@ -273,8 +276,14 @@
       layer('hillsNear', GROUND + 10, 0.4, -16), layer('trees', GROUND + 6, 0.65, -15),
       layer('ground', H + 20, 1, -5),
     ];
+    if (B > 20) {
+      layers.push(layer('soil', H + B + 1, 1, -5, 0, B - 19));
+      const deep = back(scene.add.graphics()).setDepth(-4.9);   // głębiej ciemniej
+      deep.fillGradientStyle(0x6b3f1d, 0x6b3f1d, 0x6b3f1d, 0x6b3f1d, 0, 0, 0.45, 0.45);
+      deep.fillRect(0, H + T + 20, GW, B - 20);
+    }
     // wyższe niebo: co 420 px jeszcze jeden pas chmur – przesunięty (nie jedna nad drugą) i coraz bledszy
-    for (let y = 260 - 420, k = 1; y + OY > 80; y -= 420, k++) layers.push(layer('clouds', y, 0.1, -18, k * 437).setAlpha(Math.max(0.35, 0.8 - 0.15 * k)));
+    for (let y = 260 - 420, k = 1; y + T > 80; y -= 420, k++) layers.push(layer('clouds', y, 0.1, -18, k * 437).setAlpha(Math.max(0.35, 0.8 - 0.15 * k)));
     // przesuwa warstwy za kamerą (dalsze wolniej); chmury płyną same.
     // tilePositionX liczy się w pikselach tekstury, a te są S razy gęstsze – stąd × Z.S
     return () => layers.forEach(l => { l.tilePositionX = (scene.cameras.main.scrollX * l.f + l.dx + (l.f === 0.1 ? scene.time.now * 0.01 : 0)) * Z.S; });

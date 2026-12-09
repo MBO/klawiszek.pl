@@ -24,9 +24,8 @@
   // zając i Żółwik na trawie, przycisk dźwięku – tło obu ekranów
   function decor(scene) {
     const hare = Z.emoji(scene, 150, GROUND, '🐇', 110);
-    hare.decor = true;
     scene.tweens.add({ targets: hare, y: GROUND - 40, duration: 260, yoyo: true, repeat: -1, ease: 'Sine.easeOut' });
-    Z.emoji(scene, W - 150, GROUND, '🐢', 84).decor = true;
+    Z.emoji(scene, W - 150, GROUND, '🐢', 84);
     scene.snd = Z.button(scene, W - 60, 40, 70, 50, Z.Sfx.on ? '🔊' : '🔇', () => scene.snd.label.setText(Z.Sfx.toggle() ? '🔊' : '🔇'), { size: 24 });
   }
   const hint = (scene, y, s) => Z.text(scene, W / 2, y, s, 20, { fontStyle: '400', backgroundColor: '#ffffffcc' }).setDepth(30);
@@ -35,7 +34,7 @@
   class Menu extends Phaser.Scene {
     constructor() { super('menu'); }
     create(opts = {}) {
-      Z.camera(this, { menu: true });
+      Z.camera(this);
       this.scroll = Z.scenery(this);
       const { name, avatar, me } = Z.player();
       this.me = me;
@@ -83,7 +82,7 @@
     create(opts) {
       this.mode = Z.modes.find(m => m.id === opts.mode) || Z.modes[0];
       const m = this.mode, L = m.levels;
-      Z.camera(this, { menu: true });
+      Z.camera(this);
       this.scroll = Z.scenery(this);
       this.me = Z.player().me;
       const d = Z.modeData(this.me, m.id);
