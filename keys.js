@@ -16,8 +16,11 @@
   // keys that type nothing by themselves
   const IGNORE = new Set(['Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'CapsLock', 'Dead', 'Process', 'Unidentified', 'NumLock', 'Fn', 'OS', 'ContextMenu']);
 
-  // a phone or tablet without a mouse: the on-screen keyboard is the way to type
-  const TOUCH = !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+  // a phone or tablet without a mouse: the on-screen keyboard is the way to type.
+  // ?dotyk in the address pretends to be one (to try it on a computer), ?dotyk=0 – never.
+  const touchParam = /[?&]dotyk(=([^&]*))?/.exec(location.search);
+  const TOUCH = touchParam ? touchParam[2] !== '0'
+    : !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
   // Apple devices (a Mac, an iPad – which says it is a Mac – or an iPhone) have the Mac keyboard
   const APPLE = /Mac|iPhone|iPad|iPod/.test(navigator.platform || '') || /Macintosh|Mac OS X|iPhone|iPad|iPod/.test(navigator.userAgent || '');
 

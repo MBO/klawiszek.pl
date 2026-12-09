@@ -89,9 +89,12 @@
     return notes;
   }
 
-  // klawiatura: kolorowe klawisze z literą i nazwą nuty; play – dźwięk i błysk, setTuning – inna piosenka
+  // klawiatura: kolorowe klawisze z literą i nazwą nuty; play – dźwięk i błysk, setTuning – inna piosenka,
+  // hint(k) – klawisz mruga (po pomyłce na tablecie), aż ktoś go zagra.
+  // Klawisze można też dotknąć (albo kliknąć): to jak naciśnięcie litery na klawiaturze.
   function keyboard(scene, { y, step, w, h, size }) {
     const kb = { tun: tuning(0) };
+    scene.input.addPointer(2);   // kilka palców naraz
     kb.caps = [...KEYS].map((k, i) => {
       const c = scene.add.container(W / 2 + (i - 4) * step, y).setDepth(4);
       const bg = scene.add.graphics();
@@ -104,12 +107,26 @@
       c.name = Z.text(scene, 0, h * 0.33, kb.tun.names[i], Math.round(size * 0.56), { fontStyle: '400' });
       c.add([bg, Z.text(scene, 0, -h * 0.09, k.toUpperCase(), size, { fontStyle: '800' }), c.name, glow]);
       c.glow = glow;
+      c.setSize(w, h).setInteractive({ useHandCursor: true }).on('pointerdown', () => Z.press(k, 'Key' + k.toUpperCase()));
       return c;
     });
     kb.setTuning = tun => { kb.tun = tun; kb.caps.forEach((c, i) => c.name.setText(tun.names[i])); };
+    const unhint = () => {
+      if (kb.hinted == null) return;
+      const g = kb.caps[kb.hinted].glow;
+      scene.tweens.killTweensOf(g); g.setAlpha(0);
+      kb.hinted = null;
+    };
+    kb.hint = k => {
+      unhint();
+      kb.hinted = k;
+      const c = kb.caps[k];
+      scene.tweens.add({ targets: c.glow, alpha: { from: 0, to: 0.55 }, duration: 450, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    };
     kb.play = (k, len = 1, v) => {
       voice(kb.tun.freq[k], { len, v });
       const c = kb.caps[k];
+      unhint();
       scene.tweens.killTweensOf([c, c.glow]);
       c.setScale(1); c.glow.setAlpha(0.7);
       scene.tweens.add({ targets: c, scale: { from: 1.12, to: 1 }, duration: 220, ease: 'Back.easeOut' });
@@ -146,6 +163,8 @@
       this.buildKeys();
       Z.exitButton(this);
       Z.listenKeys(this, e => this.onKey(e));
+      // koncert można przerwać dotknięciem (na klawiaturze: spacja albo Enter)
+      this.input.on('pointerdown', () => { if (this.concertOn) this.endConcert(); });
       const song = SONGS.find(s => s.id === opts.song);
       this.play(song || SONGS[0]);
     }
@@ -282,6 +301,7 @@
       thud();
       if (lane >= 0) this.tweens.add({ targets: this.caps[lane], y: { from: CAP_Y + 6, to: CAP_Y }, duration: 200 });
       this.tweens.add({ targets: n.obj, x: { from: lx(n.k) - 8, to: lx(n.k) }, duration: 260, ease: 'Elastic.easeOut' });
+      if (Z.kb.on) this.kb.hint(n.k);   // na tablecie: właściwy klawisz mruga, aż go zagrasz
     }
 
     hit(n) {

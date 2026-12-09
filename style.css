@@ -4,10 +4,6 @@
   --card: #ffffff; --line: #e3e8f0;
   --go: #3bb273; --go-dark: #2a8f5a;
   --accent: #ff9f1c; --bad: #ff6b6b; --good: #3bb273;
-  /* finger colours */
-  --L5: #c3a6ff; --L4: #7fd1ff; --L3: #8be09b; --L2: #ffbf69;
-  --R2: #ffe066; --R3: #8be09b; --R4: #7fd1ff; --R5: #c3a6ff;
-  --L1: #ffb3c7; --R1: #ffb3c7;
   --font: 'Baloo 2', 'Comic Sans MS', 'Trebuchet MS', system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
@@ -179,39 +175,7 @@ code { background: #f2f4f8; padding: 1px 5px; border-radius: 5px; }
 .bubble.yay { background: #e9f9f0; }
 .bubble.yay::before { border-right-color: #e9f9f0; }
 
-/* ---------- keyboard ---------- */
-.kb-area { display: flex; justify-content: center; align-items: flex-end; gap: .6rem; padding: .3rem .8rem 1rem; }
-.keyboard { background: #dfe6f1; padding: 8px; border-radius: 18px; width: min(860px, 70vw); box-shadow: inset 0 -4px 0 #c8d1df; }
-.keyboard.hidden { visibility: hidden; }
-.kb-row { display: flex; gap: 5px; margin-bottom: 5px; }
-.kb-row:last-child { margin-bottom: 0; }
-.keyboard.digits-only { width: min(620px, 80vw); }
-.keyboard.digits-only .key { height: clamp(44px, 7vh, 64px); font-size: clamp(1.1rem, 3vh, 1.6rem); font-weight: 600; }
 .kb-area.digits-only .hand { display: none; }
-.key { flex: 1 1 0; height: clamp(30px, 5.2vh, 50px); background: #fff; border-radius: 9px; display: flex; align-items: center; justify-content: center; position: relative; font-size: clamp(.8rem, 2vh, 1.15rem); font-weight: 500; box-shadow: 0 3px 0 #b9c3d3; transition: transform .1s, background .15s; }
-.key.mod { font-size: clamp(.6rem, 1.5vh, .85rem); color: var(--muted); }
-.key .alt { position: absolute; right: 5px; bottom: 1px; font-size: .62em; color: #b07ad0; }
-.key.bump::after { content: ''; position: absolute; bottom: 5px; left: 50%; width: 12px; margin-left: -6px; height: 3px; border-radius: 2px; background: #8a96a8; }
-/* finger zones */
-body:not(.no-colors) .key.f-L5 { background: color-mix(in srgb, var(--L5) 28%, #fff); }
-body:not(.no-colors) .key.f-L4 { background: color-mix(in srgb, var(--L4) 28%, #fff); }
-body:not(.no-colors) .key.f-L3 { background: color-mix(in srgb, var(--L3) 28%, #fff); }
-body:not(.no-colors) .key.f-L2 { background: color-mix(in srgb, var(--L2) 30%, #fff); }
-body:not(.no-colors) .key.f-R2 { background: color-mix(in srgb, var(--R2) 34%, #fff); }
-body:not(.no-colors) .key.f-R3 { background: color-mix(in srgb, var(--R3) 28%, #fff); }
-body:not(.no-colors) .key.f-R4 { background: color-mix(in srgb, var(--R4) 28%, #fff); }
-body:not(.no-colors) .key.f-R5 { background: color-mix(in srgb, var(--R5) 28%, #fff); }
-body:not(.no-colors) .key.f-L1, body:not(.no-colors) .key.f-R1 { background: color-mix(in srgb, var(--R1) 25%, #fff); }
-.key.target, .key.target2 { z-index: 2; outline: 4px solid var(--accent); animation: pulse 1.2s ease-in-out infinite; }
-.key.target { transform: translateY(-3px) scale(1.08); font-weight: 700; color: var(--ink); }
-.key.f-L5.target { background: var(--L5) !important; } .key.f-L4.target { background: var(--L4) !important; }
-.key.f-L3.target { background: var(--L3) !important; } .key.f-L2.target { background: var(--L2) !important; }
-.key.f-R2.target { background: var(--R2) !important; } .key.f-R3.target { background: var(--R3) !important; }
-.key.f-R4.target { background: var(--R4) !important; } .key.f-R5.target { background: var(--R5) !important; }
-.key.f-R1.target, .key.f-R1.target2, .key.f-L1.target { background: var(--R1) !important; }
-.key.target2 { outline-style: dashed; }
-.key.good { background: #c9f2d8 !important; }
-.key.bad { background: #ffc9c9 !important; animation: shake .35s; }
 
 /* ---------- hands ---------- */
 .hand { width: clamp(90px, 12vw, 160px); }
@@ -363,7 +327,6 @@ textarea { width: 100%; font: 1rem/1.4 ui-monospace, Consolas, monospace; border
 .gt-icon { font-size: 3rem; line-height: 1.1; }
 .game-tile b { font-size: 1.3rem; font-weight: 600; }
 .game-tile small { color: var(--muted); font-size: .95rem; line-height: 1.3; }
-.gt-kb { margin-top: .4rem; font-size: .9rem; font-weight: 600; color: #b26b00; background: #fff4e0; border-radius: 99px; padding: .15rem .7rem; }
 .prof-av { font-size: 3rem; line-height: 1.2; }
 .prof-av.small { font-size: 1.8rem; }
 .prof-form { display: none; flex-direction: column; align-items: center; gap: .8rem; margin-top: .5rem; }
@@ -392,8 +355,6 @@ h2 small { font-weight: 400; color: var(--muted); font-size: .8em; }
 @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
-@keyframes pulse { 0%,100% { outline-color: var(--accent); } 50% { outline-color: #ffd89a; } }
-@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 @keyframes jump { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-22px); } }
 @keyframes wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
 @keyframes wag { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
@@ -408,11 +369,6 @@ h2 small { font-weight: 400; color: var(--muted); font-size: .8em; }
 body.touch .touch-note { display: block; color: var(--muted); margin: -.4rem 0 .8rem .3rem; }
 body.touch .kbd-only { display: none; }
 body.touch .hand { display: none; }
-body.touch .keyboard { width: min(980px, 98vw); }
-body.touch .keyboard.digits-only { width: min(620px, 96vw); }
-body.touch .key { height: clamp(38px, 7.5vh, 64px); font-size: clamp(1rem, 2.6vh, 1.4rem); cursor: pointer;
-  touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-body.touch .key.latched { background: var(--R1); color: var(--ink); transform: translateY(2px); box-shadow: 0 1px 0 #b9c3d3; }
 body.touch #ov-ready { cursor: pointer; }
 
 /* low screens: a phone held sideways */
@@ -463,13 +419,6 @@ body.touch #ov-ready { cursor: pointer; }
 #notebook:focus { outline: 3px solid color-mix(in srgb, var(--go) 40%, transparent); }
 #notebook::placeholder { color: #b5bfcc; }
 .nb-kb .kb-area { padding-top: 0; }
-/* the keyboard mirrors what was just pressed: the key and its finger light up in the finger's colour */
-.key.lit { transform: translateY(2px); box-shadow: 0 1px 0 #b9c3d3; outline: 3px solid var(--accent); z-index: 2; color: var(--ink); font-weight: 700; }
-.key.f-L5.lit { background: var(--L5) !important; } .key.f-L4.lit { background: var(--L4) !important; }
-.key.f-L3.lit { background: var(--L3) !important; } .key.f-L2.lit { background: var(--L2) !important; }
-.key.f-R2.lit { background: var(--R2) !important; } .key.f-R3.lit { background: var(--R3) !important; }
-.key.f-R4.lit { background: var(--R4) !important; } .key.f-R5.lit { background: var(--R5) !important; }
-.key.f-L1.lit, .key.f-R1.lit { background: var(--R1) !important; }
 .finger.lit { stroke: var(--accent); stroke-width: 5; }
 #fg-L5.lit, #fg-R5.lit { fill: var(--L5); } #fg-L4.lit, #fg-R4.lit { fill: var(--L4); }
 #fg-L3.lit, #fg-R3.lit { fill: var(--L3); } #fg-L2.lit { fill: var(--L2); } #fg-R2.lit { fill: var(--R2); }

@@ -121,6 +121,7 @@
 
       this.buildHud();
       this.showWord();
+      Z.kb.show(this, { polish: opts.polish });
       Z.ready(this, () => { this.started = true; });
       Z.listenKeys(this, e => this.onKey(e));
     }
@@ -182,6 +183,7 @@
     }
 
     good() {
+      Z.kb.clear();
       const l = this.letters[this.ci];
       l.setColor(GOOD);
       this.tweens.add({ targets: l, y: { from: 75, to: 95 }, duration: 160, ease: 'Back.easeOut' });
@@ -204,6 +206,7 @@
 
     bad() {
       this.mistakes++;
+      Z.kb.miss(this.words[this.wi].w[this.ci]);   // na tablecie: właściwy klawisz mruga
       Sfx.bad();
       const l = this.letters[this.ci];
       l.setColor(BAD);

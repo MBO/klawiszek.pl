@@ -54,7 +54,7 @@
       });
       const at = Z.modes.findIndex(m => m.id === (opts.focus || me.mode));
       this.focus(at < 0 ? 0 : at);
-      hint(this, 566, `← → wybierz  ·  Enter – dalej  ·  albo numer gry (1–${n})`);
+      hint(this, 566, Z.kb.on ? 'Dotknij gry, w którą chcesz zagrać' : `← → wybierz  ·  Enter – dalej  ·  albo numer gry (1–${n})`);
 
       Z.listenKeys(this, e => {
         if (/^[1-9]$/.test(e.key) && Z.modes[+e.key - 1]) this.go(+e.key - 1);
@@ -89,7 +89,7 @@
       Z.text(this, W / 2, 56, `${m.icon} ${m.name}`, 60, { fontStyle: '800' });
       Z.text(this, W / 2, 110, L.title + (d.best ? `  ·  🏆 ${m.record ? m.record(d.best) : Z.secs(d.best.time)}` : ''), 26, { color: MUTED, fontStyle: '400' });
       decor(this);
-      Z.button(this, 120, 40, 210, 50, '← Gry (Esc)', () => this.back(), { size: 22 });
+      Z.button(this, 120, 40, 210, 50, Z.kb.on ? '← Gry' : '← Gry (Esc)', () => this.back(), { size: 22 });
       if (L.setup) L.setup(this);   // np. klawiatura pianina pod kartami
 
       // wszystkie karty; na ekranie te z bieżącej półki (gdy tryb ma półki, np. piosenki)
@@ -105,7 +105,8 @@
         this.opt = Z.button(this, W / 2, 604, 460, 50, L.option.label(this.me), () => this.toggle(), { size: 22 });
         y = 664;
       }
-      hint(this, y, `← → wybierz${L.shelves ? '  ·  ↑ ↓ półka' : ''}  ·  Enter – graj${L.option ? `  ·  ${L.option.key.toUpperCase()} – zmień` : ''}  ·  Esc – wróć`);
+      hint(this, y, Z.kb.on ? 'Dotknij karty, żeby ją wybrać – i jeszcze raz, żeby grać'
+        : `← → wybierz${L.shelves ? '  ·  ↑ ↓ półka' : ''}  ·  Enter – graj${L.option ? `  ·  ${L.option.key.toUpperCase()} – zmień` : ''}  ·  Esc – wróć`);
 
       Z.listenKeys(this, e => {
         if (e.key === 'Escape') { this.back(); return; }

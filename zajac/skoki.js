@@ -110,6 +110,7 @@
 
       this.buildHud();
       this.markHurdles();
+      Z.kb.show(this, { polish: opts.polish });
       Z.ready(this, () => { this.started = true; });
       Z.listenKeys(this, e => this.onKey(e));
     }
@@ -178,6 +179,7 @@
       // płotek musi być już widać – nie piszemy w ciemno daleko do przodu
       if (h.x - this.hare.x > W * 0.75) return;
       if (!Z.same(h.ch, key)) { this.bad(h); return; }
+      Z.kb.clear();
       Sfx.key(this.typed % 8);
       this.tweens.add({ targets: [h.letter, h.bubble], scale: { from: 1.4, to: 1 }, duration: 200, ease: 'Back.easeOut' });
       this.typed++;
@@ -188,6 +190,7 @@
 
     bad(h) {
       this.mistakes++;
+      Z.kb.miss(h.ch);   // na tablecie: właściwy klawisz mruga
       Sfx.bad();
       h.letter.setColor(BAD);
       this.tweens.add({ targets: h.letter, x: { from: h.x - 10, to: h.x }, duration: 260, ease: 'Elastic.easeOut', onComplete: () => this.markHurdles() });

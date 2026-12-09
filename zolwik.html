@@ -17,7 +17,7 @@ function loadOwn(...files) {
   document.write(files.map(f => f.endsWith('.css') ? `<link rel="stylesheet" href="${f}?v=${KLAWISZEK_V}">`
     : `<script src="${f}?v=${KLAWISZEK_V}"><\/script>`).join(''));
 }
-loadOwn('fonts.css', 'style.css');
+loadOwn('fonts.css', 'keyboard.css', 'style.css');
 </script>
 </head>
 <body>
@@ -277,6 +277,6 @@ loadOwn('fonts.css', 'style.css');
 
 <div id="confetti"></div>
 
-<script>loadOwn('klawiszek.js', 'keys.js', 'games.js', 'words.js', 'math.js', 'app.js');</script>
+<script>loadOwn('klawiszek.js', 'keys.js', 'keyboard.js', 'games.js', 'words.js', 'math.js', 'app.js');</script>
 </body>
 </html>

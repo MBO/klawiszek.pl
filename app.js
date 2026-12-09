@@ -9,7 +9,7 @@
   // New fields only need a default there; a change in meaning needs a new version in klawiszek.js.
   const GAME = 'zolwik';
   // how the keyboard types (Polish letters, symbols, Mac or PC) is shared by all games: keys.js
-  const { DIACRITICS, HAS_DIACRITIC, SYMBOL_CODES, SHIFT_SYMBOLS, IGNORE, TOUCH, APPLE, isLetter } = window.KlawiszekKeys;
+  const { HAS_DIACRITIC, IGNORE, TOUCH, APPLE, isLetter } = window.KlawiszekKeys;
   const AVATARS = ['🐱', '🐶', '🦊', '🐼', '🐸', '🦄', '🐯', '🐰', '🐨', '🦁', '🐧', '🐙', '🐝', '🦖', '🐬', '🦉'];
 
   // ---------------------------------------------------------------- storage (one profile per child)
@@ -120,30 +120,8 @@
   }
 
   // ---------------------------------------------------------------- keyboard model
-  const ROWS = [
-    [['Backquote', '`'], ['Digit1', '1'], ['Digit2', '2'], ['Digit3', '3'], ['Digit4', '4'], ['Digit5', '5'], ['Digit6', '6'], ['Digit7', '7'], ['Digit8', '8'], ['Digit9', '9'], ['Digit0', '0'], ['Minus', '-'], ['Equal', '='], ['Backspace', '⌫', 2]],
-    [['Tab', 'Tab', 1.5], ['KeyQ', 'Q'], ['KeyW', 'W'], ['KeyE', 'E'], ['KeyR', 'R'], ['KeyT', 'T'], ['KeyY', 'Y'], ['KeyU', 'U'], ['KeyI', 'I'], ['KeyO', 'O'], ['KeyP', 'P'], ['BracketLeft', '['], ['BracketRight', ']'], ['Backslash', '\\', 1.5]],
-    [['CapsLock', 'Caps', 1.8], ['KeyA', 'A'], ['KeyS', 'S'], ['KeyD', 'D'], ['KeyF', 'F'], ['KeyG', 'G'], ['KeyH', 'H'], ['KeyJ', 'J'], ['KeyK', 'K'], ['KeyL', 'L'], ['Semicolon', ';'], ['Quote', "'"], ['Enter', 'Enter', 2.2]],
-    [['ShiftLeft', 'Shift', 2.3], ['KeyZ', 'Z'], ['KeyX', 'X'], ['KeyC', 'C'], ['KeyV', 'V'], ['KeyB', 'B'], ['KeyN', 'N'], ['KeyM', 'M'], ['Comma', ','], ['Period', '.'], ['Slash', '/'], ['ShiftRight', 'Shift', 2.7]],
-    [['ControlLeft', 'Ctrl', 1.5], ['MetaLeft', '⊞', 1.2], ['AltLeft', 'Alt', 1.3], ['Space', 'spacja', 6.7], ['AltRight', 'AltGr', 1.8], ['ControlRight', 'Ctrl', 1.5]],
-  ];
-  // Mac: fn, control, option, command around the space bar; Enter is "return"
-  const MAC_BOTTOM = [['Fn', 'fn', 1.1], ['ControlLeft', 'control', 1.4], ['AltLeft', '⌥ option', 1.5], ['MetaLeft', '⌘ cmd', 1.7], ['Space', 'spacja', 5.2], ['MetaRight', '⌘ cmd', 1.7], ['AltRight', '⌥ option', 1.5]];
-  const rowsFor = mac => mac ? [ROWS[0], ROWS[1], ROWS[2].map(k => k[0] === 'Enter' ? ['Enter', 'return', 2.2] : k), ROWS[3], MAC_BOTTOM] : ROWS;
-  const FINGER = {};
-  const assign = (f, codes) => codes.split(' ').forEach(c => { FINGER[c] = f; });
-  // ⌘ keys are pressed with the thumbs on a Mac; the Windows key with the little finger
-  const setLayoutFingers = mac => { FINGER.MetaLeft = mac ? 'L1' : 'L5'; FINGER.MetaRight = 'R1'; FINGER.Fn = 'L5'; };
-  assign('L5', 'Backquote Digit1 Tab KeyQ CapsLock KeyA ShiftLeft KeyZ ControlLeft MetaLeft');
-  assign('L4', 'Digit2 KeyW KeyS KeyX');
-  assign('L3', 'Digit3 KeyE KeyD KeyC');
-  assign('L2', 'Digit4 Digit5 KeyR KeyT KeyF KeyG KeyV KeyB');
-  assign('R2', 'Digit6 Digit7 KeyY KeyU KeyH KeyJ KeyN KeyM');
-  assign('R3', 'Digit8 KeyI KeyK Comma');
-  assign('R4', 'Digit9 KeyO KeyL Period');
-  assign('R5', 'Digit0 Minus Equal Backspace KeyP BracketLeft BracketRight Backslash Semicolon Quote Enter Slash ShiftRight ControlRight');
-  assign('L1', 'AltLeft');
-  assign('R1', 'Space AltRight');
+  // which keys, where and which finger: shared with Zając (keyboard.js)
+  const { FINGER } = window.KlawiszekKeyboard;
   const FINGER_NAME = {
     L5: 'mały palec lewej ręki', L4: 'palec serdeczny lewej ręki', L3: 'palec środkowy lewej ręki', L2: 'palec wskazujący lewej ręki', L1: 'kciuk lewej ręki',
     R5: 'mały palec prawej ręki', R4: 'palec serdeczny prawej ręki', R3: 'palec środkowy prawej ręki', R2: 'palec wskazujący prawej ręki', R1: 'kciuk prawej ręki',
@@ -163,31 +141,9 @@
 
   // polish: show Polish letters on the AltGr keys; digitsOnly: just the number row 1–0 (numbers mode)
   function buildKeyboard(polish, digitsOnly) {
-    const kb = $('#keyboard');
-    kb.innerHTML = '';
-    kb.classList.toggle('digits-only', !!digitsOnly);
-    const alt = {}; Object.entries(DIACRITICS).forEach(([d, b]) => { alt['Key' + b.toUpperCase()] = d; });
-    const showAlt = code => alt[code] && polish;
-    const mac = isMacKb();
-    setLayoutFingers(mac);
-    kb.classList.toggle('mac', mac);
-    const rows = digitsOnly ? [ROWS[0].filter(([code]) => code.startsWith('Digit'))] : rowsFor(mac);
-    rows.forEach(row => {
-      const r = document.createElement('div');
-      r.className = 'kb-row';
-      row.forEach(([code, label, w]) => {
-        const k = document.createElement('div');
-        k.className = 'key f-' + (FINGER[code] || 'none');
-        if (label.length > 1) k.classList.add('mod');
-        if (code === 'KeyF' || code === 'KeyJ') k.classList.add('bump');
-        k.dataset.code = code;
-        k.style.flexGrow = w || 1;
-        k.innerHTML = `<span class="lbl">${label}</span>` + (showAlt(code) ? `<span class="alt">${alt[code]}</span>` : '');
-        r.appendChild(k);
-      });
-      kb.appendChild(r);
-    });
+    window.KlawiszekKeyboard.build($('#keyboard'), { polish, digitsOnly, mac: isMacKb() });
   }
+
 
   // ---------------------------------------------------------------- hands (SVG)
   const HAND_FINGERS = [ // left hand geometry; right hand is mirrored
@@ -952,25 +908,12 @@
   // ---------------------------------------------------------------- on-screen keyboard (phones and tablets)
   // Shift and AltGr are "sticky": tap AltGr, then A gives "ą" – the same order as on a real keyboard.
   const latch = { shift: false, alt: false };
-  const SYMBOL_OF = Object.fromEntries(Object.entries(SYMBOL_CODES).map(([c, code]) => [code, c]));
-  const SHIFT_OF = Object.fromEntries(Object.entries(SHIFT_SYMBOLS).map(([c, code]) => [code, c]));
   function showLatch() {
     ['ShiftLeft', 'ShiftRight'].forEach(c => { const k = keyEl(c); if (k) k.classList.toggle('latched', latch.shift); });
     const a = keyEl('AltRight'); if (a) a.classList.toggle('latched', latch.alt);
   }
   // the character a tapped key gives (null: a key that types nothing, like Ctrl)
-  function tapChar(code) {
-    if (code === 'Backspace' || code === 'Enter' || code === 'Tab') return code;
-    if (code.startsWith('Key')) {
-      const base = code.slice(3).toLowerCase();
-      const pl = Object.keys(DIACRITICS).find(d => DIACRITICS[d] === base);
-      const c = latch.alt && pl ? pl : base;
-      return latch.shift ? c.toUpperCase() : c;
-    }
-    if (latch.shift && SHIFT_OF[code]) return SHIFT_OF[code];
-    if (code.startsWith('Digit')) return code.slice(5);
-    return SYMBOL_OF[code] || null;
-  }
+  const tapChar = code => window.KlawiszekKeyboard.tapChar(code, latch);
   $('#keyboard').addEventListener('pointerdown', e => {
     // with a mouse the child types on the real keyboard; taps (and pens) type on the screen
     if (!TOUCH && e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
@@ -1358,13 +1301,6 @@
       t.innerHTML = `<span class="gt-icon">${g.icon}</span><b></b><small></small>`;
       t.querySelector('b').textContent = g.name;
       t.querySelector('small').textContent = g.ready ? g.desc : 'Wkrótce!';
-      // on a phone or tablet: say up front that this game has no on-screen keyboard (it is not locked)
-      if (g.ready && g.keyboard && TOUCH) {
-        const k = document.createElement('span');
-        k.className = 'gt-kb';
-        k.textContent = '⌨️ Potrzebna prawdziwa klawiatura';
-        t.appendChild(k);
-      }
       list.appendChild(t);
     });
     $('#ov-games').classList.add('show');

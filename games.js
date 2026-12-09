@@ -6,8 +6,6 @@
  *   page  – strona gry
  *   home  – gra, od której wszyscy zaczynają (Żółwik); nie ma jej wśród „innych gier”
  *   ready – false: kafelek „wkrótce”, bez linku
- *   keyboard – gra potrzebuje prawdziwej klawiatury (nie ma klawiatury na ekranie); kafelek to mówi,
- *              ale niczego nie blokuje – do tabletu czy telefonu można podłączyć klawiaturę
  *   modes    – (opcjonalnie) gry w środku: { icon, name, skill, text, preview? } – strona główna pokazuje
  *              rodzicom, co każda z nich ćwiczy
  *   preview  – gra jeszcze w testach: nie ma jej na żadnej liście, chyba że ta przeglądarka ma
@@ -19,7 +17,7 @@
 window.KLAWISZEK_GAMES = [
   { id: 'zolwik', name: 'Żółwik Klawiszek', icon: '🐢', page: 'zolwik.html', ready: true, home: true,
     desc: 'Spokojnie, we własnym tempie: słowa, liczby i naklejki.' },
-  { id: 'zajac', name: 'Zając Klawiszek', icon: '🐇', page: 'zajac.html', ready: true, keyboard: true,
+  { id: 'zajac', name: 'Zając Klawiszek', icon: '🐇', page: 'zajac.html', ready: true,
     desc: 'Wyścigi, skoki i pianino dla tych, co znają już klawiaturę.',
     // dla rodziców na stronie głównej: co ćwiczy każda gra w środku (preview – tylko z włączonym podglądem)
     modes: [

@@ -35,7 +35,6 @@ main { max-width: 1000px; margin: 0 auto; padding: 0 1rem 2rem; }
 .game-icon { grid-row: span 2; font-size: 3rem; line-height: 1; }
 .game b { font-size: 1.4rem; }
 .game.soon { opacity: .6; }
-.game-kb { grid-column: 2; font-size: .9rem; color: var(--muted); }
 .modes { margin-top: 1rem; }
 .modes h3 { text-align: center; margin: .4rem 0 .6rem; font-weight: 600; font-size: 1.3rem; }
 .modes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }

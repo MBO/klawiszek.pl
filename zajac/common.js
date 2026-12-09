@@ -143,7 +143,7 @@
     start: (me, id) => { me.cat = id; return { cat: id, polish: me.polish }; },
     option: {
       key: 'p',
-      label: me => (me.polish ? '✅ z polskimi literami (ą ę ż)' : '⬜ bez polskich liter') + '  ·  P',
+      label: me => (me.polish ? '✅ z polskimi literami (ą ę ż)' : '⬜ bez polskich liter') + (Z.kb.on ? '' : '  ·  P'),
       toggle: me => { me.polish = !me.polish; },
     },
   };
@@ -288,33 +288,35 @@
   };
 
   // Przed startem: „naciśnij spację”. Dziecko kładzie palce na klawiszach i zaczyna, kiedy chce,
-  // a spacja przy okazji pokazuje, że jest prawdziwa klawiatura. Na ekranie dotykowym bez klawiatury
-  // nie da się tu zacząć, więc mówimy wprost, czego potrzeba, i zostawiamy drogę do menu.
+  // a spacja przy okazji pokazuje, gdzie jest. Na tablecie spacja jest na klawiaturze na ekranie
+  // (i mruga); gdy gra jej nie ma (Pianino) – dotyka się tabliczki. Dotknięcie tabliczki zawsze też zaczyna.
   Z.ready = (scene, onGo) => {
     const fix = o => o.setScrollFactor(0).setDepth(65);
-    const touch = Keys.TOUCH;
+    const space = !Z.kb.on || Z.kb.shown;
     const box = fix(scene.add.container(W / 2, H / 2 + 10));
     const bg = scene.add.graphics();
-    const h = touch ? 250 : 190;
+    const h = 190;
     bg.fillStyle(0x000000, 0.15); bg.fillRoundedRect(-330, -h / 2 + 8, 660, h, 30);
     bg.fillStyle(0xffffff, 1); bg.fillRoundedRect(-330, -h / 2, 660, h, 30);
-    const parts = touch ? [
-      Z.text(scene, 0, -80, '⌨️ Potrzebna klawiatura', 40, { fontStyle: '800' }),
-      Z.text(scene, 0, -22, 'Tu piszemy na prawdziwej klawiaturze.\nPodłącz ją i naciśnij spację.', 24, { fontStyle: '400', lineSpacing: 4 }),
-    ] : [
-      Z.text(scene, 0, -45, 'Gotowe? Naciśnij spację', 44, { fontStyle: '800' }),
-      Z.text(scene, 0, 20, 'Połóż palce na klawiszach – zaczynamy, kiedy chcesz 🙂', 22, { color: Z.MUTED, fontStyle: '400' }),
+    const parts = [
+      Z.text(scene, 0, -45, space ? 'Gotowe? Naciśnij spację' : 'Gotowe? Dotknij tutaj 👆', 44, { fontStyle: '800' }),
+      Z.text(scene, 0, 20, Z.kb.on ? 'Zaczynamy, kiedy chcesz 🙂' : 'Połóż palce na klawiszach – zaczynamy, kiedy chcesz 🙂', 22, { color: Z.MUTED, fontStyle: '400' }),
     ];
     box.add([bg, ...parts]);
     scene.tweens.add({ targets: parts[0], scale: 1.05, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    const menu = touch ? Z.button(scene, W / 2, H / 2 + 105, 220, 58, '← Wróć', () => Z.back(scene), { size: 24, depth: 66 }) : null;
+    if (Z.kb.shown) Z.kb.miss(' ');
+    const go = () => {
+      window.removeEventListener('keydown', onKey);
+      box.destroy();
+      Z.kb.clear();
+      Z.countdown(scene, onGo);
+    };
     const onKey = e => {
       if (e.key !== ' ' || e.repeat) return;
       e.preventDefault();
-      window.removeEventListener('keydown', onKey);
-      box.destroy(); if (menu) menu.destroy();
-      Z.countdown(scene, onGo);
+      go();
     };
+    box.setSize(660, h).setInteractive({ useHandCursor: true }).once('pointerdown', go);
     window.addEventListener('keydown', onKey);
     scene.events.once('shutdown', () => window.removeEventListener('keydown', onKey));
   };
@@ -322,7 +324,7 @@
   // z gry wracamy do wyboru w tej grze (słowa, piosenki), nie do głównego menu – tam jest Esc z wyboru
   Z.back = scene => scene.scene.start('levels', { mode: scene.scene.key });
   // wyjście w czasie gry: przycisk w rogu, dla tych, którzy nie wiedzą o Esc
-  Z.exitButton = scene => Z.button(scene, 105, H - 42, 180, 52, '← Wróć (Esc)', () => Z.back(scene), { size: 20, depth: 45 });
+  Z.exitButton = scene => Z.button(scene, 105, H - 42, 180, 52, Z.kb.on ? '← Wróć' : '← Wróć (Esc)', () => Z.back(scene), { size: 20, depth: 45 });
 
   // Karta w menu i w wyborze: duży obrazek, tytuł, linijki pod spodem. select(true) – obwódka, lekko większa.
   Z.card = (scene, x, y, w, h, { icon, title, lines = [] }, onClick) => {
@@ -372,8 +374,8 @@
       ...lines.map((s, i) => Z.text(scene, 0, 20 + i * 48, s, sizes[i] || 22, i ? { color: Z.MUTED, fontStyle: '400' } : {}))]);
     box.setScale(0.6).setAlpha(0);
     scene.tweens.add({ targets: box, scale: 1, alpha: 1, duration: 350, ease: 'Back.easeOut' });
-    const again = Z.button(scene, W / 2 - 130, H / 2 + 160, 230, 64, 'Jeszcze raz ⏎', () => scene.scene.restart(scene.opts), { size: 26, selected: true, depth: 71 });
-    const menu = Z.button(scene, W / 2 + 130, H / 2 + 160, 230, 64, '← Wróć (Esc)', () => Z.back(scene), { size: 26, depth: 71 });
+    const again = Z.button(scene, W / 2 - 130, H / 2 + 160, 230, 64, Z.kb.on ? 'Jeszcze raz' : 'Jeszcze raz ⏎', () => scene.scene.restart(scene.opts), { size: 26, selected: true, depth: 71 });
+    const menu = Z.button(scene, W / 2 + 130, H / 2 + 160, 230, 64, Z.kb.on ? '← Wróć' : '← Wróć (Esc)', () => Z.back(scene), { size: 26, depth: 71 });
     [again, menu].forEach(b => { b.setAlpha(0); scene.tweens.add({ targets: b, alpha: 1, delay: 250, duration: 250 }); });
     scene.canRestart = true;
   };
