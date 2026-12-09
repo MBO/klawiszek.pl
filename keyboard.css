@@ -57,11 +57,12 @@ body.touch .key.latched { background: var(--R1); color: var(--ink); transform: t
 .key.f-R2.lit { background: var(--R2) !important; } .key.f-R3.lit { background: var(--R3) !important; }
 .key.f-R4.lit { background: var(--R4) !important; } .key.f-R5.lit { background: var(--R5) !important; }
 .key.f-L1.lit, .key.f-R1.lit { background: var(--R1) !important; }
-/* letters only (Zając): keys keep their real widths, so the rows start where they do on a real keyboard.
-   The longest row (Tab + Q…P) is 11.5 keys wide; shorter rows end earlier, like the letters do. */
+/* letters only (Zając), centred: Q…P fills the width (10 keys); the other rows have empty space on both
+   sides (--pl, --pr, in keys, from keyboard.js), so every key is as wide as Q and the rows are offset
+   like on a real keyboard. One key with its gap is (100% + gap) / 10. */
 .keyboard.letters { --kg: 5px; }
-.keyboard.letters .kb-row { gap: var(--kg); }
-.keyboard.letters .key { flex: 0 0 auto; width: calc((100% - 10 * var(--kg)) / 11.5 * var(--w, 1) + (var(--w, 1) - 1) * var(--kg)); }
-.key.off { visibility: visible; background: transparent !important; box-shadow: none; color: #b0bacb; pointer-events: none; }
-.key.off.stub { background: color-mix(in srgb, #fff 45%, transparent) !important; }
-.key.off.gap { visibility: hidden; }
+.keyboard.letters .kb-row { gap: var(--kg);
+  padding: 0 calc((100% + var(--kg)) / 10 * var(--pr, 0)) 0 calc((100% + var(--kg)) / 10 * var(--pl, 0)); }
+.keyboard.letters .key { flex-basis: 0; min-width: 0; }
+/* the blinking key stays inside its place: the rows are close together, and the wide space bar would cover the row above */
+.keyboard.letters .key.target, .keyboard.letters .key.target2 { transform: none; outline-offset: -4px; }

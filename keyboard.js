@@ -4,8 +4,7 @@
  *
  *   KlawiszekKeyboard.build(el, { polish, digitsOnly, mac, layout })
  *       draws the keys into el. layout 'full' – the whole keyboard (Żółwik); 'letters' – only the three
- *       letter rows and the space bar (Zając). Letters stay where they are on a real keyboard: each row
- *       starts with a dimmed, inactive Tab / Caps / Shift. With polish the AltGr / ⌥ key is there too.
+ *       letter rows and the space bar (Zając), centred. With polish the AltGr / ⌥ key is there too.
  *   KlawiszekKeyboard.tapChar(code, latch) – the character a tapped key types (latch: { shift, alt }),
  *       'Backspace' / 'Enter' / 'Tab', or null for a key that types nothing
  *   KlawiszekKeyboard.FINGER – key code -> finger (L5 … L1, R1 … R5)
@@ -25,19 +24,19 @@
   const MAC_BOTTOM = [['Fn', 'fn', 1.1], ['ControlLeft', 'control', 1.4], ['AltLeft', '⌥ option', 1.5], ['MetaLeft', '⌘ cmd', 1.7], ['Space', 'spacja', 5.2], ['MetaRight', '⌘ cmd', 1.7], ['AltRight', '⌥ option', 1.5]];
   const rowsFor = mac => mac ? [ROWS[0], ROWS[1], ROWS[2].map(k => k[0] === 'Enter' ? ['Enter', 'return', 2.2] : k), ROWS[3], MAC_BOTTOM] : ROWS;
 
-  // Only the letters and the space bar. The keys left of the letters stay (dimmed, they do nothing),
-  // so each row starts where it does on a real keyboard; the right side ends after P, L and M.
-  // The space bar is as wide as from C to M on a real keyboard; AltGr / ⌥ right after it.
-  const OFF = 'off';
+  // Only the letters and the space bar, centred: Q…P is the full width, and the rows below are moved
+  // right as on a real keyboard (A a quarter of a key, Z three quarters – it starts under the middle of A),
+  // with empty space on both sides. The space bar is wide (7 keys) and in the middle; AltGr / ⌥ right after it.
+  // row.pad = [left, right] – empty space in keys (keyboard.css)
   function lettersRows(polish, mac) {
-    const letters = row => row.filter(([code]) => code.startsWith('Key')).map(k => k.concat());
-    const stub = ([code, label, w]) => [code, label, w, OFF];
-    const space = ['Space', 'spacja', 5];
+    const letters = (row, pad) => Object.assign(row.filter(([code]) => code.startsWith('Key')), { pad });
+    const bottom = [['Space', 'spacja', 7]];
+    if (polish) bottom.push(['AltRight', mac ? '⌥ option' : 'AltGr', 1.5]);
     return [
-      [stub(ROWS[1][0]), ...letters(ROWS[1])],
-      [stub(ROWS[2][0]), ...letters(ROWS[2])],
-      [stub(ROWS[3][0]), ...letters(ROWS[3])],
-      [['Gap', '', 4.3, OFF], space, polish ? ['AltRight', mac ? '⌥ option' : 'AltGr', 1.7] : ['Gap', '', 1.7, OFF]],
+      letters(ROWS[1], [0, 0]),
+      letters(ROWS[2], [0.25, 0.75]),
+      letters(ROWS[3], [0.75, 2.25]),
+      Object.assign(bottom, { pad: [1.5, polish ? 0 : 1.5] }),
     ];
   }
 
@@ -70,15 +69,14 @@
     rows.forEach(row => {
       const r = document.createElement('div');
       r.className = 'kb-row';
-      row.forEach(([code, label, w, off]) => {
+      if (row.pad) { r.style.setProperty('--pl', row.pad[0]); r.style.setProperty('--pr', row.pad[1]); }
+      row.forEach(([code, label, w]) => {
         const k = document.createElement('div');
         k.className = 'key f-' + (FINGER[code] || 'none');
         if (label.length > 1) k.classList.add('mod');
-        if (off) k.classList.add('off', code === 'Gap' ? 'gap' : 'stub');
-        else k.dataset.code = code;
+        k.dataset.code = code;
         if (code === 'KeyF' || code === 'KeyJ') k.classList.add('bump');
         k.style.flexGrow = w || 1;
-        k.style.setProperty('--w', w || 1);
         k.innerHTML = `<span class="lbl">${label}</span>` + (showAlt(code) ? `<span class="alt">${alt[code]}</span>` : '');
         r.appendChild(k);
       });
