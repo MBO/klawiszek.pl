@@ -3,7 +3,7 @@
  *
  * Dotknięcie klawisza to zwykłe naciśnięcie (keydown na window) – tryby nie wiedzą, czy dziecko pisze
  * na prawdziwej klawiaturze, czy na ekranie. Klawiatura jest tylko w czasie gry, i tylko z tym, czego
- * gra potrzebuje: Wyścig i Skoki – litery i spacja (AltGr / ⌥, gdy są polskie litery). Menu i wybór
+ * gra potrzebuje: Wyścig i Skoki – same litery (i AltGr / ⌥, gdy są polskie litery). Menu i wybór
  * obsługuje się dotykiem, a Pianino ma własne klawisze, które same są dotykowe (pianino.js).
  *
  *   Z.press(key, code)          – naciśnięcie klawisza „na niby” (też myszką, np. klawisze pianina)

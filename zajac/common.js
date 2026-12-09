@@ -288,11 +288,11 @@
   };
 
   // Przed startem: „naciśnij spację”. Dziecko kładzie palce na klawiszach i zaczyna, kiedy chce,
-  // a spacja przy okazji pokazuje, gdzie jest. Na tablecie spacja jest na klawiaturze na ekranie
-  // (i mruga); gdy gra jej nie ma (Pianino) – dotyka się tabliczki. Dotknięcie tabliczki zawsze też zaczyna.
+  // a spacja przy okazji pokazuje, gdzie jest. Na tablecie (klawiatura na ekranie ma same litery)
+  // dotyka się tabliczki. Dotknięcie albo kliknięcie tabliczki zawsze też zaczyna.
   Z.ready = (scene, onGo) => {
     const fix = o => o.setScrollFactor(0).setDepth(65);
-    const space = !Z.kb.on || Z.kb.shown;
+    const space = !Z.kb.on;
     const box = fix(scene.add.container(W / 2, H / 2 + 10));
     const bg = scene.add.graphics();
     const h = 190;
@@ -304,7 +304,6 @@
     ];
     box.add([bg, ...parts]);
     scene.tweens.add({ targets: parts[0], scale: 1.05, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    if (Z.kb.shown) Z.kb.miss(' ');
     const go = () => {
       window.removeEventListener('keydown', onKey);
       box.destroy();
