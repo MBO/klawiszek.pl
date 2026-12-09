@@ -60,9 +60,10 @@
     Z.frame = f;
     scene.cameras.main.setSize(Math.round(f.GW * S), Math.round(f.GH * S));
     const ui = scene.ui = scene.cameras.add(f.OX * S, f.OY * S, W * S, H * S).setOrigin(0, 0).setZoom(S);
+    // menu: cała treść w nakładce (tło i postacie na trawie – zBack, decor – zostają w świecie)
     const split = () => {
       const world = scene.cameras.main.id, over = ui.id;
-      scene.children.list.forEach(o => { o.cameraFilter = o.scrollFactorX === 0 && !o.zBack ? world : over; });
+      scene.children.list.forEach(o => { o.cameraFilter = !o.zBack && !o.decor && (scene.menuLayout || o.scrollFactorX === 0) ? world : over; });
     };
     scene.events.on('postupdate', split);
     scene.events.once('shutdown', () => { scene.events.off('postupdate', split); scene.cameras.remove(ui); scene.frame = scene.ui = null; });
@@ -72,9 +73,13 @@
   // powiększał od środka – stąd poprawki o (S − 1) · pół ramki; do tego przesunięcie o ramkę (OX, OY).
   //   width  – szerokość świata (granice kamery); bez niej kamera stoi w miejscu
   //   follow – kogo śledzić; offsetX jak w startFollow przy zwykłej kamerze (ujemne: postać bardziej z lewej)
-  Z.camera = (scene, { width, follow, lerp = 0.12, offsetX = 0 } = {}) => {
+  //   menu   – ekran menu: na wysokim ekranie treść (napisy, karty, przyciski) jest w połowie wysokości,
+  //            a trawa z zającem i Żółwikiem zostaje na dole
+  Z.camera = (scene, { width, follow, lerp = 0.12, offsetX = 0, menu = false } = {}) => {
     const { GW, GH, OX, OY } = frameFor(scene), cam = scene.cameras.main, S = Z.S;
     cam.setOrigin(0, 0).setZoom(S).setScroll(-OX, -OY);
+    scene.menuLayout = menu;
+    if (menu) scene.ui.setPosition(OX * S, OY / 2 * S);
     if (width) cam.setBounds((S - 1) * GW / 2 - OX, (S - 1) * GH / 2 - OY, width + 2 * OX, GH);
     if (follow) cam.startFollow(follow, true, lerp, lerp, offsetX + W / 2 + OX, 0);
     return cam;
@@ -257,7 +262,7 @@
     const back = o => { o.zBack = true; return o.setScrollFactor(0); };
     const sky = back(scene.add.graphics()).setDepth(-20);
     sky.fillGradientStyle(0x7fd1ff, 0x7fd1ff, 0xe8f7ff, 0xe8f7ff, 1); sky.fillRect(0, 0, GW, GH);
-    back(scene.add.circle(1060 + OX, 120 + OY, 60, 0xffe066)).setDepth(-19);
+    back(scene.add.circle(1060 + OX, 120 + (scene.menuLayout ? OY / 2 : OY), 60, 0xffe066)).setDepth(-19);
     const layer = (key, y, f, depth, dx = 0) => {
       const t = back(scene.add.tileSprite(0, y + OY, GW, scene.textures.get(key).getSourceImage().height / Z.S, key))
         .setOrigin(0, 1).setDepth(depth).setTileScale(1 / Z.S);
