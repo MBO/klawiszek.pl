@@ -61,6 +61,8 @@
     constructor() { super('skoki'); }
     create(opts) {
       this.opts = opts;
+      // klawiatura na ekranie najpierw: od niej zależy, ile miejsca zostaje na grę (Z.camera)
+      Z.kb.show(this, { polish: opts.polish });
       this.me = Z.player().me;
       const d = this.data_ = Z.modeData(this.me, 'skoki');
       d.recent = d.recent || {};
@@ -110,7 +112,6 @@
 
       this.buildHud();
       this.markHurdles();
-      Z.kb.show(this, { polish: opts.polish });
       Z.ready(this, () => { this.started = true; });
       Z.listenKeys(this, e => this.onKey(e));
     }

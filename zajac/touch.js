@@ -17,7 +17,7 @@
   Z.press = (key, code) => window.dispatchEvent(new KeyboardEvent('keydown', { key, code, bubbles: true, cancelable: true }));
 
   if (!Keys.TOUCH) {
-    Z.kb = { on: false, show() {}, miss() {}, clear() {}, get shown() { return false; } };
+    Z.kb = { on: false, show() {}, miss() {}, clear() {}, settle() {}, get shown() { return false; } };
     return;
   }
 
@@ -54,8 +54,14 @@
       // (bez mrugnięcia i przeskoku gry)
       scene.events.once('shutdown', () => {
         shown = false;
-        hideTimer = setTimeout(() => { if (shown) return; area.hidden = true; document.body.classList.remove('kb-on'); refit(); }, 0);
+        hideTimer = setTimeout(() => this.settle(), 0);
       });
+    },
+    // klawiatura schowana od razu, jeśli żadna scena jej już nie chce – zanim nowa scena zmierzy miejsce na grę
+    settle() {
+      clearTimeout(hideTimer);
+      if (shown || area.hidden) return;
+      area.hidden = true; document.body.classList.remove('kb-on'); refit();
     },
     miss(ch) {
       this.clear();

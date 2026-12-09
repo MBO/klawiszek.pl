@@ -30,12 +30,8 @@ loadOwn('fonts.css', 'keyboard.css');
   body.touch #kb-area .keyboard { width: min(1100px, 100%); padding: 6px; }
   body.touch #kb-area .key { height: clamp(34px, 6.6vh, 84px); font-size: clamp(1rem, 3vh, 1.7rem); font-weight: 600; }
   body.touch #kb-area .key.mod { font-size: clamp(.7rem, 1.8vh, 1rem); }
-  /* pionowo gra jest szeroka i niska: stoi tuż nad klawiaturą (niebo nad nią), klawisze są wyższe */
+  /* pionowo klawisze mogą być wyższe; gra wypełnia resztę – nad nią jest po prostu więcej nieba */
   @media (orientation: portrait) {
-    body.touch.kb-on { justify-content: flex-end; background: #7fd1ff; }
-    body.touch.kb-on #game { flex: 0 1 calc(100vw * 9 / 16); }
-    body.touch:not(.kb-on) { justify-content: center; }
-    body.touch:not(.kb-on) #game { flex: 0 1 calc(100vw * 9 / 16); }
     body.touch #kb-area .key { height: clamp(34px, 7.4vh, 96px); }
   }
   @media (orientation: landscape) {
