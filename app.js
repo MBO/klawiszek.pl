@@ -139,9 +139,15 @@
   const keyFor = c => window.KlawiszekKeys.keyFor(c, caseMatters());
   const matches = (expected, key) => window.KlawiszekKeys.matches(expected, key, caseMatters());
 
-  // polish: show Polish letters on the AltGr keys; digitsOnly: just the number row 1–0 (numbers mode)
+  // polish: show Polish letters on the AltGr keys; digitsOnly: just the number row 1–0 (numbers mode).
+  // On a phone or tablet only the keys this round's words need, centred (more room for the word);
+  // a round with digits or other symbols gets the whole keyboard. With a real keyboard – always the whole.
   function buildKeyboard(polish, digitsOnly) {
-    window.KlawiszekKeyboard.build($('#keyboard'), { polish, digitsOnly, mac: isMacKb() });
+    const KB = window.KlawiszekKeyboard, mac = isMacKb();
+    const need = TOUCH && !digitsOnly && G.words.length
+      && KB.needs(G.words.map(w => w[data.lang] || '').join(''), caseMatters());
+    if (need) KB.build($('#keyboard'), Object.assign({ mac, layout: 'letters' }, need, { polish: polish && need.polish }));
+    else KB.build($('#keyboard'), { polish, digitsOnly, mac });
   }
 
 

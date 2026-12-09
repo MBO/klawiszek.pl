@@ -45,6 +45,7 @@ Rodzeństwo i koledzy mają własne gwiazdki, album i ustawienia. Kliknij imię 
 
 ### 📱 Telefon i tablet
 Na ekranie dotykowym klawiatura na ekranie zawsze jest widoczna i działa jak prawdziwa: dotknij klawisza, żeby go „nacisnąć”.
+Ma tylko to, czego potrzebują słowa w tej rundzie, i jest wyśrodkowana: litery, a do tego – gdy trzeba – spacja, kropka i przecinek, Shift i AltGr (⌥). Runda z cyframi albo innymi znakami dostaje całą klawiaturę.
 **Shift i AltGr (⌥ option na iPadzie i iPhonie) się „zatrzaskują”** – dotknij AltGr, potem A, a wyjdzie „ą” (ta sama kolejność co na prawdziwej klawiaturze).
 Rysunki dłoni są wtedy ukryte, a podpowiedzi mówią „dotknij” zamiast o palcach. Najwygodniej poziomo – a docelowo na komputerze z klawiaturą.
 W **Zającu Klawiszku** klawiatura pojawia się pod grą tylko w czasie gry i tylko z tym, czego gra potrzebuje: w Wyścigu i Skokach same litery (i AltGr / ⌥ – gdy są polskie litery; gra zaczyna się dotknięciem), litery w rzędach tam, gdzie na prawdziwej klawiaturze. W Pianinie dotyka się samych klawiszy pianina. Po pomyłce właściwy klawisz mruga. Na komputerze można to wypróbować, dopisując do adresu `?dotyk`.
