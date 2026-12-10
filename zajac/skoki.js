@@ -24,6 +24,7 @@
   // zając zwalnia (najwyżej do CRAWL tempa) – dziecko ma chwilę więcej, zanim zając stanie.
   const STOP = 70, BRAKE = 240, CRAWL = 0.2;
   const HOP = 220;                          // skok po mocnym hamowaniu: najwyżej sekunda w powietrzu
+  const REACH = W * 0.75;                  // literę płotka można napisać (i widać ją) dopiero tak blisko zająca
   const EASY = 0.75;                       // skok bez hamowania: zając nie zwolnił poniżej 75% tempa
   const JUMP = 220;                         // długość skoku w px
   const STEP = 0.2, RECENT = 5;             // ślad ducha co 0,2 s; pamiętamy 5 ostatnich biegów
@@ -83,7 +84,7 @@
         [...w.w].forEach((ch, ci) => {
           const fence = Z.image(this, x, GROUND + 6, 'hurdle').setOrigin(0.5, 1).setDepth(3);
           const bubble = this.add.circle(x, GROUND - 120, 38, 0xffffff).setDepth(3).setStrokeStyle(4, 0xe3e8f0);
-          const letter = Z.text(this, x, GROUND - 122, ch, 54, { fontStyle: '800' }).setDepth(3);
+          const letter = Z.text(this, x, GROUND - 122, ch, 54, { fontStyle: '800' }).setDepth(3).setVisible(false);
           this.hurdles.push({ x, ch, wi, last: ci === w.w.length - 1, fence, bubble, letter, bumped: false });
           x += SPACE;
         });
@@ -156,6 +157,17 @@
       Sfx.up();
     }
 
+    // Na szerokim ekranie widać płotki dalej, niż sięga pisanie – ich bańki są puste. Litera wyskakuje,
+    // gdy płotek podjedzie na REACH: wtedy można ją napisać. Ten sam zasięg na każdym ekranie.
+    revealLetters() {
+      for (const h of this.hurdles) {
+        if (h.x - this.hare.x > REACH) break;
+        if (h.letter.visible) continue;
+        h.letter.setVisible(true);
+        this.tweens.add({ targets: [h.letter, h.bubble], scale: { from: 0.4, to: 1 }, duration: 260, ease: 'Back.easeOut' });
+      }
+    }
+
     // płotek do napisania jest wyróżniony; na górze słowo, z którego są litery
     markHurdles() {
       const cur = this.hurdles[this.typed];
@@ -177,8 +189,9 @@
       const h = this.hurdles[this.typed];
       if (!this.started || !key || !h) return;
       e.preventDefault();
-      // płotek musi być już widać – nie piszemy w ciemno daleko do przodu
-      if (h.x - this.hare.x > W * 0.75) return;
+      // litera płotka musi już być odkryta – nie piszemy w ciemno daleko do przodu
+      this.revealLetters();
+      if (!h.letter.visible) return;
       if (!Z.same(h.ch, key)) { this.bad(h); return; }
       Z.kb.clear();
       Sfx.key(this.typed % 8);
@@ -244,6 +257,7 @@
     }
 
     update(_, dms) {
+      this.revealLetters();
       const dt = Math.min(dms / 1000, 0.05);
       this.scroll();
       const hare = this.hare;
