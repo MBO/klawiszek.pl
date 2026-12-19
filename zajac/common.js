@@ -16,7 +16,7 @@
     INK: '#33415c', MUTED: '#7a8699', GOOD: '#2a8f5a', BAD: '#ff6b6b',
     // emoji zająca i żółwia w Windows patrzą w lewo – odwracamy, żeby biegły w prawo
     FACE: -1,
-    CATS: ['animals', 'food', 'world'],
+    CATS: ['animals', 'food', 'world', 'cars'],
     modes: [],
     // tryb z preview: true jest jeszcze w testach – jest w menu tylko przy włączonym podglądzie (?podglad, games.js)
     addMode(def) { if (!def.preview || window.KLAWISZEK_PREVIEW) this.modes.push(def); },

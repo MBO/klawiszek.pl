@@ -105,6 +105,23 @@ window.CATEGORIES = [
     ],
   },
   {
+    // Nazwy własne wielką literą, jak planety. Pisownia z polskiej klawiatury: Skoda, Citroen
+    // (š i ë nie mają tu klawisza). guess: false – każdy obrazek to ten sam samochód.
+    id: 'cars', name: 'Marki aut', icon: '🚗', tiers: [4, 6], guess: false,
+    items: [
+      ['Audi', 'Audi', '🚗'], ['BMW', 'BMW', '🚗'], ['Fiat', 'Fiat', '🚗'], ['Ford', 'Ford', '🚗'],
+      ['Jeep', 'Jeep', '🚗'], ['Kia', 'Kia', '🚗'], ['Mini', 'Mini', '🚗'], ['Opel', 'Opel', '🚗'],
+      ['Seat', 'Seat', '🚗'],
+      ['Dacia', 'Dacia', '🚗'], ['Honda', 'Honda', '🚗'], ['Lexus', 'Lexus', '🚗'], ['Mazda', 'Mazda', '🚗'],
+      ['Nissan', 'Nissan', '🚗'], ['Skoda', 'Skoda', '🚗'], ['Suzuki', 'Suzuki', '🚗'], ['Tesla', 'Tesla', '🚗'],
+      ['Toyota', 'Toyota', '🚗'], ['Volvo', 'Volvo', '🚗'],
+      ['Alfa Romeo', 'Alfa Romeo', '🚗'], ['Citroen', 'Citroen', '🚗'], ['Ferrari', 'Ferrari', '🚗'],
+      ['Hyundai', 'Hyundai', '🚗'], ['Lamborghini', 'Lamborghini', '🚗'], ['Land Rover', 'Land Rover', '🚗'],
+      ['Mercedes', 'Mercedes', '🚗'], ['Mitsubishi', 'Mitsubishi', '🚗'], ['Peugeot', 'Peugeot', '🚗'],
+      ['Porsche', 'Porsche', '🚗'], ['Renault', 'Renault', '🚗'], ['Volkswagen', 'Volkswagen', '🚗'],
+    ],
+  },
+  {
     // Nazwy własne (planety, Słońce, Księżyc) piszemy wielką literą, jak w szkole.
     id: 'space', name: 'Planety i gwiazdy', icon: '🪐', tiers: [4, 6],
     // Poziom „Po kolei”: te słowa (wg pola pl) w tej kolejności – Układ Słoneczny od Słońca.
