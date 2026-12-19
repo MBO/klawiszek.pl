@@ -384,8 +384,9 @@
   $('#lang-seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; data.lang = b.dataset.lang; save(); renderMenu(); };
   $('#polish-seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; data.polish = b.dataset.polish === '1'; save(); renderMenu(); };
   $('#guess-seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; data.guess = b.dataset.guess === '1'; save(); renderMenu(); };
-  // guessing needs a picture to guess from: not for sentences, and numbers hide the answer anyway
-  const canGuess = cat => !isMathCat(cat) && cat.kind !== 'sentence' && !isMath();
+  // guessing needs a picture that tells the words apart: not for sentences, numbers,
+  // or a category with guess: false (every car brand is the same car)
+  const canGuess = cat => !isMathCat(cat) && cat.kind !== 'sentence' && cat.guess !== false && !isMath();
   $('#len-seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; data.roundLen = +b.dataset.len; save(); renderMenu(); };
   $('#btn-start').onclick = () => startRound();
   $('#btn-album').onclick = openAlbum;
