@@ -24,6 +24,7 @@ Gra jest publicznie na **klawiszek.pl**. Zanim dobudujemy kolejne rzeczy, warto 
 | **🐇 Zając: menu w dwóch krokach** (najpierw gra, potem słowa w karuzeli) | Czy dzieci same znajdują strzałki i Enter? Czy wracają z gry do wyboru (Esc), czy się gubią? |
 | **🏁 Wyścig i 🚧 Skoki** – tempo dopasowane do dziecka, duch | Czy tempo jest uczciwe – i dla wolno, i dla szybko piszących? Czy duch motywuje, czy stresuje? Czy któraś gwiazdka jest „nie do zdobycia”? |
 | **🎹 Pianino** | Czy piosenki brzmią dobrze (złe nuty, rytm)? Czy tempo nie rośnie za szybko w środku piosenki? Czy dzieci słuchają koncertu do końca? Które piosenki wybierają? |
+| **🥁 Perkusja** – prototyp w podglądzie (`?podglad`) | Czy dziecko samo wraca do niej po kilku dniach? Czy woli ją od Pianina, czy to inne dzieci? Czy łapie nowy instrument po jednym takcie „Posłuchaj”? Czy trzy części to nie za długo? Czy tempo na start (84) jest dobre? Czy słychać opóźnienie w słuchawkach Bluetooth? |
 
 ## Mapa umiejętności – czego jeszcze brakuje
 
@@ -78,6 +79,7 @@ Każde zwierzątko to świat z własnym charakterem: **🐢 Żółwik** – spok
 | **🙈 Znikające podpowiedzi** – klawiatura na ekranie i podpowiedzi pojawiają się dopiero po chwili wahania; opóźnienie rośnie z pewnością dziecka; poziom „w ciemności” z widocznymi tylko F i J | 12 | **Ustawienie** dla wszystkich gier (panel rodzica albo gracz) | To sposób grania, nie osobna gra |
 | **🔠 Imiona i miasta** (Ola, Kraków, Łódź) | 10 | **Zestaw słów** w Żółwiku i w karuzeli Zająca | To treść, nie mechanika |
 | **🎹 Pianino na więcej rzędów** – niskie nuty na Z X C, wysokie na Q W E | 13, 2 | W **Pianinie** | Ta sama gra, szersza klawiatura; przy okazji zmieszczą się piosenki o szerszej skali (np. Cicha noc) |
+| **🥁 Perkusja** (prototyp) – równy rytm w pętli, F, J i spacja; instrumenty dochodzą po jednym | 6, 14 | **Zając** – gra obok Pianina, na razie w podglądzie | W Pianinie muzyka czeka na dziecko, tu dziecko dopasowuje się do równego rytmu, a ręce grają razem. Położenia liter prawie nie uczy – zostaje tylko, jeśli dzieci same do niej wracają |
 
 Nowe zwierzątka – dopiero gdy będzie grupa pomysłów:
 

@@ -44,7 +44,7 @@
       decor(this);
       Z.button(this, 110, 40, 190, 50, '← Żółwik', () => { location.href = 'zolwik.html'; }, { size: 22 });
 
-      const n = Z.modes.length, cw = 320, gap = 30;
+      const n = Z.modes.length, gap = n > 3 ? 20 : 30, cw = Math.min(320, (W - 60 - gap * (n - 1)) / n);   // cztery gry i więcej: węższe karty
       this.cards = Z.modes.map((m, i) => {
         const d = Z.modeData(me, m.id);
         const rec = d.best ? `🏆 ${m.record ? m.record(d.best) : Z.secs(d.best.time)}` : 'jeszcze nie grane';

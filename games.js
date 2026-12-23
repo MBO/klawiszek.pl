@@ -27,6 +27,8 @@ window.KLAWISZEK_GAMES = [
         text: 'Zając biegnie sam, a literę na płotku trzeba napisać, zanim do niego dobiegnie. Gdy dziecko nie nadąża, zając zwalnia i czeka.' },
       { icon: '🎹', name: 'Pianino', skill: 'rytm i palce na środkowym rzędzie',
         text: 'Klawisze A S D F G H J K L grają jak pianino: kolędy, piosenki dla dzieci i klasyka. Nuty czekają na dziecko, a na koniec słychać jego koncert.' },
+      { icon: '🥁', name: 'Perkusja', skill: 'równe tempo i dwie ręce naraz', preview: true,
+        text: 'Rytm płynie równo, a dziecko gra razem z nim na trzech klawiszach: F, J i spacji. Instrumenty dochodzą po jednym.' },
     ] },
 ];
 
